@@ -268,6 +268,8 @@ def draw(s, pose, px_height, tint=None):
     elif s["beard"] == "full":
         pen.chord(0, hy - 1.0, 16.4, 17.0, 5, 175, bc)
         pen.ell(0, hy - 8.0, 6.2, 3.2, skin, outline=False)
+    elif s["beard"] == "mustache":
+        pen.ell(0, hy - 5.6, 5.4, 1.9, bc, outline=False)
     elif s["beard"] == "goatee":
         pen.ell(0, hy - 13.4, 3.0, 2.4, bc, outline=False)
         pen.line([(-5.5, hy - 6.2), (5.5, hy - 6.2)], 1.6, bc)
@@ -319,6 +321,14 @@ def draw(s, pose, px_height, tint=None):
         pen.rrect(-15.5, hy + 8, 15.5, hy + 11.5, 1.5, (20, 24, 45))
         pen.ell(0, hy + 16, 3, 3.6, (210, 210, 215))
         pen.ell(0, hy + 27.5, 2.2, 1.6, (210, 210, 215))
+    elif s["hat"] == "papakha":
+        hcol = s.get("hat_col") or (150, 145, 140)
+        pen.rrect(-15.5, hy + 7, 15.5, hy + 25, 6, hcol)
+        for k in range(9):
+            x = -13 + k * 3.25
+            pen.ell(x, hy + 24.5, 2.4, 2.0, shade(hcol, 1.08 if k % 2 else 0.92), outline=False)
+            pen.ell(x + 1.5, hy + 15, 1.6, 1.4, shade(hcol, 0.85), outline=False)
+        pen.line([(-15, hy + 8), (15, hy + 8)], 1.2)
     elif s["hat"] == "cap":
         pen.chord(0, hy, 16.4, 17.0, 190, 350, s["top_col2"] or (200, 30, 30))
         pen.rrect(-17, hy + 6.2, 4, hy + 8.4, 1.2, s["top_col2"] or (200, 30, 30))
