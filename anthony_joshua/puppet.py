@@ -92,7 +92,7 @@ DEFAULT = dict(skin=SKIN["light"], hair="short", hair_col=(40, 30, 25), beard=No
                bottom="trunks", bottom_col=(30, 30, 30), band_col=(240, 240, 240), shoes=(30, 30, 40),
                boots=None, gloves=None, glove_cuff=(240, 240, 240), headguard=None, hat=None,
                height=1.85, build=1.0, belly=False, eyes="normal", brows="normal", mouth="smile",
-               bowtie=False, extras=(), name="x")
+               bowtie=False, extras=(), name="x", glove_kind="box", tattoo_col=(40, 70, 60))
 
 
 def spec(**kw):
@@ -135,7 +135,7 @@ def draw(s, pose, px_height, tint=None):
     # ---------------- Beine
     legw = 8.5 * bw
     lx = 6.0 * bw
-    leg_col = skin if s["bottom"] in ("trunks", "shorts") else s["bottom_col"]
+    leg_col = skin if s["bottom"] in ("trunks", "shorts", "fightshorts") else s["bottom_col"]
     for i, sx in enumerate((-1, 1)):
         lift = max(0.0, math.sin(p["walk"] * 2 * math.pi + i * math.pi)) * 3.0 if p["walk"] else 0.0
         if sit:
@@ -153,7 +153,14 @@ def draw(s, pose, px_height, tint=None):
         pen.ell(sx * (lx + 1.5), y0 - 0.5, legw / 2 + 2.8, 3.2, s["shoes"])
 
     # ---------------- Hose / Hosenbund
-    if s["bottom"] in ("trunks", "shorts"):
+    if s["bottom"] == "fightshorts":
+        y_lo = hip - 16
+        pen.rrect(-T / 2 - 2.5, y_lo, T / 2 + 2.5, hip + 14, 4.0, s["bottom_col"])
+        pen.rrect(-T / 2 - 2.5, hip + 10, T / 2 + 2.5, hip + 14, 2.0, s["band_col"])
+        for sx in (-1, 1):
+            pen.line([(sx * (T / 2 + 0.5), y_lo + 1.5), (sx * (T / 2 + 0.5), hip + 9.5)], 2.2, s["band_col"])
+        pen.line([(0, y_lo + 0.5), (0, y_lo + 6)], 1.0)
+    elif s["bottom"] in ("trunks", "shorts"):
         y_lo = hip - (8 if s["bottom"] == "trunks" else 6)
         pen.rrect(-T / 2 - 1.5, y_lo, T / 2 + 1.5, hip + 15, 4.0, s["bottom_col"])
         pen.rrect(-T / 2 - 1.5, hip + 10, T / 2 + 1.5, hip + 15, 2.0, s["band_col"])
@@ -177,6 +184,12 @@ def draw(s, pose, px_height, tint=None):
         pen.arc(-T / 4 + 0.5, t1 - 11, T / 4 - 1.5, 4.5, 20, 160, 0.9)
         pen.arc(T / 4 - 0.5, t1 - 11, T / 4 - 1.5, 4.5, 20, 160, 0.9)
         pen.line([(0, t1 - 9), (0, t0 + 8)], 0.7)
+        if "tattoo" in s["extras"]:
+            tc = s["tattoo_col"]
+            pen.ell(-1, t1 - 19, 7.5, 6.0, tc, outline=False)
+            pen.ell(-5.5, t1 - 14.5, 3.0, 2.6, tc, outline=False)
+            pen.ell(3.5, t1 - 14.5, 3.0, 2.6, tc, outline=False)
+            pen.ell(-1, t1 - 20, 3.2, 2.4, shade(skin, 0.85), outline=False)
     elif top in ("tank", "vest"):
         pen.chord(0, t1 + 1, 7, 8, 0, 180, skin)
         if top == "vest" and s["top_col2"]:
@@ -329,7 +342,13 @@ def draw(s, pose, px_height, tint=None):
     hands = {}
     for side in ("L", "R"):
         S, E, F = arms[side]
-        if s["gloves"]:
+        if s["gloves"] and s["glove_kind"] == "mma":
+            dx, dy = F[0] - E[0], F[1] - E[1]
+            n = math.hypot(dx, dy) or 1
+            pen.ell(F[0] - dx / n * 1.6, F[1] - dy / n * 1.6, 3.9, 3.9, s["glove_cuff"])
+            pen.ell(F[0] + dx / n * 0.6, F[1] + dy / n * 0.6, 4.3, 4.3, s["gloves"])
+            pen.ell(F[0] + dx / n * 3.4, F[1] + dy / n * 3.4, 2.2, 2.2, skin)
+        elif s["gloves"]:
             dx, dy = F[0] - E[0], F[1] - E[1]
             n = math.hypot(dx, dy) or 1
             c = (F[0] - dx / n * 2.5, F[1] - dy / n * 2.5)
@@ -346,6 +365,15 @@ def draw(s, pose, px_height, tint=None):
         if f"trowel_{side}" in p["props"]:
             pen.rrect(F[0] - 0.8, F[1], F[0] + 0.8, F[1] + 6, 0.5, (120, 70, 30))
             pen.poly([(F[0] - 5, F[1] + 6), (F[0] + 5, F[1] + 6), (F[0], F[1] + 16)], (190, 195, 200))
+        if f"wrench_{side}" in p["props"]:
+            pen.rrect(F[0] - 1.1, F[1] - 1, F[0] + 1.1, F[1] + 15, 0.8, (170, 175, 185))
+            pen.chord(F[0], F[1] + 16.5, 3.6, 3.6, 120, 420, (170, 175, 185))
+            pen.rrect(F[0] - 1.3, F[1] + 15.5, F[0] + 1.3, F[1] + 20.5, 0.5, (40, 40, 50), outline=False)
+        if f"letter_{side}" in p["props"]:
+            pen.rrect(F[0] - 6, F[1] - 1, F[0] + 6, F[1] + 14, 0.8, (245, 242, 230))
+            for yy in (3, 6, 9):
+                pen.line([(F[0] - 4, F[1] + yy), (F[0] + 4, F[1] + yy)], 0.8, (120, 120, 130))
+            pen.rrect(F[0] - 4.5, F[1] + 10.5, F[0] + 1, F[1] + 12.5, 0.3, (200, 30, 30), outline=False)
         if f"weed_{side}" in p["props"]:
             pen.rrect(F[0] - 4.5, F[1] + 1, F[0] + 4.5, F[1] + 11, 2, (230, 235, 240))
             pen.ell(F[0], F[1] + 4.5, 3.2, 2.6, (70, 140, 40), outline=False)
