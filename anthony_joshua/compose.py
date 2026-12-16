@@ -987,8 +987,23 @@ def sc_night(T, out):
     return img
 
 
+def dizzy(img, x, y, r, T):
+    d = ImageDraw.Draw(img)
+    for k in range(3):
+        a = T * 6 + k * 2 * math.pi / 3
+        sx, sy = x + math.cos(a) * r, y + math.sin(a) * r * 0.35
+        s = r * 0.28
+        d.polygon([(sx, sy - s), (sx + s * 0.3, sy - s * 0.3), (sx + s, sy), (sx + s * 0.3, sy + s * 0.3), (sx, sy + s),
+                   (sx - s * 0.3, sy + s * 0.3), (sx - s, sy), (sx - s * 0.3, sy - s * 0.3)], fill=(255, 225, 60),
+                  outline=P.OUT)
+
+
+KNEE = 0.36
+
+
 def fight(fr, T, A, B, where_a="Lfar", where_b="Rfar", hits_a=(), hits_b=(), tint=None, extra_a=None, extra_b=None,
-          rot_a=0.0, rot_b=0.0, dx_a=0.0, dx_b=0.0, ref=None, ref_pose=None, ref_where="ref2"):
+          rot_a=0.0, rot_b=0.0, dx_a=0.0, dx_b=0.0, ref=None, ref_pose=None, ref_where="ref2", down_a=False,
+          down_b=False):
     dx_a += 0.45 * abs(math.sin(math.radians(rot_a)))
     dx_b -= 0.45 * abs(math.sin(math.radians(rot_b)))
     pa = punch_pose(guard(T, 0.0), "R", punch_k(T, hits_a))
@@ -999,12 +1014,25 @@ def fight(fr, T, A, B, where_a="Lfar", where_b="Rfar", hits_a=(), hits_b=(), tin
         pa.update(extra_a)
     if extra_b:
         pb.update(extra_b)
+    down = dict(sit=True, head_dy=-2.0, blink=True, mouth="o", la=(18, -45), ra=(18, -45), bob=0, brows="sad",
+                props=())
+    if down_a:
+        pa.update(down)
+    if down_b:
+        pb.update(down)
     sway = math.sin(T * 2.2) * 0.06
-    fr.add(A, pa, fr.anchor(where_a, dx_a + sway) if isinstance(where_a, str) else where_a, rot=rot_a)
-    fr.add(B, pb, fr.anchor(where_b, dx_b - sway) if isinstance(where_b, str) else where_b, rot=rot_b)
+    wa = fr.anchor(where_a, dx_a + sway + (0.3 if down_a else 0), KNEE if down_a else 0) if isinstance(where_a, str) else where_a
+    wb = fr.anchor(where_b, dx_b - sway, KNEE if down_b else 0) if isinstance(where_b, str) else where_b
+    fr.add(A, pa, wa, rot=rot_a, shadow=not down_a)
+    fr.add(B, pb, wb, rot=rot_b, shadow=not down_b)
     if ref:
         fr.add(REF, ref_pose or dict(blink=blink(T, 7), gaze=(0, 0)), fr.anchor(ref_where) if isinstance(ref_where, str) else ref_where)
-    return fr.flush(tint=tint)
+    hands = fr.flush(tint=tint)
+    for dn, w, sp in ((down_a, wa, A), (down_b, wb, B)):
+        if dn:
+            h = sp["height"] * w[2]
+            dizzy(fr.img, w[0], w[1] - h * 0.78, h * 0.2, T)
+    return hands
 
 
 def ring_frame(name, T, t0, t1, z0=1.03, z1=1.12, cy=1120, shake=(0, 0)):
@@ -1130,10 +1158,11 @@ def sc_wembley(T, out):
         return img
     sh = shake_at(T, [62.15, 65.0, 65.35])
     fr = ring_frame("wembley", T, 58.6, 68.65, 1.03, 1.08, shake=sh)
-    rot_a = fall_angle(T, 62.15, 63.6, side=1)
+    rot_a = 0.0
+    down_a = 62.15 < T < 63.6
     rot_b = fall_angle(T, 65.05, side=-1, max_a=70) if T < 65.5 else -70 + 10 * math.sin(T * 3)
     dx_b = slide_in(T, 59.3, 2.6, 0.5)
-    ex_a = dict(blink=True, mouth="o") if 62.15 < T < 63.6 else None
+    ex_a = None
     if T > 67.1:
         k = ease_out(seg(T, 67.1, 67.4))
         ex_a = dict(la=(lerp(25, 145, k), lerp(-152, 20, k)), ra=(lerp(25, 145, k), lerp(-152, 20, k)), mouth="grin",
@@ -1149,7 +1178,7 @@ def sc_wembley(T, out):
         rp = dict(la=(90 + sw, 0), ra=(90 - sw, 0), mouth="open")
     fight(fr, T, AJ["pro"], KLI, hits_a=hits_a, hits_b=hits_b, tint=(1.0, 0.95, 0.88), rot_a=rot_a, rot_b=rot_b,
           dx_b=dx_b, extra_a=ex_a, extra_b=dict(blink=True) if T > 65.05 else None, ref=T > 60.5,
-          ref_pose=rp, ref_where=ref_w)
+          ref_pose=rp, ref_where=ref_w, down_a=down_a)
     img = fr.img
     camera_flashes(img, T, 120, 520, 10)
     if 62.15 < T < 62.35:
@@ -1168,11 +1197,7 @@ def sc_newyork(T, out):
     fr = ring_frame("msg", T, 68.65, 78.15, 1.03, 1.06, shake=sh)
     hits_b = [74.72, 75.12, 75.52, 75.92]
     rot_a = 0.0
-    for h in hits_b:
-        rot_a = max(rot_a, fall_angle(T, h + 0.06, h + 0.24, side=1, dur=0.12, max_a=80))
-    lost = T > 76.5
-    if lost:
-        rot_a = 55
+    down_a = any(h + 0.06 < T < h + 0.3 for h in hits_b) or T > 76.5
     ex_a = dict(blink=blink(T))
     if T < 74.6:
         ex_a.update(la=(8, -10), ra=(8, -10), bob=0, props=("belt_L", "belt_R") if T < 76.6 else ())
@@ -1188,7 +1213,7 @@ def sc_newyork(T, out):
     if T < 74.6:
         ex_b.update(la=(8, -10), ra=(8, -10)) if not belts_arrived else None
     hands = fight(fr, T, AJ["pro"], RUIZ, hits_b=hits_b if T > 74.5 else (), tint=(0.95, 0.95, 1.05), rot_a=rot_a,
-                  dx_b=dx_b, extra_a=ex_a, extra_b=ex_b)
+                  dx_b=dx_b, extra_a=ex_a, extra_b=ex_b, down_a=down_a)
     img = fr.img
     if 76.6 < T < 77.3:
         k = seg(T, 76.6, 77.3)
@@ -1278,7 +1303,7 @@ def sc_dubois(T, out, bw=False):
     sh = shake_at(T, [96.05])
     fr = ring_frame("wembley", T, 94.4, 97.85, 1.03, 1.08, shake=sh)
     rot_a = fall_angle(T, 96.05, side=1)
-    dx_b = slide_in(T, 94.5, 2.6, 0.45)
+    dx_b = slide_in(T, 94.5, 2.6, 0.45) + 0.35 * ease(seg(T, 96.2, 96.8))
     rp, rw = None, fr.anchor("ref2")
     if T > 96.5:
         k = ease_out(seg(T, 96.5, 96.8))
@@ -1286,6 +1311,7 @@ def sc_dubois(T, out, bw=False):
         cnt = (T - 96.8) * 2.5
         rp = dict(la=(8, -10), ra=(lerp(40, 120, abs(math.sin(cnt * math.pi))), -20), mouth="open", gaze=(-1, 0.5))
     fight(fr, T, AJ["pro"], DUB, hits_b=[95.9], tint=(1.0, 0.88, 0.85), rot_a=rot_a, dx_b=dx_b,
+          dx_a=1.05 * abs(math.sin(math.radians(rot_a))),
           extra_a=dict(blink=True, mouth="o") if T > 96.05 else None, ref=T > 95.0, ref_pose=rp, ref_where=rw)
     img = fr.img
     if 96.05 < T < 96.25:
@@ -1379,9 +1405,9 @@ def sc_outro(T, out):
             flash(img, 1 - seg(T, 115.45, 115.55))
         return img
     if T < 118.55:
-        fr = Frame("wembley", zoom=1.15, center=(540, 1200))
-        fr.add(AJ["pro"], dict(blink=True, mouth="o", la=(8, -10), ra=(8, -10)), fr.anchor("Lfar", 0.1), rot=88)
-        fr.add(DUB, dict(la=(25, -152), ra=(25, -152), gaze=(-1, 0.5)), fr.anchor("Rfar"))
+        fr = Frame("wembley", zoom=1.03, center=(540, 1150))
+        fr.add(AJ["pro"], dict(blink=True, mouth="o", la=(8, -10), ra=(8, -10)), fr.anchor("Lfar", 1.5), rot=88)
+        fr.add(DUB, dict(la=(25, -152), ra=(25, -152), gaze=(-1, 0.5)), fr.anchor("Rfar", 0.4))
         fr.flush()
         img = gray(fr.img)
         if T < 116.55:
