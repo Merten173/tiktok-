@@ -213,6 +213,15 @@ def draw(s, pose, px_height, tint=None):
     elif top == "jacket":
         pen.poly([(-3, t1), (0, t1 - 8), (3, t1)], (230, 230, 230), outline=False)
         pen.line([(0, t1 - 8), (0, t0 + 1)], 1.0)
+    if "apron" in s["extras"] or "apron" in p["props"]:
+        ac = s.get("apron_col") or (40, 110, 60)
+        pen.rrect(-T / 2 + 4, t0 - 10, T / 2 - 4, t1 - 9, 3, ac)
+        pen.rrect(-6, t1 - 11, 6, t1 - 6, 1, ac)
+        for sx in (-1, 1):
+            pen.line([(sx * 5, t1 - 6), (sx * 8, t1 + 1)], 1.0, shade(ac, 0.7))
+    if "badge" in s["extras"]:
+        pen.rrect(T / 2 - 11, t1 - 12, T / 2 - 4, t1 - 8, 0.8, (250, 250, 250))
+        pen.line([(T / 2 - 10, t1 - 10), (T / 2 - 5, t1 - 10)], 0.6, (200, 40, 40))
     if s["bowtie"]:
         pen.poly([(0, t1 - 3), (-4, t1 - 1), (-4, t1 - 5)], OUT, outline=False)
         pen.poly([(0, t1 - 3), (4, t1 - 1), (4, t1 - 5)], OUT, outline=False)
@@ -235,6 +244,8 @@ def draw(s, pose, px_height, tint=None):
     pen.rrect(-4.5, t1 - 4, 4.5, hy - 10, 2, skin)
     if s["hair"] == "afro":
         pen.ell(0, hy + 4, 19, 17, s["hair_col"])
+    if s["hair"] == "long":
+        pen.rrect(-18, hy - 19, 18, hy + 12, 9, s["hair_col"])
     for sx in (-1, 1):
         pen.ell(sx * 15.2, hy - 1, 2.8, 3.8, skin)
     pen.ell(0, hy, 15.5, 16, skin)
@@ -260,6 +271,9 @@ def draw(s, pose, px_height, tint=None):
                 pen.ell(sx * 13.5, hy + 1, 3.5, 6, hc)
         elif hs == "forelock":
             pen.chord(0, hy, 15.7, 16.2, 240, 300, hc)
+        elif hs == "long":
+            pen.chord(0, hy, 16.4, 16.9, 190, 350, hc)
+            pen.poly([(-14, hy + 6), (-2, hy + 12), (-10, hy + 4)], hc, outline=False)
     # Bart
     bc = s["beard_col"] or hc
     if s["beard"] == "stubble":
@@ -287,6 +301,10 @@ def draw(s, pose, px_height, tint=None):
         pc = (60, 0, 0) if eyes == "red" else (25, 25, 35)
         pen.ell(ex + gx * 1.6, ey - 0.6 + gy * 1.6, 2.0, 2.2, pc, outline=False)
         pen.ell(ex + gx * 1.6 + 0.6, ey + 0.5 + gy * 1.6, 0.7, 0.7, (255, 255, 255), outline=False)
+    if "glasses" in s["extras"]:
+        for sx in (-1, 1):
+            pen.arc(sx * 6.2, hy + 1.5, 5.6, 5.6, 0, 360, 1.0)
+        pen.line([(-0.8, hy + 2.2), (0.8, hy + 2.2)], 1.0)
     # Brauen
     brows = p["brows"] or s["brows"]
     by = {"normal": 0, "angry": -0.6, "sad": 0.4, "raised": 1.8}[brows]
