@@ -135,7 +135,7 @@ def draw(s, pose, px_height, tint=None):
     # ---------------- Beine
     legw = 8.5 * bw
     lx = 6.0 * bw
-    leg_col = skin if s["bottom"] in ("trunks", "shorts", "fightshorts") else s["bottom_col"]
+    leg_col = skin if s["bottom"] in ("trunks", "shorts", "fightshorts", "towel") else s["bottom_col"]
     for i, sx in enumerate((-1, 1)):
         lift = max(0.0, math.sin(p["walk"] * 2 * math.pi + i * math.pi)) * 3.0 if p["walk"] else 0.0
         if sit:
@@ -167,6 +167,13 @@ def draw(s, pose, px_height, tint=None):
         if s["bottom"] == "trunks":
             for sx in (-1, 1):
                 pen.line([(sx * (T / 2 - 0.5), y_lo + 1.5), (sx * (T / 2 - 0.5), hip + 9.5)], 1.6, s["band_col"])
+    elif s["bottom"] == "towel":
+        tc_ = s["bottom_col"]
+        pen.rrect(-T / 2 - 3, hip - 22, T / 2 + 3, hip + 15, 3.0, tc_)
+        for yy in (hip - 17, hip - 14):
+            pen.line([(-T / 2 - 2, yy), (T / 2 + 2, yy)], 1.0, shade(tc_, 0.8))
+        pen.line([(T / 2 - 6, hip + 14), (T / 2 - 9, hip - 21)], 0.9, shade(tc_, 0.75))
+        pen.poly([(T / 2 - 9, hip + 15), (T / 2 - 3, hip + 15), (T / 2 - 5, hip + 7)], shade(tc_, 0.9))
     else:
         pen.rrect(-T / 2 + 1, hip - 2, T / 2 - 1, hip + 14, 3.0, s["bottom_col"])
 
@@ -184,6 +191,12 @@ def draw(s, pose, px_height, tint=None):
         pen.arc(-T / 4 + 0.5, t1 - 11, T / 4 - 1.5, 4.5, 20, 160, 0.9)
         pen.arc(T / 4 - 0.5, t1 - 11, T / 4 - 1.5, 4.5, 20, 160, 0.9)
         pen.line([(0, t1 - 9), (0, t0 + 8)], 0.7)
+        if "abs" in s["extras"]:
+            for yy in (t0 + 7, t0 + 12, t0 + 17):
+                for sx in (-1, 1):
+                    pen.arc(sx * 4.2, yy, 3.6, 2.2, 200, 340, 0.8)
+            for sx in (-1, 1):
+                pen.arc(sx * (T / 2 - 1), t0 + 8, 5, 9, 60 if sx < 0 else 0, 180 if sx < 0 else 120, 0.7)
         if "tattoo" in s["extras"]:
             tc = s["tattoo_col"]
             pen.ell(-1, t1 - 19, 7.5, 6.0, tc, outline=False)
@@ -246,8 +259,12 @@ def draw(s, pose, px_height, tint=None):
         pen.ell(0, hy + 4, 19, 17, s["hair_col"])
     if s["hair"] == "long":
         pen.rrect(-18, hy - 19, 18, hy + 12, 9, s["hair_col"])
+    if s["hair"] == "ponytail":
+        pen.ell(15, hy - 2, 6, 13, s["hair_col"])
     for sx in (-1, 1):
         pen.ell(sx * 15.2, hy - 1, 2.8, 3.8, skin)
+        if "earring" in s["extras"]:
+            pen.ell(sx * 15.4, hy - 4.2, 1.1, 1.1, (245, 245, 255))
     pen.ell(0, hy, 15.5, 16, skin)
     if s["headguard"]:
         g = s["headguard"]
@@ -274,14 +291,50 @@ def draw(s, pose, px_height, tint=None):
         elif hs == "long":
             pen.chord(0, hy, 16.4, 16.9, 190, 350, hc)
             pen.poly([(-14, hy + 6), (-2, hy + 12), (-10, hy + 4)], hc, outline=False)
+        elif hs == "quiff":
+            fade = s.get("fade") or hc
+            pen.chord(0, hy, 15.9, 16.4, 196, 344, fade, outline=False)
+            pts = []
+            for i in range(15):
+                ang = math.radians(20 + i * 140 / 14)
+                pts.append((-math.cos(ang) * 14.6, hy + 3.5 + math.sin(ang) * 17.5))
+            pts[5] = (pts[5][0], pts[5][1] + 1.2)
+            pts[6] = (pts[6][0] + 0.5, pts[6][1] + 2.2)
+            pts[7] = (pts[7][0], pts[7][1] + 1.0)
+            low = [(13.6, hy + 9.5), (6, hy + 11.5), (-2, hy + 12.2), (-9, hy + 11.2), (-13.6, hy + 9)]
+            pen.poly(pts + low, hc)
+            for (x0, y0, x1, y1) in ((-8, 13.5, -2, 19), (-3, 13.5, 3, 20.5), (3, 13, 8, 19)):
+                pen.line([(x0, hy + y0), (x1, hy + y1)], 0.7, shade(hc, 1.7))
+        elif hs == "swept":
+            pen.chord(0, hy, 16.9, 17.4, 188, 352, hc)
+            for sx in (-1, 1):
+                pen.ell(sx * 15.4, hy + 4, 2.4, 4.6, hc, outline=False)
+            fr = [(-15.4, hy + 4), (-7, hy + 9.5), (3, hy + 11.5), (11.5, hy + 9), (15.4, hy + 4.5)]
+            for i in range(9):
+                ang = math.radians(15 + i * 150 / 8)
+                fr.append((math.cos(ang) * 16.5, hy + math.sin(ang) * 16.9))
+            pen.poly(fr, hc, outline=False)
+            pen.line(fr[:5], 0.9)
+            pen.line([(-6, hy + 13.5), (8, hy + 11.5)], 0.7, shade(hc, 1.4))
+        elif hs == "bun":
+            pen.chord(0, hy, 16.2, 16.7, 195, 345, hc)
+            pen.ell(0, hy + 19.5, 6.2, 5.2, hc)
+        elif hs == "ponytail":
+            pen.chord(0, hy, 16.3, 16.8, 192, 348, hc)
+            pen.rrect(-15.5, hy + 8, 15.5, hy + 11, 1.2, s.get("band2") or (230, 40, 80))
     # Bart
     bc = s["beard_col"] or hc
     if s["beard"] == "stubble":
         pen.chord(0, hy - 0.5, 15.3, 15.5, 15, 165, shade(skin, 0.72), outline=False)
         pen.ell(0, hy - 8.2, 5.5, 2.6, skin, outline=False)
     elif s["beard"] == "full":
-        pen.chord(0, hy - 1.0, 16.4, 17.0, 5, 175, bc)
+        pen.chord(0, hy - 1.0, 16.4, 17.0, 5, 175, bc, outline=False)
+        pen.arc(0, hy - 1.0, 16.4, 17.0, 5, 175, 1.25)
         pen.ell(0, hy - 8.0, 6.2, 3.2, skin, outline=False)
+    elif s["beard"] == "trim":
+        pen.chord(0, hy - 2.5, 15.6, 15.0, 8, 172, bc, outline=False)
+        pen.ell(0, hy - 8.4, 5.8, 3.0, skin, outline=False)
+        pen.ell(0, hy - 5.2, 5.2, 1.5, bc, outline=False)
     elif s["beard"] == "mustache":
         pen.ell(0, hy - 5.6, 5.4, 1.9, bc, outline=False)
     elif s["beard"] == "goatee":
@@ -367,6 +420,15 @@ def draw(s, pose, px_height, tint=None):
         elif s["sleeve"] == "short" or s["top"] in ("tshirt", "shirt"):
             m = (S[0] + (E[0] - S[0]) * 0.6, S[1] + (E[1] - S[1]) * 0.6)
             pen.limb_fill([S, m], aw + 1.0, sleeve_col)
+        if f"sleeve_{side}" in s["extras"] and s["top"] in ("bare", "tank", "vest"):
+            tc = s["tattoo_col"]
+            w_ = (F[0] - (F[0] - E[0]) * 0.2, F[1] - (F[1] - E[1]) * 0.2)
+            pen.limb_fill([S, E, w_], aw - 0.6, tc)
+            for q in (0.25, 0.55, 0.85):
+                for (a_, b_) in ((S, E), (E, w_)):
+                    px_ = a_[0] + (b_[0] - a_[0]) * q
+                    py_ = a_[1] + (b_[1] - a_[1]) * q
+                    pen.ell(px_ + 0.8, py_, 1.1, 0.9, shade(skin, 0.9), outline=False)
     hands = {}
     for side in ("L", "R"):
         S, E, F = arms[side]
