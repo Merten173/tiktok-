@@ -1,7 +1,7 @@
 #!/bin/bash
 # Baut „The Lighthouse must never go out“ (englisch, 3D-Blockstil).
 #   WORK=<dir> FONTS_DIR=<dir> ./build.sh
-# Erwartet in $WORK: voice.wav (Stimme +9 Halbtöne, Original-Huss eingesetzt), words.json (Wortzeiten).
+# Erwartet in $WORK: voice.wav (Originalstimme +0, Original-Huss eingesetzt), words.json (Wortzeiten).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 PY=${PY:-/home/user/venv/bin/python}
