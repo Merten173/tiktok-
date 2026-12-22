@@ -358,6 +358,11 @@ def draw(s, pose, px_height, tint=None):
         for sx in (-1, 1):
             pen.arc(sx * 6.2, hy + 1.5, 5.6, 5.6, 0, 360, 1.0)
         pen.line([(-0.8, hy + 2.2), (0.8, hy + 2.2)], 1.0)
+    if "shades" in s["extras"] or "shades" in p["props"]:
+        for sx in (-1, 1):
+            pen.rrect(sx * 6.2 - 5.4, hy - 2.6, sx * 6.2 + 5.4, hy + 5.2, 2.2, (20, 22, 30))
+            pen.line([(sx * 6.2 - 2.8, hy + 3.4), (sx * 6.2 - 0.6, hy + 4.4)], 0.9, (150, 160, 190))
+        pen.line([(-0.9, hy + 3.2), (0.9, hy + 3.2)], 1.2)
     # Brauen
     brows = p["brows"] or s["brows"]
     by = {"normal": 0, "angry": -0.6, "sad": 0.4, "raised": 1.8}[brows]
