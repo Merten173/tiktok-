@@ -26,6 +26,19 @@ os.makedirs(out, exist_ok=True)
 res = tuple(int(x) for x in opt.get("--res", "540x960").split("x"))
 sc = WD.build(res=res, samples=int(opt.get("--samples", 12)),
               fonts=os.environ.get("FONTS_DIR", "/tmp/fonts"))
+if os.environ.get("LT_STYLE", "rbx") == "rbx":
+    import rbx  # noqa: E402
+    rbx.apply(WD.W)
+    _night, _day = SH.night, SH.day
+
+    def _n(t):
+        _night(t)
+        rbx.night_look(WD.W)
+
+    def _d(t):
+        _day(t)
+        rbx.day_look(WD.W)
+    SH.night, SH.day = _n, _d
 if os.environ.get("LT_THREADS"):
     sc.render.threads_mode = "FIXED"
     sc.render.threads = int(os.environ["LT_THREADS"])

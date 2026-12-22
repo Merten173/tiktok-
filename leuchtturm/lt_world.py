@@ -147,7 +147,7 @@ class Char:
 
 
 def make_char(name, shirt, pants, hair, skin=(0.93, 0.72, 0.55), shoes=(0.12, 0.1, 0.1),
-              scale=1.0, beard=None, spiky=False, cap=None):
+              scale=1.0, beard=None, spiky=False, cap=None, backpack=None):
     c = Char()
     c.name = name
     c.root = L.empty(name)
@@ -156,38 +156,51 @@ def make_char(name, shirt, pants, hair, skin=(0.93, 0.72, 0.55), shoes=(0.12, 0.
     ms, mp, mh, mk, mo = plastic(shirt), plastic(pants), plastic(hair, 0.7), plastic(skin, 0.5), plastic(shoes)
     black = plastic((0.02, 0.02, 0.02), 0.3)
     white = L.mat((1, 1, 1), 0.3, emit=0.4)
+    bv = 0.045
+    sole = plastic((0.95, 0.95, 0.95), 0.4)
     c.leg = []
     for sx in (-1, 1):
         p = L.empty("hip", (sx * 0.13, 0, 0.56), c.body)
-        L.box((0.25, 0.27, 0.56), (0, 0, -0.28), mp, p)
-        L.box((0.26, 0.32, 0.1), (0, -0.02, -0.51), mo, p)
+        L.box((0.25, 0.27, 0.5), (0, 0, -0.25), mp, p, bevel=bv)
+        L.box((0.27, 0.33, 0.1), (0, -0.02, -0.5), mo, p, bevel=0.03)
+        L.box((0.28, 0.34, 0.035), (0, -0.02, -0.545), sole, p, bevel=0.012)
         c.leg.append(p)
-    L.box((0.52, 0.28, 0.56), (0, 0, 0.84), ms, c.body)
-    L.box((0.1, 0.01, 0.4), (0, -0.142, 0.84), plastic([min(1, x * 1.35 + 0.05) for x in shirt]), c.body)
+    L.box((0.52, 0.28, 0.56), (0, 0, 0.84), ms, c.body, bevel=bv)
+    L.box((0.53, 0.29, 0.06), (0, 0, 0.6), plastic([x * 0.55 for x in pants]), c.body, bevel=0.02)  # Gürtel
+    light = plastic([min(1, x * 1.35 + 0.08) for x in shirt])
+    L.box((0.3, 0.02, 0.12), (0, -0.142, 0.72), light, c.body, bevel=0.01)          # Bauchtasche
+    for sx in (-1, 1):                                                              # Kordeln
+        L.box((0.025, 0.012, 0.16), (sx * 0.06, -0.146, 0.98), plastic((0.95, 0.95, 0.95), 0.4), c.body)
+    L.box((0.4, 0.12, 0.2), (0, 0.17, 1.02), ms, c.body, bevel=0.05)                # Kapuze hinten
     c.arm = []
     for sx in (-1, 1):
         p = L.empty("sh", (sx * 0.37, 0, 1.08), c.body)
-        L.box((0.21, 0.24, 0.48), (0, 0, -0.21), ms, p)
-        L.box((0.2, 0.22, 0.14), (0, 0, -0.51), mk, p)
+        L.box((0.21, 0.24, 0.46), (0, 0, -0.2), ms, p, bevel=bv)
+        L.box((0.22, 0.25, 0.05), (0, 0, -0.42), light, p, bevel=0.015)            # Bündchen
+        L.box((0.19, 0.21, 0.13), (0, 0, -0.5), mk, p, bevel=0.04)
         c.arm.append(p)
     c.neck = L.empty("neck", (0, 0, 1.12), c.body)
-    L.box((0.44, 0.42, 0.42), (0, 0, 0.21), mk, c.neck)
+    L.box((0.48, 0.44, 0.44), (0, 0, 0.23), mk, c.neck, bevel=0.11)
     c.eyes = []
     for sx in (-1, 1):
-        e = L.box((0.07, 0.02, 0.11), (sx * 0.095, -0.215, 0.22), black, c.neck)
-        L.box((0.025, 0.01, 0.03), (sx * 0.08, -0.227, 0.25), white, c.neck)
+        e = L.sphere(1.0, (sx * 0.1, -0.222, 0.25), black, c.neck, scale=(0.04, 0.012, 0.062), seg=12, rings=8)
+        L.sphere(1.0, (sx * 0.088, -0.232, 0.275), white, c.neck, scale=(0.013, 0.006, 0.016), seg=8, rings=6)
         c.eyes.append(e)
-    c.brow = [L.box((0.11, 0.02, 0.03), (sx * 0.095, -0.216, 0.32), plastic([h * 0.7 for h in hair]), c.neck)
-              for sx in (-1, 1)]
-    c.mouth = L.box((0.13, 0.02, 0.03), (0, -0.215, 0.1), plastic((0.25, 0.05, 0.05), 0.4), c.neck)
-    L.box((0.46, 0.44, 0.1), (0, 0, 0.45), mh, c.neck)
-    L.box((0.46, 0.1, 0.34), (0, 0.18, 0.29), mh, c.neck)
-    L.box((0.46, 0.06, 0.09), (0, -0.2, 0.39), mh, c.neck)
+    c.brow = [L.box((0.1, 0.02, 0.025), (sx * 0.1, -0.222, 0.35), plastic([h * 0.7 for h in hair]), c.neck,
+                    bevel=0.008) for sx in (-1, 1)]
+    c.mouth = L.arc(0.075, 0.014, (0, -0.222, 0.15), plastic((0.05, 0.02, 0.02), 0.4), c.neck)
+    L.box((0.5, 0.46, 0.12), (0, 0, 0.48), mh, c.neck, bevel=0.05)
+    L.box((0.5, 0.12, 0.36), (0, 0.18, 0.31), mh, c.neck, bevel=0.05)
+    L.box((0.5, 0.08, 0.1), (0, -0.2, 0.41), mh, c.neck, bevel=0.03)
     for sx in (-1, 1):
-        L.box((0.04, 0.4, 0.22), (sx * 0.225, 0.02, 0.33), mh, c.neck)
+        L.box((0.05, 0.42, 0.24), (sx * 0.238, 0.02, 0.35), mh, c.neck, bevel=0.02)
+    if backpack:
+        bpm = plastic(backpack, 0.55)
+        L.box((0.4, 0.18, 0.46), (0, 0.24, 0.86), bpm, c.body, bevel=0.06)
+        L.box((0.3, 0.06, 0.18), (0, 0.35, 0.78), plastic([x * 0.75 for x in backpack]), c.body, bevel=0.03)
     if spiky:
         for i, (x, y) in enumerate(((-0.12, -0.05), (0.06, 0.0), (0.16, 0.1), (-0.02, 0.12))):
-            L.box((0.13, 0.13, 0.12), (x, y, 0.54 + 0.02 * (i % 2)), mh, c.neck, rot=(0.2, 0.3 * (i - 1.5), 0.4 * i))
+            L.box((0.15, 0.15, 0.13), (x, y, 0.57 + 0.02 * (i % 2)), mh, c.neck, rot=(0.2, 0.3 * (i - 1.5), 0.4 * i), bevel=0.03)
     if beard:
         L.box((0.46, 0.1, 0.17), (0, -0.2, 0.07), plastic(beard, 0.8), c.neck)
     if cap:
@@ -228,13 +241,13 @@ def pose(c, phase=None, amp=0.6, arms=None, head=(0, 0), mouth=0.0, brows=0.0, l
     c.neck.rotation_euler = (head[1], 0, head[0])
     c.body.rotation_euler = (lean, 0, 0)
     c.body.location = (0, 0, abs(s) * bob)
-    c.mouth.scale = (1 - 0.35 * mouth, 1, 1 + 3.2 * mouth)
+    c.mouth.scale = (1 - 0.2 * mouth, 1 + 2.5 * mouth, 1 + 1.5 * mouth)
     for i, b in enumerate(c.brow):
         sx = -1 if i == 0 else 1
         b.rotation_euler = (0, sx * 0.35 * brows, 0)
-        b.location.z = 0.32 + 0.025 * abs(brows)
+        b.location.z = 0.35 + 0.025 * abs(brows)
     for e in c.eyes:
-        e.scale = (1 + 0.25 * mouth, 1, max(0.08, 1 - blink) * (1 + 0.3 * mouth))
+        e.scale = (0.04 * (1 + 0.25 * mouth), 0.012, 0.062 * max(0.08, 1 - blink) * (1 + 0.3 * mouth))
 
 
 # ------------------------------------------------------------------ Bauteile
@@ -773,7 +786,8 @@ def build(res=(540, 960), samples=12, fonts=None):
     build_stairs()
     build_lantern()
     build_under()
-    W["ben"] = make_char("ben", (0.15, 0.6, 0.3), (0.3, 0.3, 0.35), (0.85, 0.45, 0.12), spiky=True)
+    W["ben"] = make_char("ben", (0.15, 0.6, 0.3), (0.3, 0.3, 0.35), (0.85, 0.45, 0.12), spiky=True,
+                         backpack=(0.95, 0.75, 0.1))
     W["me"] = make_char("me", (0.78, 0.12, 0.12), (0.15, 0.25, 0.55), (0.2, 0.12, 0.07))
     W["adults"] = [
         make_char("a1", (0.45, 0.4, 0.6), (0.25, 0.22, 0.2), (0.35, 0.33, 0.3), scale=1.25, beard=(0.55, 0.55, 0.55)),
