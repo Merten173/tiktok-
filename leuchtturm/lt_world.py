@@ -160,24 +160,24 @@ def make_char(name, shirt, pants, hair, skin=(0.93, 0.72, 0.55), shoes=(0.12, 0.
     sole = plastic((0.95, 0.95, 0.95), 0.4)
     c.leg = []
     for sx in (-1, 1):
-        p = L.empty("hip", (sx * 0.13, 0, 0.56), c.body)
-        L.box((0.25, 0.27, 0.5), (0, 0, -0.25), mp, p, bevel=bv)
-        L.box((0.27, 0.33, 0.1), (0, -0.02, -0.5), mo, p, bevel=0.03)
-        L.box((0.28, 0.34, 0.035), (0, -0.02, -0.545), sole, p, bevel=0.012)
+        p = L.empty("hip", (sx * 0.17, 0, 0.56), c.body)
+        L.box((0.33, 0.3, 0.5), (0, 0, -0.25), mp, p, bevel=bv)
+        L.box((0.34, 0.36, 0.1), (0, -0.02, -0.5), mo, p, bevel=0.03)
+        L.box((0.35, 0.37, 0.035), (0, -0.02, -0.545), sole, p, bevel=0.012)
         c.leg.append(p)
-    L.box((0.52, 0.28, 0.56), (0, 0, 0.84), ms, c.body, bevel=bv)
-    L.box((0.53, 0.29, 0.06), (0, 0, 0.6), plastic([x * 0.55 for x in pants]), c.body, bevel=0.02)  # Gürtel
+    L.box((0.7, 0.32, 0.56), (0, 0, 0.84), ms, c.body, bevel=bv)
+    L.box((0.71, 0.33, 0.06), (0, 0, 0.6), plastic([x * 0.55 for x in pants]), c.body, bevel=0.02)  # Gürtel
     light = plastic([min(1, x * 1.35 + 0.08) for x in shirt])
-    L.box((0.3, 0.02, 0.12), (0, -0.142, 0.72), light, c.body, bevel=0.01)          # Bauchtasche
+    L.box((0.36, 0.02, 0.13), (0, -0.162, 0.72), light, c.body, bevel=0.01)          # Bauchtasche
     for sx in (-1, 1):                                                              # Kordeln
-        L.box((0.025, 0.012, 0.16), (sx * 0.06, -0.146, 0.98), plastic((0.95, 0.95, 0.95), 0.4), c.body)
-    L.box((0.4, 0.12, 0.2), (0, 0.17, 1.02), ms, c.body, bevel=0.05)                # Kapuze hinten
+        L.box((0.025, 0.012, 0.16), (sx * 0.07, -0.166, 0.98), plastic((0.95, 0.95, 0.95), 0.4), c.body)
+    L.box((0.46, 0.12, 0.2), (0, 0.19, 1.02), ms, c.body, bevel=0.05)                # Kapuze hinten
     c.arm = []
     for sx in (-1, 1):
-        p = L.empty("sh", (sx * 0.37, 0, 1.08), c.body)
-        L.box((0.21, 0.24, 0.46), (0, 0, -0.2), ms, p, bevel=bv)
-        L.box((0.22, 0.25, 0.05), (0, 0, -0.42), light, p, bevel=0.015)            # Bündchen
-        L.box((0.19, 0.21, 0.13), (0, 0, -0.5), mk, p, bevel=0.04)
+        p = L.empty("sh", (sx * 0.5, 0, 1.08), c.body)
+        L.box((0.28, 0.3, 0.46), (0, 0, -0.2), ms, p, bevel=bv)
+        L.box((0.29, 0.31, 0.05), (0, 0, -0.42), light, p, bevel=0.015)            # Bündchen
+        L.box((0.26, 0.27, 0.13), (0, 0, -0.5), mk, p, bevel=0.04)
         c.arm.append(p)
     c.neck = L.empty("neck", (0, 0, 1.12), c.body)
     L.box((0.48, 0.44, 0.44), (0, 0, 0.23), mk, c.neck, bevel=0.11)
@@ -196,8 +196,8 @@ def make_char(name, shirt, pants, hair, skin=(0.93, 0.72, 0.55), shoes=(0.12, 0.
         L.box((0.05, 0.42, 0.24), (sx * 0.238, 0.02, 0.35), mh, c.neck, bevel=0.02)
     if backpack:
         bpm = plastic(backpack, 0.55)
-        L.box((0.4, 0.18, 0.46), (0, 0.24, 0.86), bpm, c.body, bevel=0.06)
-        L.box((0.3, 0.06, 0.18), (0, 0.35, 0.78), plastic([x * 0.75 for x in backpack]), c.body, bevel=0.03)
+        L.box((0.46, 0.18, 0.46), (0, 0.26, 0.86), bpm, c.body, bevel=0.06)
+        L.box((0.34, 0.06, 0.18), (0, 0.37, 0.78), plastic([x * 0.75 for x in backpack]), c.body, bevel=0.03)
     if spiky:
         for i, (x, y) in enumerate(((-0.12, -0.05), (0.06, 0.0), (0.16, 0.1), (-0.02, 0.12))):
             L.box((0.15, 0.15, 0.13), (x, y, 0.57 + 0.02 * (i % 2)), mh, c.neck, rot=(0.2, 0.3 * (i - 1.5), 0.4 * i), bevel=0.03)
