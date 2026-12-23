@@ -197,6 +197,15 @@ def draw(s, pose, px_height, tint=None):
                     pen.arc(sx * 4.2, yy, 3.6, 2.2, 200, 340, 0.8)
             for sx in (-1, 1):
                 pen.arc(sx * (T / 2 - 1), t0 + 8, 5, 9, 60 if sx < 0 else 0, 180 if sx < 0 else 120, 0.7)
+        if "chest_ink" in s["extras"]:
+            tc = s["tattoo_col"]
+            for sx in (-1, 1):
+                # Flügel über der Brust
+                pen.arc(sx * 7.5, t1 - 10, 6.5, 4.0, 20 if sx < 0 else 0, 180 if sx < 0 else 160, 1.3, tc)
+                pen.arc(sx * 7.5, t1 - 12, 5.0, 3.0, 20 if sx < 0 else 0, 180 if sx < 0 else 160, 1.1, tc)
+                pen.line([(sx * 3.0, t1 - 7.5), (sx * 12.0, t1 - 7.0)], 0.7, tc)
+            pen.line([(-4.5, t0 + 3.5), (4.5, t0 + 3.5)], 0.9, tc)
+            pen.line([(-3.5, t0 + 2.0), (3.5, t0 + 2.0)], 0.6, tc)
         if "tattoo" in s["extras"]:
             tc = s["tattoo_col"]
             pen.ell(-1, t1 - 19, 7.5, 6.0, tc, outline=False)
@@ -337,6 +346,12 @@ def draw(s, pose, px_height, tint=None):
         pen.ell(0, hy - 5.2, 5.2, 1.5, bc, outline=False)
     elif s["beard"] == "mustache":
         pen.ell(0, hy - 5.6, 5.4, 1.9, bc, outline=False)
+    elif s["beard"] == "thin":
+        # dünner Schnurrbart mit herabhängenden Enden + schmaler Kinnbart
+        pen.line([(-5.2, hy - 6.4), (-1.0, hy - 5.6), (1.0, hy - 5.6), (5.2, hy - 6.4)], 0.95, bc)
+        pen.line([(-5.2, hy - 6.4), (-5.6, hy - 9.6)], 0.8, bc)
+        pen.line([(5.2, hy - 6.4), (5.6, hy - 9.6)], 0.8, bc)
+        pen.rrect(-1.1, hy - 14.6, 1.1, hy - 11.2, 0.8, bc)
     elif s["beard"] == "goatee":
         pen.ell(0, hy - 13.4, 3.0, 2.4, bc, outline=False)
         pen.line([(-5.5, hy - 6.2), (5.5, hy - 6.2)], 1.6, bc)
@@ -391,6 +406,11 @@ def draw(s, pose, px_height, tint=None):
         pen.ell(0, my - 0.5, 3.4, 2.6, (90, 20, 25))
     elif mouth == "o":
         pen.ell(0, my - 0.5, 1.8, 2.0, (90, 20, 25))
+    # Zigarette im Mundwinkel (Prop)
+    if "cig" in p["props"]:
+        pen.line([(2.5, my - 0.2), (11.0, my - 2.2)], 1.7, (246, 244, 236))
+        pen.line([(9.2, my - 1.8), (11.0, my - 2.2)], 1.7, (225, 160, 90))
+        pen.ell(11.6, my - 2.3, 0.9, 0.9, (255, 110, 30), outline=False)
     # Hut
     if s["hat"] == "police":
         pen.ell(0, hy + 14, 13.5, 14, (25, 30, 55))
