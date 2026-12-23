@@ -118,6 +118,18 @@ def scene_thai(out):
     render(out, "thai", cam, {"C": (0, 0, 0), "L": (-0.8, 0, 0), "R": (0.8, 0, 0)})
 
 
+def scene_gym_br(out):
+    """Gym aus dem Joshua-Video mit eigenen Schildern (Vale Top Team, Muay Thai)."""
+    sign0, render0 = B.sign, B.render
+    names = {"FINCHLEY ABC": "VALE TOP TEAM", "BOXING": "MUAY THAI"}
+    B.sign = lambda body, *a, **k: sign0(names.get(body, body), *a, **k)
+    B.render = lambda o, name, *a, **k: render0(o, "gym_br", *a, **k)
+    try:
+        B.scene_gym(out)
+    finally:
+        B.sign, B.render = sign0, render0
+
+
 def oct_(name, banner, accent, spots, screen, phones=0.3, world=(0.006, 0.006, 0.01), tint=(1, 1, 1),
          rig=(1, 0.95, 0.88)):
     return lambda o: MP.scene_octagon(o, name, accent=accent, spots=spots, phones=phones, world=world,
@@ -128,6 +140,7 @@ W_ = (1, 0.95, 0.85)
 SCENES = {
     "taubate": scene_taubate,
     "thai": scene_thai,
+    "gym_br": scene_gym_br,
     "oct_dwcs": oct_("oct_dwcs", "LAS VEGAS", (0.75, 0.5, 0.05), [(1, 0.8, 0.35), W_, (1, 0.8, 0.35), W_],
                      (0.55, 0.35, 0.03), 0.15, rig=(1, 0.92, 0.8)),
     "oct_perth": oct_("oct_perth", "PERTH", (0.04, 0.35, 0.12), [(0.3, 1.0, 0.45), W_, (1, 0.85, 0.3), W_],

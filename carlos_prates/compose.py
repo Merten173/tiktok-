@@ -309,19 +309,19 @@ def sc_taubate(T):
 def sc_muaythai(T):
     t0, t1 = 24.85, 30.05
     k = seg(T, t0, t1)
-    fr = Frame("gym", zoom=lerp(1.12, 1.24, ease(k)), center=(540, 1060))
+    fr = Frame("gym_br", zoom=lerp(1.12, 1.24, ease(k)), center=(540, 1060))
     if T < 25.85:
-        fr.add(MOTHER, dict(blink=blink(T, 3), gaze=(1, 0), la=(20, -30), ra=(100, -10)), fr.anchor("C", -0.6))
+        fr.add(MOTHER, dict(blink=blink(T, 3), gaze=(1, 0), la=(20, -30), ra=(100, -10)), fr.anchor("aj", -0.6))
         fr.add(CP_KID, dict(blink=blink(T), gaze=(-1, 0.3), la=(10, -30), ra=(10, -30), mouth="frown"),
-               fr.anchor("C", 0.35), scale=0.95)
+               fr.anchor("aj", 0.35), scale=0.95)
         fr.flush(tint=(1.05, 1.0, 0.95))
     else:
         hits = [26.3, 26.6, 26.9, 27.35, 27.65, 28.2, 28.5]
         pa = C.punch_pose(guard(T), "R" if int(T * 3) % 2 else "L", C.punch_k(T, hits))
         pa.update(mouth="teeth", gaze=(1, 0), blink=blink(T))
-        fr.add(CP_TEEN, pa, fr.anchor("C", -0.45))
+        fr.add(CP_TEEN, pa, fr.anchor("aj"))
         fr.add(TRAINER, dict(la=(95, 15), ra=(95, -5), gaze=(-1, 0), blink=blink(T, 2), mouth="flat"),
-               fr.anchor("C", 0.55))
+               fr.anchor("coach"))
         fr.flush(tint=(1.05, 1.0, 0.95))
     img = fr.img
     if T >= 26.55:
@@ -374,9 +374,10 @@ def sc_thai(T):
 def sc_smoke(T):
     t0, t1 = 36.85, 40.35
     k = seg(T, t0, t1)
-    fr = Frame("night", zoom=lerp(1.5, 1.7, ease(k)), center=(540, 980))
+    ax, ay, ppm0 = plate("night").anc["aj"]
+    fr = Frame("night", zoom=lerp(1.5, 1.7, ease(k)), center=(ax + 0.15 * ppm0, ay - 0.95 * ppm0))
     pose = dict(la=(10, -30), ra=(10, -30), gaze=(0.4, -0.2), blink=blink(T), mouth="flat", props=("cig",))
-    where = fr.anchor("C", 0.0)
+    where = fr.anchor("aj", 0.0)
     fr.add(CP_TEE, pose, where)
     fr.flush(tint=(0.95, 0.95, 1.05))
     img = fr.img
@@ -387,7 +388,7 @@ def sc_smoke(T):
     if T >= 37.4:
         round_chip(img, "BIS HEUTE", T - 37.4, y=440, dur=1.2, col=WHITE)
     if T >= 38.55:
-        stamp(img, "SOGAR AM KAMPFTAG", W / 2, 1080, T - 38.55, size=62, angle=-6, col=YEL)
+        stamp(img, "SOGAR AM KAMPFTAG", W / 2, 1080, T - 38.55, size=52, angle=-6, col=YEL)
     return img
 
 
@@ -505,6 +506,7 @@ def sc_msg(T):
         rot_b = fall_angle(T, fall, side=-1, max_a=86, dur=0.45) if T >= fall else (math.sin(T * 9) * 6 if T > punch else 0)
         ex_b = dict(blink=True, mouth="o", brows="sad") if T > punch else None
         fight(fr, T, CP, LE, hits_a=[67.4, punch - 0.1], hits_b=[67.1, 67.7], rot_b=rot_b,
+              dx_b=-0.7 * ease_out(seg(T, fall, fall + 0.45)),
               extra_a=dict(mouth="teeth"), extra_b=ex_b, ref=True,
               ref_pose=dict(la=(90 + math.sin(T * 10) * 40, 0), ra=(90 - math.sin(T * 10) * 40, 0), mouth="open")
               if T > fall + 0.4 else None, ref_where=fr.anchor("C2", 0.4) if T > fall + 0.4 else "ref2")
@@ -512,7 +514,7 @@ def sc_msg(T):
         k = ease_out(seg(T, 71.4, 71.7))
         fr.add(CP, dict(la=(lerp(25, 155, k), 20), ra=(lerp(25, 155, k), 20), mouth="grin", blink=blink(T)),
                fr.anchor("Lfar", 0.1))
-        fr.add(LE, dict(blink=True, mouth="o", brows="sad"), fr.anchor("Rfar", 0.55, -0.05), rot=86, shadow=False,
+        fr.add(LE, dict(blink=True, mouth="o", brows="sad"), fr.anchor("Rfar", -0.15, -0.05), rot=86, shadow=False,
                scale=0.8)
         fr.flush()
     img = fr.img
