@@ -312,7 +312,7 @@ def s_climb(t, u, T):
     k = u / T
     pb = stair_run(W["ben"], 0.05 + 0.85 * k, t, 0.15, rate=9)
     stair_run(W["me"], 0.0 + 0.75 * k, t + 0.5, -0.15, rate=9)
-    cam(V(SX - 4.5, 16.0, 0.8), pb + V(0, 0, 1.5), 22, roll=-0.06)
+    cam(V(SX - 6.5, 24.0, 1.0), pb + V(0, 0, 1.5), 20, roll=-0.06)
 
 
 def huss_cuts(t, ts, mode="stairs"):
@@ -338,7 +338,7 @@ def huss_cuts(t, ts, mode="stairs"):
         if i == 0:
             cam(mid + V(1.0, 4.5, 1.0), mid + V(0, 0, 1.2), 20, roll=0.1, shake=0.05, t=t)
         elif i == 1:
-            cam(mid + V(-3.5, 1.0, 0.5), mid + V(0, 0, 1.4), 22, roll=-0.12, shake=0.05, t=t)
+            cam(mid + V(2.2, 1.6, 0.9), mid + V(0, 0, 1.4), 22, roll=-0.12, shake=0.05, t=t)
         else:
             cam(mid + V(0.5, -3.5, 0.3), mid + V(0, 0, 1.6), 18, roll=0.18, shake=0.05, t=t)
 
@@ -408,10 +408,10 @@ def s_ben_reads(t, u, T):
 
 def s_parker(t, u, T):
     k = sm(u / T)
-    pt = plate_pt(BW.W["tex"]["parker_uv"]) + V(0.25, 0, 0)
-    cam(pt + V(0.15 - 0.3 * k, 1.0 - 0.25 * k, 0.12), pt, 42, dof=-1, fstop=2.0)
+    pt = plate_pt(BW.W["tex"]["parker_uv"]) + V(-0.14, 0, 0)
+    cam(pt + V(0.15 - 0.3 * k, 1.9 - 0.5 * k, 0.12), pt, 42, dof=-1, fstop=2.0)
     # Bens Finger
-    put(W["ben"], pt + V(0.75, 0.95, -0.95), math.pi * 1.1, arms=(-0.2, (-1.35, 0, 0.25)), head=(0, 0.5))
+    put(W["ben"], pt + V(1.3, 0.75, -0.95), math.pi * 1.1, arms=(-0.2, (-1.35, 0, 0.25)), head=(0, 0.5))
 
 
 def s_kids_look(t, u, T):
@@ -445,12 +445,12 @@ def s_empty(t, u, T):
 
 
 def s_next(t, u, T):
-    a = plate_pt(BW.W["tex"]["parker_uv"]) + V(0.25, 0, 0)
+    a = plate_pt(BW.W["tex"]["parker_uv"]) + V(-0.14, 0, 0)
     b = a + V(0, 0, 0.135)
     k = sm(clamp((u - 0.2) / 0.8))
     tgt = lerpv(a, b, k)
-    cam(tgt + V(0.0, 0.85, 0.05), tgt, 42, dof=-1, fstop=2.0)
-    put(W["ben"], tgt + V(0.72, 0.95, -0.95), math.pi * 1.1, arms=(-0.2, (-1.35, 0, 0.25)), head=(0, 0.5))
+    cam(tgt + V(0.0, 1.3, 0.05), tgt, 42, dof=-1, fstop=2.0)
+    put(W["ben"], tgt + V(1.3, 0.75, -0.95), math.pi * 1.1, arms=(-0.2, (-1.35, 0, 0.25)), head=(0, 0.5))
 
 
 def s_house1(t, u, T):
