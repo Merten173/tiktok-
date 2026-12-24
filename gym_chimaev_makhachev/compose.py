@@ -177,8 +177,8 @@ def shake_sprite(s=1.0, full=1.0, col=(120, 70, 40)):
     d = ImageDraw.Draw(im)
     lw = max(2, int(4 * s))
     d.rounded_rectangle([6, 34 * s, w + 6, h + 6], radius=int(14 * s), fill=(236, 240, 246), outline=OUT, width=lw)
-    if full > 0.02:
-        top = 34 * s + (h - 34 * s) * (1 - full) + 8 * s
+    top = 34 * s + (h - 34 * s) * (1 - full) + 8 * s
+    if full > 0.02 and h - top > 22 * s:
         d.rounded_rectangle([12, top, w, h], radius=int(10 * s), fill=col)
     d.rectangle([10, 70 * s, w + 2, 96 * s], fill=GREEN, outline=OUT, width=max(1, lw - 1))
     d.rounded_rectangle([12, 6, w, 38 * s], radius=int(8 * s), fill=(30, 30, 34), outline=OUT, width=lw)
@@ -229,8 +229,8 @@ FEET = 1190
 PH = 640
 FACE_Y = 640
 X_DOOR, X_REC = 170, 520
-X_BENCH, X_SHAKE = 1350, 1560
-X_TM = 2060
+X_BENCH, X_SHAKE = 1350, 1530
+X_TM = 1940
 BENCH_Y = 1040
 LIE_Y = BENCH_Y - 58
 REC_Y = 900
@@ -435,12 +435,12 @@ def sc_empty(T):
 def sc_bench(T):
     g = Gym(T, tm_label="STUFE 0", tm_speed=0.0)
     lying_du(g, T)
-    img, to_s, _ = frame(g, lerp(X_BENCH - 230, X_BENCH - 110, ease(seg(T, 23.5, 27.3))), LIE_Y, 1.2, sy=760)
+    img, to_s, _ = frame(g, lerp(X_BENCH - 200, X_BENCH - 140, ease(seg(T, 23.5, 27.3))), LIE_Y, 1.0, sy=760)
     if T >= 24.4:
         x, y = to_s(X_BENCH + 60, BENCH_Y - 10)
         arrow_label(img, "HANTELBANK", x, y, T - 24.4)
     if T >= 25.6:
-        x, y = to_s(X_SHAKE, 820)
+        x, y = to_s(X_SHAKE - 90, 820)
         arrow_label(img, "DEIN SHAKE", x, y, T - 25.6)
     return img
 
@@ -449,15 +449,15 @@ def sc_door(T):
     open_k = ease_out(seg(T, 27.5, 27.8))
     g = Gym(T, door_k=open_k, tm_label="STUFE 0", tm_speed=0.0)
     lying_du(g, T, mouth="o" if T > 27.6 else "smile", brows="raised" if T > 27.6 else "normal")
+    walk = ease(seg(T, 28.6, 30.2))
     if T >= 27.7:
-        walk = ease(seg(T, 28.6, 30.2))
         g.person(KZ, dict(blink=blink(T, 2), gaze=(1, 0), mouth="teeth", walk=(T * 2) % 1 if 28.6 < T < 30.2 else 0,
                           la=(150, 20) if T >= 32.1 else (6, -8), ra=(150, 20) if T >= 32.1 else (6, -8)),
                  lerp(X_DOOR, X_KZ, walk), tint=None if T > 28.1 else (0.2, 0.2, 0.3))
     if T < 28.4:
         img, _, _ = g.render(lerp(430, 400, seg(T, 27.3, 28.4)), 1.0, fy=520)
     elif T < 32.0:
-        img, _, _ = g.render(lerp(600, 700, ease(seg(T, 28.4, 32.0))), lerp(1.5, 1.7, seg(T, 28.4, 32.0)), fy=500)
+        img, _, _ = g.render(lerp(X_DOOR, X_KZ, walk), lerp(1.5, 1.7, seg(T, 28.4, 32.0)), fy=500)
     else:
         img, _, _ = g.render(X_KZ, 1.9, fy=470)
     if 27.5 <= T < 28.5:
