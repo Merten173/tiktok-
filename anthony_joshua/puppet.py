@@ -270,7 +270,12 @@ def draw(s, pose, px_height, tint=None):
         pen.rrect(-18, hy - 19, 18, hy + 12, 9, s["hair_col"])
     if s["hair"] == "ponytail":
         pen.ell(15, hy - 2, 6, 13, s["hair_col"])
+    hood = s["hat"] == "hood"
+    if hood:
+        pen.ell(0, hy + 1.5, 19.5, 20.5, s.get("hat_col") or s["top_col"])
     for sx in (-1, 1):
+        if hood:
+            break
         pen.ell(sx * 15.2, hy - 1, 2.8, 3.8, skin)
         if "earring" in s["extras"]:
             pen.ell(sx * 15.4, hy - 4.2, 1.1, 1.1, (245, 245, 255))
@@ -425,6 +430,10 @@ def draw(s, pose, px_height, tint=None):
             pen.ell(x, hy + 24.5, 2.4, 2.0, shade(hcol, 1.08 if k % 2 else 0.92), outline=False)
             pen.ell(x + 1.5, hy + 15, 1.6, 1.4, shade(hcol, 0.85), outline=False)
         pen.line([(-15, hy + 8), (15, hy + 8)], 1.2)
+    elif s["hat"] == "hood":
+        hcol = s.get("hat_col") or s["top_col"]
+        pen.chord(0, hy + 1.5, 19.5, 20.5, 205, 335, hcol)
+        pen.arc(0, hy + 0.5, 15.8, 16.4, 200, 340, 0.9, shade(hcol, 0.7))
     elif s["hat"] == "cap":
         pen.chord(0, hy, 16.4, 17.0, 190, 350, s["top_col2"] or (200, 30, 30))
         pen.rrect(-17, hy + 6.2, 4, hy + 8.4, 1.2, s["top_col2"] or (200, 30, 30))
