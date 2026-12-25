@@ -38,7 +38,9 @@ KC, C, P = BG.KC, BG.C, BG.P
 OUT = P.OUT
 BG.shade = E.shade_sprite
 FPS = 30
-TOTAL = 23.0
+TOTAL = 23.0          # Ende in Szenenzeit (Küche/Schulhof laufen ab 6.6 s Szenenzeit)
+SHIFT = 3.0           # Roulette ist 3 s länger als im ersten Entwurf
+VIDEO_TOTAL = TOTAL + SHIFT
 font = C.font
 
 # ------------------------------------------------------------------ Figuren / Licht
@@ -147,22 +149,35 @@ def pil_tex(im):
     return E.tex(im)
 
 
-# ================================================================== 1) 3D-Walze
-CELLS = BG.CELLS
-NC = len(CELLS)
-I_KH = 2
-FA, FWD = 700.0, 900.0
+# ================================================================== 1) Spielautomat mit 3D-Walze
+# Ablauf: ganze Maschine im Bild, Hebel wird gezogen, Kamera fährt an die Walze, Stopp bei Opa („NEIN!“),
+# ein Feld weiter zu Cousin („FAST!“), Trommelwirbel und Kriechen zu Khabib, Karte fliegt heraus und dreht sich.
+_bx = {n: sp for n, sp in P.roulette_boxers()}
+REEL = [("OPA HEINZ", KC.OPA), ("DEIN COUSIN", KC.COUSIN), ("KHABIB", BG.KH_MMA), ("HAUSMEISTER", KC.HAUS),
+        ("TYSON", _bx["TYSON"]), ("DEINE MAMA", BG.MOM), ("USYK", KC.USYK), ("DEIN LEHRER", BG.TEACH),
+        ("POSTBOTE", KC.POST), ("BUS-TYP", BG.TYP), ("ALI", _bx["ALI"]), ("KL. BRUDER", BG.KID)]
+NC = len(REEL)
+I_OPA, I_COU, I_KH = 0, 1, 2
+FA, FWD = 600.0, 820.0
 RR = FA / (2 * math.tan(math.pi / NC))
 D0 = 1300.0
 ZR = D0 + RR
 F_REEL = 1372.0
-T_LAND = 3.55
-T_POP, T_FLIP0, T_FLIP1 = 4.05, 4.35, 5.1
-Z_HERO = 1010.0
-HERO_H = 1300.0
+PZ = 1235.0                       # Frontplatte
+WIN_X, WIN_Y = 445.0, 640.0       # halbe Fenstergröße
+PX0, PX1, PY0, PY1 = -720.0, 720.0, -1560.0, 1120.0
+FLOOR_R = PY1
+T_PULL0, T_PULL1, T_SPIN0 = 0.45, 0.78, 0.8
+T_OPA, T_COU0, T_COU, T_KH0, T_KH = 3.4, 4.35, 4.7, 5.5, 6.45
+T_LAND = T_KH
+T_POP, T_FLIP0, T_FLIP1 = 6.95, 7.2, 7.95
+T_ZOOM, R_END = 9.25, 9.6
+Z_HERO = 880.0
+HERO_H = 1180.0
 CELL_COL = [((70, 40, 110), (150, 70, 170)), ((30, 90, 120), (60, 170, 190)), ((150, 20, 30), (240, 70, 50)),
-            ((40, 100, 50), (90, 180, 90)), ((110, 60, 20), (220, 140, 40)), ((20, 50, 120), (60, 120, 230)),
-            ((120, 100, 20), (230, 200, 60)), ((90, 30, 60), (200, 70, 130))]
+            ((40, 100, 50), (90, 180, 90)), ((110, 60, 20), (220, 140, 40)), ((120, 40, 80), (230, 110, 160)),
+            ((20, 50, 120), (60, 120, 230)), ((60, 80, 40), (140, 170, 80)), ((120, 100, 20), (230, 200, 60)),
+            ((80, 20, 100), (170, 70, 200)), ((90, 30, 60), (200, 70, 130)), ((20, 90, 90), (60, 190, 170))]
 
 
 def grad(im, c0, c1, radial=True):
@@ -194,26 +209,31 @@ def text_c(d, x, y, s, f, fill, stroke=0, sfill=OUT):
     d.text((x - tw / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=sfill)
 
 
-def face_img(i):
-    name, sp, sub = CELLS[i]
-    im = Image.new("RGBA", (int(FWD), int(FA)), (0, 0, 0, 255))
-    grad(im, *CELL_COL[i])
-    rays(im, FWD / 2, FA * 0.42, 14, i * 0.3, (255, 255, 255), 22)
-    d = ImageDraw.Draw(im)
-    d.ellipse([FWD / 2 - 230, 560, FWD / 2 + 230, 640], fill=(0, 0, 0, 90))
-    spr, (fx, fy), _ = KC.sprite(sp, dict(blink=False, mouth="flat" if i != I_KH else "flat"), 560)
-    spr = E_shade(spr)
-    im.alpha_composite(spr, (int(FWD / 2 - fx), int(610 - fy)))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([110, 576, FWD - 110, 676], radius=22, fill=(18, 16, 24), outline=(255, 210, 60), width=6)
-    text_c(d, FWD / 2, 584, name, font("anton", 74), (255, 214, 50))
-    d.rectangle([0, 0, FWD - 1, FA - 1], outline=(255, 214, 90), width=14)
-    d.rectangle([14, 14, FWD - 15, FA - 15], outline=(120, 80, 20), width=4)
-    return im
-
-
 def E_shade(spr):
     return E.shade_sprite(spr, (-1, -0.5), (255, 240, 210))
+
+
+def face_img(i):
+    name, sp = REEL[i]
+    w, h = int(FWD), int(FA)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+    grad(im, *CELL_COL[i])
+    rays(im, w / 2, h * 0.38, 16, i * 0.37, (255, 255, 255), 22)
+    spr, (fx, fy), _ = KC.sprite(sp, dict(blink=False, mouth="flat"), 1000)
+    spr = E_shade(spr)
+    bb = spr.getbbox()
+    im.alpha_composite(spr, (int(w / 2 - fx), int(44 - bb[1])))
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    for y in range(380, h):
+        ld.line([(0, y), (w, y)], fill=(8, 6, 16, int(200 * clamp((y - 380) / 160, 0, 1))))
+    im.alpha_composite(lay)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([70, 482, w - 70, 572], radius=22, fill=(18, 16, 24), outline=(255, 210, 60), width=6)
+    text_c(d, w / 2, 488, name, font("anton", 66), (255, 214, 50))
+    d.rectangle([0, 0, w - 1, h - 1], outline=(255, 214, 90), width=12)
+    d.rectangle([12, 12, w - 13, h - 13], outline=(120, 80, 20), width=4)
+    return im
 
 
 def faces():
@@ -226,142 +246,302 @@ def slot_tex():
         d = ImageDraw.Draw(im)
         for k in range(30):
             d.rectangle([k * 3, k * 3, FWD - 1 - k * 3, FA - 1 - k * 3], outline=(10 + k, 8 + k // 2, 14 + k))
-        d.rectangle([0, 0, FWD - 1, FA - 1], outline=(255, 214, 90), width=14)
+        d.rectangle([0, 0, FWD - 1, FA - 1], outline=(255, 214, 90), width=12)
         return pil_tex(im)
     return static("slot", mk)
 
 
+def stamp_tex(word, fill, fg, rot):
+    def mk():
+        f = font("anton", 150)
+        im = Image.new("RGBA", (620, 300), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        tw = d.textlength(word, font=f)
+        d.rounded_rectangle([310 - tw / 2 - 40, 50, 310 + tw / 2 + 40, 250], radius=26, fill=fill, outline=OUT,
+                            width=10)
+        d.text((310 - tw / 2, 52), word, font=f, fill=fg, stroke_width=4, stroke_fill=OUT)
+        return pil_tex(im.rotate(rot, resample=Image.BICUBIC))
+    return static(("stamp", word), mk)
+
+
 def hero_img(T):
-    im = Image.new("RGBA", (int(FWD), int(HERO_H)), (0, 0, 0, 255))
+    w, h = int(FWD), int(HERO_H)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
     grad(im, (14, 24, 60), (60, 90, 170))
-    rays(im, FWD / 2, HERO_H * 0.36, 18, T * 0.25, (255, 255, 255), 26)
-    d = ImageDraw.Draw(im)
+    rays(im, w / 2, h * 0.36, 18, T * 0.25, (255, 255, 255), 26)
     pose = BG.idle(T, 6, mouth="flat", gaze=(0, 0.1), brows="angry", la=(40, -120), ra=(40, -120))
-    spr, (fx, fy), _ = KC.sprite(KH, pose, 1560)
+    spr, (fx, fy), _ = KC.sprite(KH, pose, 1420)
     spr = E_shade(spr)
-    im.alpha_composite(spr, (int(FWD / 2 - fx), int(1720 - fy)))
-    d = ImageDraw.Draw(im)
+    im.alpha_composite(spr, (int(w / 2 - fx), int(1560 - fy)))
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
-    for y in range(880, int(HERO_H)):
-        ld.line([(0, y), (FWD, y)], fill=(6, 8, 20, int(230 * clamp((y - 880) / 260, 0, 1))))
+    for y in range(780, h):
+        ld.line([(0, y), (w, y)], fill=(6, 8, 20, int(230 * clamp((y - 780) / 240, 0, 1))))
     im.alpha_composite(lay)
     d = ImageDraw.Draw(im)
-    text_c(d, FWD / 2, 1000, "KHABIB", font("anton", 168), (255, 255, 255), 6)
-    text_c(d, FWD / 2, 1190, "NURMAGOMEDOV", font("anton", 76), (255, 70, 60), 4)
-    d.rectangle([0, 0, FWD - 1, HERO_H - 1], outline=(255, 214, 90), width=16)
-    d.rectangle([16, 16, FWD - 17, HERO_H - 17], outline=(120, 80, 20), width=4)
+    text_c(d, w / 2, 900, "KHABIB", font("anton", 156), (255, 255, 255), 6)
+    text_c(d, w / 2, 1078, "NURMAGOMEDOV", font("anton", 70), (255, 70, 60), 4)
+    d.rectangle([0, 0, w - 1, h - 1], outline=(255, 214, 90), width=16)
+    d.rectangle([16, 16, w - 17, h - 17], outline=(120, 80, 20), width=4)
     return im.transpose(Image.FLIP_LEFT_RIGHT)
 
 
 def reel_pos(T):
-    Ptot = 3 * NC + I_KH
-    if T < T_LAND:
-        k = seg(T, 0.2, T_LAND)
-        return Ptot * (1 - (1 - k) ** 3.2)
-    d = T - T_LAND
-    return Ptot - 0.16 * math.exp(-d * 5.5) * math.sin(d * 17)
+    P0 = 3 * NC + I_OPA
+    if T < T_SPIN0:
+        return -0.04 * math.sin(seg(T, T_PULL1 - 0.2, T_SPIN0) * math.pi)
+    if T < T_OPA:
+        k = seg(T, T_SPIN0, T_OPA)
+        return P0 * (1 - (1 - k) ** 3)
+    if T < T_COU0:
+        d = T - T_OPA
+        p = P0 - 0.13 * math.exp(-d * 6) * math.sin(d * 18)
+        if 3.85 <= T < 4.25:                               # „Nein“-Ruckeln
+            p += 0.03 * math.sin((T - 3.85) * 50) * (1 - seg(T, 3.85, 4.25))
+        return p
+    if T < T_KH0:
+        if T < T_COU:
+            return P0 + ease_out(seg(T, T_COU0, T_COU), 3)
+        d = T - T_COU
+        p = P0 + 1 - 0.1 * math.exp(-d * 7) * math.sin(d * 20)
+        if 5.0 <= T < 5.35:
+            p += 0.025 * math.sin((T - 5.0) * 50) * (1 - seg(T, 5.0, 5.35))
+        return p
+    if T < T_KH:
+        base = P0 + 1
+        p = base + 0.42 * ease_out(seg(T, T_KH0, 5.85), 2)
+        if 5.85 <= T < 6.15:
+            p += 0.02 * math.sin((T - 5.85) * 30)
+        return p + 0.58 * seg(T, 6.15, T_KH) ** 2.4
+    d = T - T_KH
+    return P0 + 2 - 0.14 * math.exp(-d * 5.5) * math.sin(d * 17)
 
 
 def reel_bg():
     def mk():
         im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
         grad(im, (6, 4, 16), (60, 24, 90))
-        rays(im, W / 2, H / 2, 24, 0.1, (255, 200, 255), 10)
+        rays(im, W / 2, H * 0.35, 24, 0.1, (255, 200, 255), 9)
         im = im.filter(ImageFilter.GaussianBlur(3))
         return E.tex(im)
     return static("reelbg", mk)
 
 
-def bulbs(buf, T, landed):
+def carpet():
+    def mk():
+        im = Image.new("RGBA", (2400, 2400), (60, 14, 30, 255))
+        d = ImageDraw.Draw(im)
+        for y in range(0, 2400, 120):
+            for x in range(0, 2400, 120):
+                o = 60 if (y // 120) % 2 else 0
+                d.polygon([(x + o, y + 20), (x + o + 40, y + 60), (x + o, y + 100), (x + o - 40, y + 60)],
+                          fill=(150, 100, 40))
+                d.ellipse([x + o + 52, y + 52, x + o + 68, y + 68], fill=(110, 30, 50))
+        return E.pyramid(E.tex(im.filter(ImageFilter.GaussianBlur(1.0))))
+    return static("carpet", mk)
+
+
+def panel_tex():
+    """Frontplatte des Automaten mit Fensterloch, Chromrahmen, Leuchtschild und Knopffeld (1 px = 1 Einheit)."""
+    def mk():
+        w, h = int(PX1 - PX0), int(PY1 - PY0)
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+        a = np.zeros((h, w, 3), np.float32)
+        xx = np.linspace(0, 1, w)[None, :]
+        base = np.array([150, 20, 36], np.float32)
+        shine = 0.75 + 0.35 * np.exp(-((xx - 0.22) / 0.06) ** 2) + 0.2 * np.exp(-((xx - 0.8) / 0.1) ** 2)
+        a[...] = base * shine[..., None]
+        yy = np.linspace(0, 1, h)[:, None, None]
+        a *= 0.8 + 0.25 * (1 - yy)
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        d = ImageDraw.Draw(im)
+        ox, oy = -PX0, -PY0
+        wx0, wx1, wy0, wy1 = ox - WIN_X, ox + WIN_X, oy - WIN_Y, oy + WIN_Y
+        # Chromrahmen ums Fenster
+        for k in range(46, 0, -1):
+            c = int(120 + 120 * math.sin(k / 46 * math.pi))
+            d.rounded_rectangle([wx0 - k, wy0 - k, wx1 + k, wy1 + k], radius=30 + k, outline=(c, c, c + 10),
+                                width=2)
+        d.rounded_rectangle([wx0 - 50, wy0 - 50, wx1 + 50, wy1 + 50], radius=80, outline=(255, 200, 70), width=6)
+        # Leuchtschild
+        d.rounded_rectangle([60, 40, w - 60, 700], radius=60, fill=(40, 12, 70), outline=(255, 200, 70), width=12)
+        d.rounded_rectangle([90, 70, w - 90, 670], radius=46, outline=(120, 70, 30), width=4)
+        text_c(d, w / 2, 110, "WER IST DEIN", font("anton", 130), (255, 255, 255), 5)
+        text_c(d, w / 2, 290, "BODYGUARD?", font("anton", 250), (255, 214, 50), 8, (190, 30, 40))
+        # Knopffeld unten
+        d.rounded_rectangle([120, wy1 + 120, w - 120, h - 60], radius=40, fill=(90, 10, 24), outline=(255, 200, 70),
+                            width=6)
+        d.ellipse([w / 2 - 110, wy1 + 170, w / 2 + 110, wy1 + 390], fill=(230, 40, 40), outline=OUT, width=8)
+        d.ellipse([w / 2 - 70, wy1 + 190, w / 2 + 10, wy1 + 250], fill=(255, 150, 150))
+        d.rounded_rectangle([200, wy1 + 210, 380, wy1 + 340], radius=16, fill=(30, 30, 34), outline=(200, 200, 210),
+                            width=5)
+        d.rectangle([280, wy1 + 230, 300, wy1 + 320], fill=(5, 5, 8))
+        for k in range(5):
+            d.rectangle([w - 380, wy1 + 200 + k * 36, w - 200, wy1 + 222 + k * 36], fill=(200, 160, 60))
+        im2 = np.asarray(im, np.float32) / 255
+        # Fenster: Loch mit innerem Schatten
+        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+        dxw = np.minimum(xs - wx0, wx1 - xs)
+        dyw = np.minimum(ys - wy0, wy1 - ys)
+        inside = (dxw > 0) & (dyw > 0)
+        edge = np.minimum(dxw, dyw)
+        al = np.where(inside, 0.75 * np.clip(1 - edge / 90, 0, 1) ** 1.6, 1.0)
+        im2[..., :3] = np.where(inside[..., None], 0.02, im2[..., :3])
+        im2[..., 3] = al
+        im2[..., :3] *= im2[..., 3:4]
+        return im2.astype(np.float32)
+    return static("panel", mk)
+
+
+def side_tex():
+    def mk():
+        a = np.zeros((64, 64, 4), np.float32)
+        g = np.linspace(0.45, 0.25, 64)[None, :]
+        a[..., 0] = 0.55 * g
+        a[..., 1] = 0.06 * g
+        a[..., 2] = 0.12 * g
+        a[..., 3] = 1
+        return a
+    return static("side", mk)
+
+
+def bulb_pos():
+    def mk():
+        pts = []
+        for i in range(30):
+            k = i / 30
+            # um das Fenster
+            per = 2 * (2 * WIN_X + 2 * WIN_Y + 200)
+            s = k * per
+            L1, L2 = 2 * WIN_X + 100, 2 * WIN_Y + 100
+            if s < L1:
+                x, y = -WIN_X - 50 + s, -WIN_Y - 75
+            elif s < L1 + L2:
+                x, y = WIN_X + 75, -WIN_Y - 50 + (s - L1)
+            elif s < 2 * L1 + L2:
+                x, y = WIN_X + 50 - (s - L1 - L2), WIN_Y + 75
+            else:
+                x, y = -WIN_X - 75, WIN_Y + 50 - (s - 2 * L1 - L2)
+            pts.append((x, y, PZ - 6))
+        for i in range(16):
+            pts.append((PX0 + 100 + i * (PX1 - PX0 - 200) / 15, PY0 + 22, PZ - 6))
+            pts.append((PX0 + 100 + i * (PX1 - PX0 - 200) / 15, PY0 + 718, PZ - 6))
+        return np.array(pts, float)
+    return static("bulbs", mk)
+
+
+def bulb_state(T, i, n):
+    if T_OPA <= T < T_COU0 or 4.85 <= T < T_KH0:
+        col = (1.0, 0.25, 0.2) if T < T_COU0 else (1.0, 0.65, 0.15)
+        return col, (int(T * 7) % 2 == 0)
+    if T >= T_KH:
+        return (1.0, 0.85, 0.4), ((i + int(T * 16)) % 2 == 0)
+    if T_KH0 <= T < T_KH:
+        return (1.0, 0.85, 0.4), ((i + int(T * 24)) % 4 == 0)
+    return (1.0, 0.85, 0.4), ((i + int(T * 12)) % 3 == 0)
+
+
+def draw_bulbs(buf, cam, T):
+    pts = bulb_pos()
+    P_, z = cam.proj_many(pts)
     lay = np.zeros((H, W, 4), np.float32)
-    n = 22
-    pos = [(34, 60 + i * (H - 120) / (n - 1)) for i in range(n)] + [(W - 34, 60 + i * (H - 120) / (n - 1))
-                                                                     for i in range(n)]
-    for i, (x, y) in enumerate(pos):
-        if landed:
-            on = int(T * 8) % 2 == 0
-        else:
-            on = (i + int(T * 14)) % 3 == 0
-        c = (1.0, 0.85, 0.4) if on else (0.35, 0.22, 0.1)
-        cv2.circle(lay, (int(x), int(y)), 15, c + (1.0,), -1)
-        cv2.circle(lay, (int(x), int(y)), 15, (0.1, 0.06, 0.04, 1.0), 3)
-    E.over(buf, lay)
-    g = np.zeros((H, W, 4), np.float32)
-    for i, (x, y) in enumerate(pos):
-        on = (int(T * 8) % 2 == 0) if landed else ((i + int(T * 14)) % 3 == 0)
+    g = np.zeros((H // 4, W // 4, 3), np.float32)
+    for i, ((x, y), zz) in enumerate(zip(P_, z)):
+        if zz < 50 or not (-40 < x < W + 40 and -40 < y < H + 40):
+            continue
+        col, on = bulb_state(T, i, len(pts))
+        r = max(2, int(17 * cam.f / zz))
+        c = col if on else (0.3, 0.18, 0.1)
+        cv2.circle(lay, (int(x), int(y)), r + 2, (0.08, 0.05, 0.03, 1.0), -1)
+        cv2.circle(lay, (int(x), int(y)), r, c + (1.0,), -1)
         if on:
-            cv2.circle(g, (int(x), int(y)), 22, (1.0, 0.7, 0.3, 0), -1)
-    buf[..., :3] += cv2.GaussianBlur(g, (0, 0), 16)[..., :3] * 0.9
+            cv2.circle(lay, (int(x - r * 0.3), int(y - r * 0.3)), max(1, r // 3), (1, 1, 0.95, 1), -1)
+            cv2.circle(g, (int(x / 4), int(y / 4)), max(1, int(r * 0.9 / 4)), col, -1)
+    E.over(buf, lay)
+    buf[..., :3] += cv2.resize(cv2.GaussianBlur(g, (0, 0), 5), (W, H)) * 0.8
 
 
-def pointers(buf, T):
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    bob = math.sin(T * 10) * 4 if T < T_LAND else 0
-    for side in (-1, 1):
-        x = 70 if side < 0 else W - 70
-        tip = x + side * -60 + bob * -side
-        pts = [(x + side * 10, H / 2 - 48), (x + side * 10, H / 2 + 48), (tip, H / 2)]
-        d.polygon([(px + 5, py + 7) for px, py in pts], fill=(0, 0, 0, 120))
-        d.polygon(pts, fill=(235, 40, 40), outline=OUT)
-        d.line(pts + [pts[0]], fill=OUT, width=5)
-    E.over(buf, E.tex(lay))
+def lever(buf, cam, T):
+    """Hebel rechts am Automaten: wird gezogen und federt zurück."""
+    if T < T_PULL0:
+        a = 0.15
+    elif T < T_PULL1:
+        a = lerp(0.15, 2.0, seg(T, T_PULL0, T_PULL1) ** 2)
+    else:
+        d = T - T_PULL1
+        a = 0.15 + 1.85 * math.exp(-d * 6) * math.cos(d * 9)
+    piv = np.array([PX1 + 70, -80.0, PZ + 260])
+    tip = piv + np.array([0, -math.cos(a), -math.sin(a)]) * 620
+    (p0, z0), (p1, z1) = cam.proj(piv), cam.proj(tip)
+    if z0 < 50 or z1 < 50:
+        return
+    lay = np.zeros((H, W, 4), np.float32)
+    bw = cam.f / z0
+    cv2.ellipse(lay, (int(p0[0]), int(p0[1])), (int(70 * bw), int(110 * bw)), 0, 0, 360, (0.25, 0.25, 0.28, 1), -1)
+    for wdt, c in ((36, (0.35, 0.35, 0.4)), (22, (0.85, 0.85, 0.9)), (8, (1, 1, 1))):
+        cv2.line(lay, (int(p0[0]), int(p0[1])), (int(p1[0]), int(p1[1])), c + (1.0,),
+                 max(1, int(wdt * (cam.f / z0 + cam.f / z1) / 2)))
+    r = int(75 * cam.f / z1)
+    cv2.circle(lay, (int(p1[0]), int(p1[1])), r, (0.05, 0.02, 0.02, 1), -1)
+    cv2.circle(lay, (int(p1[0]), int(p1[1])), int(r * 0.92), (0.85, 0.1, 0.1, 1), -1)
+    cv2.circle(lay, (int(p1[0] - r * 0.3), int(p1[1] - r * 0.35)), max(1, int(r * 0.3)), (1, 0.7, 0.7, 1), -1)
+    E.over(buf, cv2.GaussianBlur(lay, (0, 0), 0.8))
 
 
 def reel_cam(T):
-    if T < T_LAND:
-        yaw = lerp(-0.21, -0.03, ease_io(seg(T, 0, T_LAND)))
-        pitch = lerp(-0.09, 0.0, ease_io(seg(T, 0, T_LAND)))
-    else:
-        yaw = lerp(-0.03, 0.0, seg(T, T_LAND, 4.2))
-        pitch = 0.0
-    f = F_REEL * (1 + 0.04 * math.exp(-max(0, T - T_LAND) * 6) * (T >= T_LAND))
-    cam = Cam.orbit((0, 0, ZR), ZR, yaw, pitch, f)
-    if T > 5.4:
-        k = seg(T, 5.4, 6.25)
-        cam = Cam((0, 0, lerp(0, 60, k)), 0, 0, F_REEL * lerp(1.0, 1.05, k))
-        if T > 6.25:
-            cam = Cam((0, 0, 60 + 820 * ease_in(seg(T, 6.25, 6.6))), 0, 0, F_REEL * 1.05)
-    elif T > T_POP:
-        cam = Cam((0, 0, 0), 0, 0, F_REEL)
-    return cam
+    if T < 1.0:
+        k = ease_io(seg(T, 0, 1.0))
+        return Cam.orbit((140, -180, PZ), lerp(2350, 2250, k), lerp(0.3, 0.24, k), -0.04, F_REEL)
+    if T < 2.8:
+        k = ease_io(seg(T, 1.0, 2.8))
+        return Cam.orbit((lerp(140, 0, k), lerp(-180, 0, k), PZ), lerp(2250, 1235, k), lerp(0.24, 0.04, k), lerp(-0.04, 0, k),
+                         F_REEL)
+    if T < T_POP:
+        yaw = lerp(0.04, 0.0, seg(T, 2.8, T_KH))
+        punch = 0
+        for t0, s in ((T_OPA, 0.035), (T_COU, 0.03), (T_KH, 0.06)):
+            if T >= t0:
+                punch += s * math.exp(-(T - t0) * 6)
+        dolly = 40 * ease_io(seg(T, T_KH0, T_KH))
+        return Cam.orbit((0, 0, PZ), 1235 - dolly, yaw, 0.0, F_REEL * (1 + punch))
+    if T < 8.3:
+        return Cam((0, 0, 0), 0, 0, F_REEL)
+    if T < T_ZOOM:
+        k = seg(T, 8.3, T_ZOOM)
+        return Cam((0, 0, lerp(0, 60, k)), 0, 0, F_REEL * lerp(1.0, 1.05, k))
+    return Cam((0, 0, 60 + 760 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, F_REEL * 1.05)
 
 
-def ease_in(k, p=2.6):
-    return k ** p
-
-
-def face_quad(theta, x0=-FWD / 2, x1=FWD / 2):
+def face_quad(theta):
     c = np.array([0.0, -RR * math.sin(theta), ZR - RR * math.cos(theta)])
     tan = np.array([0.0, -math.cos(theta), math.sin(theta)])
     X = np.array([1.0, 0, 0])
-    return [c + X * x0 + tan * FA / 2, c + X * x1 + tan * FA / 2, c + X * x1 - tan * FA / 2,
-            c + X * x0 - tan * FA / 2], c
+    return [c + X * -FWD / 2 + tan * FA / 2, c + X * FWD / 2 + tan * FA / 2, c + X * FWD / 2 - tan * FA / 2,
+            c + X * -FWD / 2 - tan * FA / 2], c
+
+
+def stamp_quad(theta, s, w=620, h=300):
+    cs, c = face_quad(theta)
+    X = np.array([1.0, 0, 0])
+    tan = np.array([0.0, -math.cos(theta), math.sin(theta)])
+    nrm = np.array([0.0, -math.sin(theta), -math.cos(theta)])
+    c = c + nrm * 4 + tan * 40
+    return [c - X * w / 2 * s + tan * h / 2 * s, c + X * w / 2 * s + tan * h / 2 * s,
+            c + X * w / 2 * s - tan * h / 2 * s, c - X * w / 2 * s - tan * h / 2 * s]
 
 
 def render_reel(T):
     cam = reel_cam(T)
     buf = reel_bg().copy()
+    E.plane(buf, cam, carpet(), (-2400, FLOOR_R, 4200), (2, 0, 0), (0, 0, -2))
+    sh = E.shadow_tex()
+    E.quad3d(buf, cam, sh, [(PX0 - 300, FLOOR_R - 1, PZ + 1100), (PX1 + 300, FLOOR_R - 1, PZ + 1100),
+                            (PX1 + 300, FLOOR_R - 1, PZ - 350), (PX0 - 300, FLOOR_R - 1, PZ - 350)], 0, 0.9)
     p = reel_pos(T)
-    lay = E.new_buf()
     popped = T >= T_POP
-    # Endkappe (sichtbar, wenn die Kamera seitlich steht)
-    for sx in (-1, 1):
-        xc = sx * FWD / 2
-        if (cam.C[0] - xc) * sx <= 0:
-            continue
-        RV = RR / math.cos(math.pi / NC)
-        pts = []
-        for i in range(NC):
-            th = (i - p) * 2 * math.pi / NC + math.pi / NC
-            pts.append((xc, -RV * math.sin(th), ZR - RV * math.cos(th)))
-        Pp, z = cam.proj_many(pts)
-        if np.all(z > 10):
-            cv2.fillPoly(lay, [np.round(Pp * 4).astype(np.int32)], (0.16, 0.12, 0.18, 1.0), shift=2)
-            cv2.polylines(lay, [np.round(Pp * 4).astype(np.int32)], True, (0.9, 0.7, 0.3, 1.0), 6, shift=2)
-            cc, _ = cam.proj((xc, 0, ZR))
-            cv2.circle(lay, (int(cc[0]), int(cc[1])), 40, (0.85, 0.65, 0.3, 1.0), -1)
+    mach = E.new_buf()
+    # Walze
+    lay = E.new_buf()
     order = []
     for i in range(NC):
         th = ((i - p) * 2 * math.pi / NC + math.pi) % (2 * math.pi) - math.pi
@@ -373,43 +553,57 @@ def render_reel(T):
             continue
         order.append((cam.to_cam(c)[2], i, cs, facing, th))
     for z, i, cs, facing, th in sorted(order, key=lambda x: -x[0]):
-        b = 0.12 + 0.88 * facing ** 1.3
-        t = slot_tex() if (popped and i == I_KH and abs(th) < 0.5) else faces()[i]
+        b = 0.1 + 0.9 * facing ** 1.6
+        t = slot_tex() if (popped and i == I_KH and abs(th) < 0.3) else faces()[i]
         E.quad3d(lay, cam, t * np.array([b, b, b, 1], np.float32), cs)
-    # Glanzstreifen auf der Walze
-    spec = np.zeros((H, W, 1), np.float32)
-    yy = E._GY[..., None]
-    spec[...] = np.exp(-((yy + 160) / 90) ** 2) * 0.16
+        # Stempel NEIN / FAST
+        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + 0.35, T_COU0, "NEIN!", (230, 40, 40), (255, 255, 255),
+                                                  8),
+                                                 (I_COU, T_COU + 0.3, T_KH0, "FAST!", (255, 255, 255), (30, 30, 36),
+                                                  -7)):
+            if i == idx and t0 <= T < t1 + 0.25:
+                s = lerp(2.2, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2))
+                op = 1 - seg(T, t1, t1 + 0.25)
+                E.quad3d(lay, cam, stamp_tex(word, fill, fg, rot) * np.float32(b), stamp_quad(th, s), 0, op)
+    spec = np.exp(-((E._GY[..., None] + 140) / 110) ** 2) * 0.14
     lay[..., :3] += spec * lay[..., 3:4]
-    # Bewegungsunschärfe beim Drehen
-    dp = (reel_pos(T + 0.5 / FPS) - reel_pos(T - 0.5 / FPS))
-    L = abs(dp) * FA * cam.f / D0 * 0.7
+    dp = reel_pos(T + 0.5 / FPS) - reel_pos(T - 0.5 / FPS)
+    L = abs(dp) * FA * cam.f / D0 * 0.5
     if L > 3:
-        lay = E.hblur(lay, min(L, 220), vertical=True)
+        lay = E.hblur(lay, min(L, 140), vertical=True)
+    E.over(mach, lay)
+    # Gehäuse
+    for sx in (-1, 1):
+        xs = PX0 if sx < 0 else PX1
+        if (cam.C[0] - xs) * sx > 0:
+            E.quad3d(mach, cam, side_tex(), [(xs, PY0, PZ + 700), (xs, PY0, PZ), (xs, PY1, PZ), (xs, PY1, PZ + 700)]
+                     if sx < 0 else [(xs, PY0, PZ), (xs, PY0, PZ + 700), (xs, PY1, PZ + 700), (xs, PY1, PZ)])
+    if cam.C[1] < PY0:
+        E.quad3d(mach, cam, side_tex(), [(PX0, PY0, PZ + 700), (PX1, PY0, PZ + 700), (PX1, PY0, PZ), (PX0, PY0, PZ)])
+    E.quad3d(mach, cam, panel_tex(), [(PX0, PY0, PZ), (PX1, PY0, PZ), (PX1, PY1, PZ), (PX0, PY1, PZ)])
+    draw_bulbs(mach, cam, T)
+    lever(mach, cam, T)
+    # Gewinner-Leuchten
+    if T_KH <= T < T_POP + 0.2:
+        cs, _ = face_quad(0.0)
+        Pp, _ = cam.proj_many(cs)
+        g = np.zeros((H, W, 4), np.float32)
+        a = 0.6 + 0.4 * math.sin((T - T_KH) * 18)
+        cv2.polylines(g, [np.round(Pp * 4).astype(np.int32)], True, (1.0, 0.8, 0.3, 0), 60, shift=2)
+        mach[..., :3] += cv2.GaussianBlur(g, (0, 0), 22)[..., :3] * a
     if popped:
         k = seg(T, T_POP, T_POP + 0.5)
-        lay = cv2.GaussianBlur(lay, (0, 0), 0.1 + 7 * k)
-        lay[..., :3] *= 1 - 0.55 * k
-    E.over(buf, lay)
-    # Gewinner-Leuchten
-    if T_LAND <= T < T_POP + 0.2:
-        cs, _ = face_quad(0.0)
-        Pp, z = cam.proj_many(cs)
-        g = np.zeros((H, W, 4), np.float32)
-        a = 0.6 + 0.4 * math.sin((T - T_LAND) * 18)
-        cv2.polylines(g, [np.round(Pp * 4).astype(np.int32)], True, (1.0, 0.8, 0.3, 0), 60, shift=2)
-        buf[..., :3] += cv2.GaussianBlur(g, (0, 0), 22)[..., :3] * a
-    bulbs(buf, T, T >= T_LAND)
-    pointers(buf, T)
-    # Kartenflip
+        mach = cv2.GaussianBlur(mach, (0, 0), 0.1 + 7 * k)
+        mach[..., :3] *= 1 - 0.5 * k
+    E.over(buf, mach)
+    # Karte fliegt heraus und dreht sich
     if popped:
         kf = ease_io(seg(T, T_FLIP0, T_FLIP1))
         kz = ease_out(seg(T, T_POP, T_FLIP1 + 0.1), 2.5)
         z = lerp(D0, Z_HERO, kz)
-        a = math.pi * kf + 0.12 * math.sin(math.pi * kf) * 0
+        a = math.pi * kf
         hh = lerp(FA, HERO_H, smooth(seg(kf, 0.35, 0.65)))
-        lift = -60 * math.sin(math.pi * kz)
-        c = np.array([0.0, lift, z])
+        c = np.array([0.0, -60 * math.sin(math.pi * kz), z])
         r = np.array([math.cos(a), 0.0, -math.sin(a)])
         n = np.array([math.sin(a), 0.0, math.cos(a)])
         up = np.array([0, -1.0, 0])
@@ -421,26 +615,73 @@ def render_reel(T):
             edge = np.zeros((8, 8, 4), np.float32)
             edge[...] = (0.75, 0.55, 0.2, 1.0)
             for j in range(6, 0, -1):
-                off = n * 14 * j / 6 * (1 if front else -1)
-                E.quad3d(buf, cam, edge, [q + off for q in cs])
+                E.quad3d(buf, cam, edge, [q + n * 14 * j / 6 * (1 if front else -1) for q in cs])
         E.quad3d(buf, cam, t, cs)
         if T < T_FLIP1 + 0.4:
             g = np.zeros((H, W, 4), np.float32)
             Pp, _ = cam.proj_many(cs)
             cv2.fillConvexPoly(g, np.round(Pp * 4).astype(np.int32), (0.6, 0.45, 0.2, 0), shift=2)
             buf[..., :3] += cv2.GaussianBlur(g, (0, 0), 50)[..., :3] * 0.25 * (1 - seg(T, T_FLIP1, T_FLIP1 + 0.4))
-    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(140, (0, 0, D0 + 100), 120, 1500, T_LAND, 3)), T)
+    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(150, (0, 0, D0 - 100), 120, 1500, T_KH, 3)), T)
     if T >= T_FLIP1 - 0.05:
         E.confetti3d(buf, cam, static("conf2", lambda: E.make_confetti(90, (0, 100, Z_HERO + 80), 160, 1300,
                                                                         T_FLIP1 - 0.05, 7)), T)
-    out = E.finish(buf, int(T * 30), warm=(0.02, 0.0, 0.01), cool=(0.0, -0.01, 0.04), bloom=0.35, thr=0.78)
-    if T_LAND <= T < T_LAND + 0.25:
-        out = out + (1 - out) * 0.5 * (1 - seg(T, T_LAND, T_LAND + 0.25))
-    if T > 6.25:
-        k = seg(T, 6.25, 6.6)
+    out = E.finish(buf, int(T * 30), warm=(0.02, 0.0, 0.01), cool=(0.0, -0.01, 0.04), bloom=0.32, thr=0.8)
+    for t0, col, amt in ((T_OPA, (1, 0.2, 0.15), 0.25), (T_COU, (1, 0.7, 0.2), 0.18), (T_KH, (1, 1, 1), 0.5)):
+        if t0 <= T < t0 + 0.25:
+            k = amt * (1 - seg(T, t0, t0 + 0.25))
+            out = out + (np.array(col, np.float32) - out) * k
+    if T_KH0 <= T < T_KH:                                    # Spannung: Ränder dunkeln ab
+        k = math.sin(seg(T, T_KH0, T_KH) * math.pi) * 0.25
+        out = out * (1 - k * E._VIG[..., None] * 2.5)
+    if T > T_ZOOM:
+        k = seg(T, T_ZOOM, R_END)
         out = E.zoom_blur(out, 0.35 * k * k)
         out = out + (1 - out) * k ** 2.2
     return out
+
+
+def reel_sfx(add, A, KS, tt, sweep, ding):
+    prev = None
+    for i in range(int((T_KH + 0.4) * FPS)):
+        c = math.floor(reel_pos(i / FPS) + 0.5)
+        if prev is not None and c != prev:
+            add(A.tick(), i / FPS, 0.55)
+        prev = c
+
+    def buzzer(d=0.45):
+        x = tt(d)
+        s = np.sign(np.sin(2 * np.pi * 110 * x)) * 0.25 + np.sign(np.sin(2 * np.pi * 116 * x)) * 0.2
+        return s * np.minimum(1, (d - x) * 10)
+    add(A.whoosh(0.3), T_PULL0, 0.4)
+    add(KS.thud(), T_PULL1, 0.8)
+    add(A.tick(), T_PULL1, 0.8)
+    add(A.whoosh(0.9), T_SPIN0, 0.5)
+    add(KS.thud(), T_OPA, 0.8)
+    add(A.stamp_hit(), T_OPA + 0.35, 0.6)
+    add(buzzer(), 3.85, 0.6)
+    add(KS.thud(), T_COU, 0.7)
+    add(A.stamp_hit(), T_COU + 0.3, 0.5)
+    add(buzzer(0.3), 5.0, 0.45)
+    x = tt(T_KH - T_KH0)
+    roll = np.zeros(len(x))
+    tk = 0.0
+    while tk < T_KH - T_KH0 - 0.05:
+        i0 = int(tk * A.SR)
+        hit = A.noise(int(0.03 * A.SR)) * np.exp(-np.arange(int(0.03 * A.SR)) / A.SR * 90) * (0.3 + 0.5 * tk)
+        roll[i0:i0 + len(hit)] += hit[:len(roll) - i0]
+        tk += lerp(0.09, 0.035, tk / (T_KH - T_KH0))
+    add(roll, T_KH0, 0.8)
+    add(KS.thud(), T_KH, 0.9)
+    add(A.boom(45, 1.4), T_KH, 0.8)
+    add(ding(), T_KH + 0.02, 0.8)
+    add(A.whoosh(0.5), T_POP, 0.5)
+    add(sweep(300, 900, 0.7, 0.18), T_FLIP0)
+    add(A.boom(55, 1.0), T_FLIP1, 0.7)
+    add(ding(), T_FLIP1, 0.5)
+    add(sweep(200, 1400, 0.4, 0.25), T_ZOOM - 0.05)
+    add(A.whoosh(0.5), T_ZOOM, 0.7)
+    add(A.boom(40, 1.2), R_END, 0.6)
 
 
 # ================================================================== 2) Küche
@@ -963,12 +1204,12 @@ def parodie(img):
 
 def frame(T):
     BG._SH.clear()
-    if T < 6.6:
+    if T < R_END:
         a = render_reel(T)
-    elif T < 13.6:
-        a = render_kitchen(T)
+    elif T - SHIFT < 13.6:
+        a = render_kitchen(T - SHIFT)
     else:
-        a = render_yard(T)
+        a = render_yard(T - SHIFT)
     img = E.to_pil(a)
     parodie(img)
     return img
@@ -995,7 +1236,7 @@ def audio(work):
     import audio as A
     KS = _load("khsfx", os.path.join(ROOT, "khabib", "sfx.py"), os.path.join(ROOT, "khabib"))
     SR = A.SR
-    n = int(TOTAL * SR)
+    n = int(VIDEO_TOTAL * SR)
     sfx = np.zeros(n)
 
     def tt(d):
@@ -1020,53 +1261,39 @@ def audio(work):
         x = tt(0.09)
         return A.noise(len(x)) * np.exp(-x * 70) * 0.6
 
-    prev = None
-    for i in range(int((T_LAND + 0.4) * FPS)):
-        c = math.floor(reel_pos(i / FPS) + 0.5)
-        if prev is not None and c != prev:
-            add(A.tick(), i / FPS, 0.55)
-        prev = c
-    add(A.whoosh(0.6), 0.05, 0.5)
-    add(KS.thud(), T_LAND, 0.9)
-    add(A.boom(45, 1.4), T_LAND, 0.8)
-    add(ding(), T_LAND + 0.02, 0.8)
-    add(A.stamp_hit(), T_LAND, 0.5)
-    add(A.whoosh(0.5), T_POP, 0.5)
-    add(sweep(300, 900, 0.7, 0.18), T_FLIP0)
-    add(A.boom(55, 1.0), T_FLIP1, 0.7)
-    add(ding(), T_FLIP1, 0.5)
-    add(sweep(200, 1400, 0.4, 0.25), 6.2)
-    add(A.whoosh(0.5), 6.25, 0.7)
-    add(A.boom(40, 1.2), 6.6, 0.6)
+    reel_sfx(add, A, KS, tt, sweep, ding)
+
+    def add_s(sig, t, g=1.0):
+        add(sig, t + SHIFT, g)
     # Küche
-    add(A.whoosh(0.3), 7.4, 0.45)
-    add(KS.heartbeat(3, 85, 0.6), 10.0)
-    add(KS.drone(2.0, 45), 10.0, 0.5)
-    add(sweep(2000, 3000, 0.3, 0.12), 10.95)
-    add(A.whoosh(0.3), 12.4, 0.4)
-    add(A.whoosh(0.5), 13.2, 0.8)
+    add_s(A.whoosh(0.3), 7.4, 0.45)
+    add_s(KS.heartbeat(3, 85, 0.6), 10.0)
+    add_s(KS.drone(2.0, 45), 10.0, 0.5)
+    add_s(sweep(2000, 3000, 0.3, 0.12), 10.95)
+    add_s(A.whoosh(0.3), 12.4, 0.4)
+    add_s(A.whoosh(0.5), 13.2, 0.8)
     # Schulhof
-    add(A.boom(40, 1.0), 13.6, 0.5)
-    add(KS.drone(2.0, 50), 13.8, 0.4)
-    add(A.whoosh(0.3), T_LUNGE, 0.8)
-    add(sweep(500, 60, 0.6, 0.5), T_FREEZE)
-    add(KS.heartbeat(3, 55, 0.7), T_FREEZE + 0.2)
-    add(KS.drone(2.4, 38), T_FREEZE, 0.6)
-    add(sweep(60, 500, 0.3, 0.45), T_THAW - 0.25)
-    add(A.punch(), T_IMPACT, 1.0)
-    add(A.boom(32, 1.8), T_IMPACT, 1.0)
-    add(KS.thud(), T_IMPACT + 0.02, 0.9)
+    add_s(A.boom(40, 1.0), 13.6, 0.5)
+    add_s(KS.drone(2.0, 50), 13.8, 0.4)
+    add_s(A.whoosh(0.3), T_LUNGE, 0.8)
+    add_s(sweep(500, 60, 0.6, 0.5), T_FREEZE)
+    add_s(KS.heartbeat(3, 55, 0.7), T_FREEZE + 0.2)
+    add_s(KS.drone(2.4, 38), T_FREEZE, 0.6)
+    add_s(sweep(60, 500, 0.3, 0.45), T_THAW - 0.25)
+    add_s(A.punch(), T_IMPACT, 1.0)
+    add_s(A.boom(32, 1.8), T_IMPACT, 1.0)
+    add_s(KS.thud(), T_IMPACT + 0.02, 0.9)
     for k in range(6):
-        add(A.tick(), 19.9 + k * 0.14, 0.6)
+        add_s(A.tick(), 19.9 + k * 0.14, 0.6)
     r = np.random.default_rng(5)
     for k in range(16):
-        add(shutter(), 18.9 + r.uniform(0, 3.2), 0.45)
-    mus = A.music(TOTAL)
+        add_s(shutter(), 18.9 + r.uniform(0, 3.2), 0.45)
+    mus = A.music(VIDEO_TOTAL)
     x = np.arange(n) / SR
     g = np.full(n, 0.45)
-    for a, b, gg in ((10.0, 11.9, 0.18), (T_FREEZE, T_THAW, 0.08)):
+    for a, b, gg in ((T_KH0, T_KH, 0.25), (10.0 + SHIFT, 11.9 + SHIFT, 0.18), (T_FREEZE + SHIFT, T_THAW + SHIFT, 0.08)):
         g = np.where((x >= a) & (x < b), gg, g)
-    g *= np.minimum(1, (TOTAL - x) / 0.8)
+    g *= np.minimum(1, (VIDEO_TOTAL - x) / 0.8)
     out = np.tanh((sfx * 0.85 + mus * g) * 0.95) * 0.85
     data = (np.stack([out, out], 1) * 32767).astype(np.int16)
     with wave.open(os.path.join(work, "demo_audio.wav"), "wb") as w:
@@ -1092,7 +1319,7 @@ def main():
         i = args.index("--range")
         fl = list(range(int(float(args[i + 1]) * FPS), int(float(args[i + 2]) * FPS)))
     else:
-        fl = list(range(int(TOTAL * FPS)))
+        fl = list(range(int(VIDEO_TOTAL * FPS)))
     os.makedirs(dst, exist_ok=True)
     todo = [(i, os.path.join(dst, f"f{i:05d}.png")) for i in fl]
     with Pool(jobs, initializer=_init, initargs=(work,)) as p:
