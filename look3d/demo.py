@@ -72,7 +72,7 @@ def actor(sc, sp, pose, foot, k=1.0, rot=0.0, yaw=None, follow=0.55, squash=0.0,
     if z < 60:
         return
     hp = cam.f * hw / z
-    hq = int(clamp(round(hp / 24) * 24, 96, 2600))
+    hq = int(clamp(round(hp / 24) * 24, 96, 1900))
     im, (fx, fy), hands = BG.actor_sprite(sp, pose, hq, rot, light["dir"], light["rim"], None)
     s = hw / hq
     a, r, n = E.card_axes(cam, yaw, follow)
@@ -174,6 +174,8 @@ T_OPA, T_COU0, T_COU, T_KH0, T_KH = 3.4, 4.35, 4.7, 5.5, 6.45
 T_LAND = T_KH
 T_DOOR0, T_DOOR1, T_WALK0, T_WALK1, T_SIGN = 6.85, 7.35, 7.25, 8.35, 8.0
 T_ZOOM, R_END = 9.25, 9.6
+ST_OPA, ST_COU = 0.35, 0.3       # Stempel nach dem Stopp
+SIGN = ("KHABIB", "NURMAGOMEDOV")
 Z_OUT = ZF - 170.0
 CELL_COL = [((110, 60, 20), (220, 140, 40)), ((90, 30, 60), (200, 70, 130)), ((70, 40, 110), (150, 70, 170)),
             ((30, 90, 120), (60, 170, 190)), ((150, 20, 30), (240, 70, 50)), ((120, 40, 80), (230, 110, 160)),
@@ -385,22 +387,22 @@ def reel_pos(T):
     if T < T_COU0:
         d = T - T_OPA
         p = P0 - 0.13 * math.exp(-d * 6) * math.sin(d * 18)
-        if 3.85 <= T < 4.25:
-            p += 0.03 * math.sin((T - 3.85) * 50) * (1 - seg(T, 3.85, 4.25))
+        if T_OPA + 0.45 <= T < T_OPA + 0.85:
+            p += 0.03 * math.sin((T - T_OPA - 0.45) * 50) * (1 - seg(T, T_OPA + 0.45, T_OPA + 0.85))
         return p
     if T < T_KH0:
         if T < T_COU:
             return P0 + ease_out(seg(T, T_COU0, T_COU), 3)
         d = T - T_COU
         p = P0 + 1 - 0.1 * math.exp(-d * 7) * math.sin(d * 20)
-        if 5.0 <= T < 5.35:
-            p += 0.025 * math.sin((T - 5.0) * 50) * (1 - seg(T, 5.0, 5.35))
+        if T_COU + 0.3 <= T < T_COU + 0.65:
+            p += 0.025 * math.sin((T - T_COU - 0.3) * 50) * (1 - seg(T, T_COU + 0.3, T_COU + 0.65))
         return p
     if T < T_KH:
-        p = P0 + 1 + 0.42 * ease_out(seg(T, T_KH0, 5.85), 2)
-        if 5.85 <= T < 6.15:
-            p += 0.02 * math.sin((T - 5.85) * 30)
-        return p + 0.58 * seg(T, 6.15, T_KH) ** 2.4
+        p = P0 + 1 + 0.42 * ease_out(seg(T, T_KH0, T_KH0 + 0.35), 2)
+        if T_KH0 + 0.35 <= T < T_KH0 + 0.65:
+            p += 0.02 * math.sin((T - T_KH0 - 0.35) * 30)
+        return p + 0.58 * seg(T, T_KH0 + 0.65, T_KH) ** 2.4
     d = T - T_KH
     return P0 + 2 - 0.14 * math.exp(-d * 5.5) * math.sin(d * 17)
 
@@ -414,11 +416,11 @@ def reel_cam(T):
     if T < T_DOOR1:
         push = 80 * ease_io(seg(T, T_KH0, T_KH))
         return Cam((sway, CAM_Y + push * 0.3, push), 0, 0, F_CELL * (1 + punch))
-    if T < 8.4:
-        k = ease_io(seg(T, T_DOOR1, 8.4))
+    if T < T_DOOR1 + 1.05:
+        k = ease_io(seg(T, T_DOOR1, T_DOOR1 + 1.05))
         return Cam((sway * (1 - k), lerp(CAM_Y + 24, -420, k), lerp(80, 520, k)), 0, 0, lerp(F_CELL, 1050, k))
     if T < T_ZOOM:
-        k = seg(T, 8.4, T_ZOOM)
+        k = seg(T, T_DOOR1 + 1.05, T_ZOOM)
         return Cam((0, -420, lerp(520, 580, k)), 0, 0, 1050)
     return Cam((0, -420, 580 + 520 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, 1050)
 
@@ -467,8 +469,8 @@ def sign_tex():
                 d.ellipse([x - 12, k * 22, x + 12, k * 22 + 26], outline=(170, 174, 186), width=5)
         d.rounded_rectangle([20, 170, 880, 540], radius=30, fill=(150, 20, 30), outline=(255, 210, 60), width=12)
         d.rounded_rectangle([42, 192, 858, 518], radius=20, outline=(90, 10, 20), width=4)
-        text_c(d, 450, 196, "KHABIB", font("anton", 190), (255, 255, 255), 7)
-        text_c(d, 450, 410, "NURMAGOMEDOV", font("anton", 82), (255, 214, 50), 4)
+        text_c(d, 450, 196, SIGN[0], font("anton", 190), (255, 255, 255), 7)
+        text_c(d, 450, 410, SIGN[1], font("anton", 82), (255, 214, 50), 4)
         return E.tex(im)
     return static("sign", mk)
 
@@ -513,9 +515,9 @@ def draw_cell(sc, cam, T, j, t, col, b, lit, door=0.0):
                   light=LT_CELL, shadow=0.5, reach=0, thick=0)
         else:
             mood = {}
-            if j == I_OPA and T_OPA + 0.35 <= T < T_COU0 + 0.3:
+            if j == I_OPA and T_OPA + ST_OPA <= T < T_COU0 + 0.3:
                 mood = dict(mouth="o", brows="sad")
-            if j == I_COU and T_COU + 0.3 <= T < T_KH0 + 0.3:
+            if j == I_COU and T_COU + ST_COU <= T < T_KH0 + 0.3:
                 mood = dict(mouth="o", brows="raised")
             if lit > 0.5 and not mood:
                 mood = dict(mouth="smile" if j != I_KH else "flat")
@@ -587,9 +589,9 @@ def render_reel(T):
             draw_cell(sc, cam, T, j, t, col, b, lit, door if j == I_KH else 0.0)
         walkway(sc, cam, t)
     for j, (t, col) in enumerate(GRID):
-        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + 0.35, T_COU0, "NEIN!", (230, 40, 40),
+        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + ST_OPA, T_COU0, "NEIN!", (230, 40, 40),
                                                   (255, 255, 255), 8),
-                                                 (I_COU, T_COU + 0.3, T_KH0, "FAST!", (255, 255, 255), (30, 30, 36),
+                                                 (I_COU, T_COU + ST_COU, T_KH0, "FAST!", (255, 255, 255), (30, 30, 36),
                                                   -7)):
             if j == idx and t0 <= T < t1 + 0.25:
                 s = lerp(2.4, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2)) * 0.62
@@ -659,11 +661,11 @@ def reel_sfx(add, A, KS, tt, sweep, ding):
             np.exp(-x * 9)
     add(A.whoosh(0.9), T_SPIN0, 0.5)
     add(clank(), T_OPA, 0.6)
-    add(A.stamp_hit(), T_OPA + 0.35, 0.6)
-    add(buzzer(), 3.85, 0.6)
+    add(A.stamp_hit(), T_OPA + ST_OPA, 0.6)
+    add(buzzer(), T_OPA + ST_OPA + 0.1, 0.6)
     add(clank(), T_COU, 0.5)
-    add(A.stamp_hit(), T_COU + 0.3, 0.5)
-    add(buzzer(0.3), 5.0, 0.45)
+    add(A.stamp_hit(), T_COU + ST_COU, 0.5)
+    add(buzzer(0.3), T_COU + ST_COU + 0.1, 0.45)
     x = tt(T_KH - T_KH0)
     roll = np.zeros(len(x))
     tk = 0.0
