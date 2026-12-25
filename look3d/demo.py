@@ -3,7 +3,7 @@
   python demo.py <work> <frames> [--frames t1,t2] [--range a b] [--jobs N]
   python demo.py <work> --audio
 
-Szenen: (1) riesige 3D-Glücksrad-Walze mit Kartenflip, (2) Küche mit Kamera-Kreisfahrt, Parallaxe und
+Szenen: (1) frontales Gefängnis-Roulette: 3x3-Zellenblock mit Lauflicht, (2) Küche mit Kamera-Kreisfahrt, Parallaxe und
 Dolly-Zoom, (3) Schulhof mit Bullet-Time-Kreisfahrt, Stoßwelle und Kranfahrt.
 """
 import importlib.util
@@ -149,42 +149,48 @@ def pil_tex(im):
     return E.tex(im)
 
 
-# ================================================================== 1) Spielautomat mit 3D-Walze
-# Ablauf: ganze Maschine im Bild, Hebel wird gezogen, Kamera fährt an die Walze, Stopp bei Opa („NEIN!“),
-# ein Feld weiter zu Cousin („FAST!“), Trommelwirbel und Kriechen zu Khabib, Karte fliegt heraus und dreht sich.
+# ================================================================== 1) Gefängnis-Roulette (frontal, 3D-Zellenblock)
+# Frontale Kamera auf einen Zellenblock mit 3x3 echten 3D-Zellen (Rückwand, Seitenwände, Decke, Gitter, Figur mit
+# Idle-Animation), Laufgängen und Geländern. Ein Lauflicht springt von Zelle zu Zelle, stoppt bei Opa („NEIN!“), rückt zu Cousin („FAST!“), kriecht zu Khabib. Dann fährt sein
+# Gitter hoch, er tritt heraus und sein Namensschild fällt von oben herunter.
 _bx = {n: sp for n, sp in P.roulette_boxers()}
-REEL = [("OPA HEINZ", KC.OPA), ("DEIN COUSIN", KC.COUSIN), ("KHABIB", BG.KH_MMA), ("HAUSMEISTER", KC.HAUS),
-        ("TYSON", _bx["TYSON"]), ("DEINE MAMA", BG.MOM), ("USYK", KC.USYK), ("DEIN LEHRER", BG.TEACH),
-        ("POSTBOTE", KC.POST), ("BUS-TYP", BG.TYP), ("ALI", _bx["ALI"]), ("KL. BRUDER", BG.KID)]
+# Lauflicht-Reihenfolge (Schlange durch das 3x3-Raster); Opa, Cousin, Khabib stehen hintereinander.
+GRID = [(0, -1), (0, 0), (0, 1), (1, 1), (1, 0), (1, -1), (2, -1), (2, 0), (2, 1)]   # (Etage, Spalte)
+REEL = [("HAUSMEISTER", KC.HAUS), ("TYSON", _bx["TYSON"]), ("OPA HEINZ", KC.OPA), ("DEIN COUSIN", KC.COUSIN),
+        ("KHABIB", BG.KH_MMA), ("DEINE MAMA", BG.MOM), ("USYK", KC.USYK), ("DEIN LEHRER", BG.TEACH),
+        ("KL. BRUDER", BG.KID)]
 NC = len(REEL)
-I_OPA, I_COU, I_KH = 0, 1, 2
-FA, FWD = 600.0, 820.0
-RR = FA / (2 * math.tan(math.pi / NC))
-D0 = 1300.0
-ZR = D0 + RR
-F_REEL = 1372.0
-PZ = 1235.0                       # Frontplatte
-WIN_X, WIN_Y = 445.0, 640.0       # halbe Fenstergröße
-PX0, PX1, PY0, PY1 = -720.0, 720.0, -1560.0, 1120.0
-FLOOR_R = PY1
-T_PULL0, T_PULL1, T_SPIN0 = 0.45, 0.78, 0.8
+I_OPA, I_COU, I_KH = 2, 3, 4
+CW, CD, CH = 440.0, 340.0, 560.0       # Zellenbreite, -tiefe, Öffnungshöhe
+ZF = 1500.0                            # Vorderkante des Zellentrakts
+HDR = 120.0                            # Kopfbalken über der Öffnung (Namensschild)
+SLAB = 80.0                            # Laufgang-Dicke
+PITCH = CH + HDR + SLAB + 70.0
+WALK = 150.0                           # Tiefe des Laufgangs vor den Zellen
+F_CELL = 905.0
+CAM_Y = -610.0
+T_LIGHT1, T_SPIN0 = 0.75, 0.8
 T_OPA, T_COU0, T_COU, T_KH0, T_KH = 3.4, 4.35, 4.7, 5.5, 6.45
 T_LAND = T_KH
-T_POP, T_FLIP0, T_FLIP1 = 6.95, 7.2, 7.95
+T_DOOR0, T_DOOR1, T_WALK0, T_WALK1, T_SIGN = 6.85, 7.35, 7.25, 8.35, 8.0
 T_ZOOM, R_END = 9.25, 9.6
-Z_HERO = 880.0
-HERO_H = 1180.0
-CELL_COL = [((70, 40, 110), (150, 70, 170)), ((30, 90, 120), (60, 170, 190)), ((150, 20, 30), (240, 70, 50)),
-            ((40, 100, 50), (90, 180, 90)), ((110, 60, 20), (220, 140, 40)), ((120, 40, 80), (230, 110, 160)),
-            ((20, 50, 120), (60, 120, 230)), ((60, 80, 40), (140, 170, 80)), ((120, 100, 20), (230, 200, 60)),
-            ((80, 20, 100), (170, 70, 200)), ((90, 30, 60), (200, 70, 130)), ((20, 90, 90), (60, 190, 170))]
+Z_OUT = ZF - 170.0
+CELL_COL = [((110, 60, 20), (220, 140, 40)), ((90, 30, 60), (200, 70, 130)), ((70, 40, 110), (150, 70, 170)),
+            ((30, 90, 120), (60, 170, 190)), ((150, 20, 30), (240, 70, 50)), ((120, 40, 80), (230, 110, 160)),
+            ((20, 50, 120), (60, 120, 230)), ((60, 80, 40), (140, 170, 80)), ((20, 90, 90), (60, 190, 170)),
+            ((40, 40, 50), (70, 70, 84))]
+LT_CELL = dict(dir=(0, -1), rim=(255, 236, 200))
+
+
+def floor_y(t):
+    return (t - 1) * PITCH
 
 
 def grad(im, c0, c1, radial=True):
     w, h = im.size
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     if radial:
-        r = np.sqrt(((xx - w / 2) / (w * 0.6)) ** 2 + ((yy - h * 0.42) / (h * 0.6)) ** 2)
+        r = np.sqrt(((xx - w / 2) / (w * 0.6)) ** 2 + ((yy - h * 0.3) / (h * 0.7)) ** 2)
         k = np.clip(r, 0, 1)[..., None]
     else:
         k = (yy / h)[..., None]
@@ -192,63 +198,111 @@ def grad(im, c0, c1, radial=True):
     im.paste(Image.fromarray(a.astype(np.uint8), "RGB"), (0, 0))
 
 
-def rays(im, cx, cy, n, ang, col, a):
-    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    R = max(im.size) * 1.5
-    for i in range(n):
-        t0 = ang + i * 2 * math.pi / n
-        t1 = t0 + math.pi / n * 0.8
-        d.polygon([(cx, cy), (cx + math.cos(t0) * R, cy + math.sin(t0) * R), (cx + math.cos(t1) * R,
-                                                                          cy + math.sin(t1) * R)], fill=col + (a,))
-    im.alpha_composite(lay)
-
-
 def text_c(d, x, y, s, f, fill, stroke=0, sfill=OUT):
     tw = d.textlength(s, font=f)
     d.text((x - tw / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=sfill)
 
 
-def E_shade(spr):
-    return E.shade_sprite(spr, (-1, -0.5), (255, 240, 210))
+def fit_font(d, s, size, maxw):
+    f = font("anton", size)
+    while d.textlength(s, font=f) > maxw and size > 20:
+        size -= 2
+        f = font("anton", size)
+    return f
 
 
-def face_img(i):
-    name, sp = REEL[i]
-    w, h = int(FWD), int(FA)
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-    grad(im, *CELL_COL[i])
-    rays(im, w / 2, h * 0.38, 16, i * 0.37, (255, 255, 255), 22)
-    spr, (fx, fy), _ = KC.sprite(sp, dict(blink=False, mouth="flat"), 1000)
-    spr = E_shade(spr)
-    bb = spr.getbbox()
-    im.alpha_composite(spr, (int(w / 2 - fx), int(44 - bb[1])))
-    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lay)
-    for y in range(380, h):
-        ld.line([(0, y), (w, y)], fill=(8, 6, 16, int(200 * clamp((y - 380) / 160, 0, 1))))
-    im.alpha_composite(lay)
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([70, 482, w - 70, 572], radius=22, fill=(18, 16, 24), outline=(255, 210, 60), width=6)
-    text_c(d, w / 2, 488, name, font("anton", 66), (255, 214, 50))
-    d.rectangle([0, 0, w - 1, h - 1], outline=(255, 214, 90), width=12)
-    d.rectangle([12, 12, w - 13, h - 13], outline=(120, 80, 20), width=4)
-    return im
+def bricks(d, w, h, col, step=(70, 34), lw=2):
+    for y in range(0, h, step[1]):
+        off = step[0] // 2 if (y // step[1]) % 2 else 0
+        d.line([(0, y), (w, y)], fill=col, width=lw)
+        for x in range(-off, w, step[0]):
+            d.line([(x, y), (x, y + step[1])], fill=col, width=lw)
 
 
-def faces():
-    return static("faces", lambda: [pil_tex(face_img(i)) for i in range(NC)])
-
-
-def slot_tex():
+def back_tex(i):
     def mk():
-        im = Image.new("RGBA", (int(FWD), int(FA)), (10, 8, 14, 255))
+        im = Image.new("RGBA", (int(CW), int(CH)), (0, 0, 0, 255))
+        c0, c1 = CELL_COL[i]
+        grad(im, tuple(int(c * 0.55) for c in c0), tuple(int(c * 0.85) for c in c1))
         d = ImageDraw.Draw(im)
-        for k in range(30):
-            d.rectangle([k * 3, k * 3, FWD - 1 - k * 3, FA - 1 - k * 3], outline=(10 + k, 8 + k // 2, 14 + k))
-        d.rectangle([0, 0, FWD - 1, FA - 1], outline=(255, 214, 90), width=12)
-        return pil_tex(im)
-    return static("slot", mk)
+        bricks(d, int(CW), int(CH), tuple(int(c * 0.45) for c in c0))
+        for k in range(4):                                   # Strichliste an der Wand
+            d.line([(60 + k * 16, 150), (60 + k * 16, 220)], fill=(235, 235, 235), width=5)
+        d.line([(50, 200), (124, 170)], fill=(235, 235, 235), width=5)
+        return E.tex(im)
+    return static(("back", i), mk)
+
+
+def side_cell_tex(i, shade_k):
+    def mk():
+        im = Image.new("RGBA", (int(CD), int(CH)), (0, 0, 0, 255))
+        c0, c1 = CELL_COL[i]
+        grad(im, tuple(int(c * 0.35 * shade_k) for c in c0), tuple(int(c * 0.6 * shade_k) for c in c1), False)
+        d = ImageDraw.Draw(im)
+        bricks(d, int(CD), int(CH), tuple(int(c * 0.3 * shade_k) for c in c0))
+        return E.tex(im)
+    return static(("side", i, shade_k), mk)
+
+
+def slab_tex(col):
+    def mk():
+        im = Image.new("RGBA", (int(CW), int(CD)), col + (255,))
+        d = ImageDraw.Draw(im)
+        for y in range(0, int(CD), 60):
+            d.line([(0, y), (CW, y)], fill=tuple(int(c * 0.85) for c in col), width=3)
+        return E.tex(im)
+    return static(("slab", col), mk)
+
+
+def facade_tex(i):
+    """Vorderfront einer Zelle: Pfeiler, Kopfbalken mit Namensschild, Schwelle; Öffnung transparent."""
+    def mk():
+        w, h = int(CW), int(HDR + CH + 40)
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        steel = (88, 92, 104)
+        d.rectangle([0, 0, w, HDR], fill=steel)
+        d.rectangle([0, 0, 30, h], fill=steel)
+        d.rectangle([w - 30, 0, w, h], fill=steel)
+        d.rectangle([0, HDR + CH, w, h], fill=(70, 74, 84))
+        for x in (0, w - 30):
+            d.rectangle([x, 0, x + 30, h], outline=(40, 42, 50), width=3)
+            d.line([(x + 8, 0), (x + 8, h)], fill=(130, 134, 148), width=3)
+        for x in (14, w - 16):
+            for y in range(int(HDR) + 40, h - 40, 120):
+                d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(150, 154, 166), outline=(40, 42, 50))
+        # Warnstreifen auf der Schwelle
+        for x in range(-40, w, 40):
+            d.polygon([(x, HDR + CH + 40), (x + 20, HDR + CH + 40), (x + 40, HDR + CH), (x + 20, HDR + CH)],
+                      fill=(240, 190, 30))
+        d.rectangle([0, HDR + CH, w, h], outline=(40, 42, 50), width=3)
+        # Namensschild
+        d.rounded_rectangle([34, 18, w - 34, HDR - 14], radius=14, fill=(18, 16, 24), outline=(255, 210, 60), width=5)
+        name = REEL[i][0] if i < NC else ""
+        f = fit_font(d, name, 64, w - 90)
+        tw = d.textlength(name, font=f)
+        bb = d.textbbox((0, 0), name, font=f)
+        d.text((w / 2 - tw / 2, (18 + HDR - 14) / 2 - (bb[3] + bb[1]) / 2), name, font=f, fill=(255, 214, 50))
+        d.rectangle([0, 0, w - 1, HDR], outline=(40, 42, 50), width=3)
+        return E.tex(im)
+    return static(("facade", i), mk)
+
+
+def bars_tex():
+    def mk():
+        w, h = int(CW - 60), int(CH)
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        n = 7
+        for k in range(n):
+            x = 18 + k * (w - 36) / (n - 1)
+            d.rectangle([x - 9, 0, x + 9, h], fill=(60, 62, 70), outline=(20, 20, 24), width=2)
+            d.line([(x - 3, 0), (x - 3, h)], fill=(170, 174, 188), width=4)
+        for y in (80, h - 90):
+            d.rectangle([0, y - 12, w, y + 12], fill=(70, 72, 80), outline=(20, 20, 24), width=2)
+            d.line([(0, y - 5), (w, y - 5)], fill=(160, 164, 176), width=3)
+        return E.tex(im)
+    return static("bars", mk)
 
 
 def stamp_tex(word, fill, fg, rot):
@@ -264,39 +318,74 @@ def stamp_tex(word, fill, fg, rot):
     return static(("stamp", word), mk)
 
 
-def hero_img(T):
-    w, h = int(FWD), int(HERO_H)
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-    grad(im, (14, 24, 60), (60, 90, 170))
-    rays(im, w / 2, h * 0.36, 18, T * 0.25, (255, 255, 255), 26)
-    pose = BG.idle(T, 6, mouth="flat", gaze=(0, 0.1), brows="angry", la=(40, -120), ra=(40, -120))
-    spr, (fx, fy), _ = KC.sprite(KH, pose, 1420)
-    spr = E_shade(spr)
-    im.alpha_composite(spr, (int(w / 2 - fx), int(1560 - fy)))
-    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lay)
-    for y in range(780, h):
-        ld.line([(0, y), (w, y)], fill=(6, 8, 20, int(230 * clamp((y - 780) / 240, 0, 1))))
-    im.alpha_composite(lay)
-    d = ImageDraw.Draw(im)
-    text_c(d, w / 2, 900, "KHABIB", font("anton", 156), (255, 255, 255), 6)
-    text_c(d, w / 2, 1078, "NURMAGOMEDOV", font("anton", 70), (255, 70, 60), 4)
-    d.rectangle([0, 0, w - 1, h - 1], outline=(255, 214, 90), width=16)
-    d.rectangle([16, 16, w - 17, h - 17], outline=(120, 80, 20), width=4)
-    return im.transpose(Image.FLIP_LEFT_RIGHT)
+def block_wall():
+    """Wand über dem Zellenblock mit Leuchtschild."""
+    def mk():
+        w, h = 4400, 1400
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+        grad(im, (24, 26, 34), (60, 64, 78), False)
+        d = ImageDraw.Draw(im)
+        bricks(d, w, h, (40, 42, 52), (90, 44))
+        cx = w / 2
+        d.rounded_rectangle([cx - 820, 830, cx + 820, 1330], radius=60, fill=(30, 10, 50), outline=(255, 200, 70),
+                            width=14)
+        d.rounded_rectangle([cx - 790, 860, cx + 790, 1300], radius=46, outline=(120, 70, 30), width=4)
+        text_c(d, cx, 870, "WER IST DEIN", font("anton", 130), (255, 255, 255), 6)
+        text_c(d, cx, 1015, "BODYGUARD?", font("anton", 230), (255, 214, 50), 9, (190, 30, 40))
+        return E.pyramid(E.tex(im))
+    return static("bwall", mk)
+
+
+def railing_tex():
+    def mk():
+        w, h = 4400, 200
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for x in range(0, w, 220):
+            d.rectangle([x, 0, x + 14, h], fill=(150, 154, 168), outline=(40, 42, 50), width=2)
+        d.rectangle([0, 0, w, 22], fill=(176, 180, 194), outline=(40, 42, 50), width=2)
+        return E.tex(im)
+    return static("rail", mk)
+
+
+def slab_front_tex():
+    def mk():
+        im = Image.new("RGBA", (4400, int(SLAB)), (84, 88, 100, 255))
+        d = ImageDraw.Draw(im)
+        for x in range(-40, 4400, 50):
+            d.polygon([(x, SLAB), (x + 25, SLAB), (x + 50, SLAB - 26), (x + 25, SLAB - 26)], fill=(230, 180, 30))
+        d.rectangle([0, 0, 4400, SLAB - 1], outline=(40, 42, 50), width=3)
+        return E.tex(im)
+    return static("slabf", mk)
+
+
+def corridor_floor():
+    def mk():
+        im = Image.new("RGBA", (2400, 1600), (96, 98, 106, 255))
+        d = ImageDraw.Draw(im)
+        r = np.random.default_rng(4)
+        for _ in range(5000):
+            x, y = r.uniform(0, 2400), r.uniform(0, 1600)
+            c = int(r.uniform(84, 112))
+            d.ellipse([x, y, x + 3, y + 3], fill=(c, c, c + 6))
+        for y in range(0, 1600, 100):
+            d.line([(0, y), (2400, y)], fill=(80, 82, 90), width=3)
+        d.rectangle([0, 60, 2400, 84], fill=(240, 190, 30))
+        return E.pyramid(E.tex(im))
+    return static("cfloor", mk)
 
 
 def reel_pos(T):
     P0 = 3 * NC + I_OPA
     if T < T_SPIN0:
-        return -0.04 * math.sin(seg(T, T_PULL1 - 0.2, T_SPIN0) * math.pi)
+        return -0.05 * math.sin(seg(T, T_SPIN0 - 0.3, T_SPIN0) * math.pi)
     if T < T_OPA:
         k = seg(T, T_SPIN0, T_OPA)
         return P0 * (1 - (1 - k) ** 3)
     if T < T_COU0:
         d = T - T_OPA
         p = P0 - 0.13 * math.exp(-d * 6) * math.sin(d * 18)
-        if 3.85 <= T < 4.25:                               # „Nein“-Ruckeln
+        if 3.85 <= T < 4.25:
             p += 0.03 * math.sin((T - 3.85) * 50) * (1 - seg(T, 3.85, 4.25))
         return p
     if T < T_KH0:
@@ -308,8 +397,7 @@ def reel_pos(T):
             p += 0.025 * math.sin((T - 5.0) * 50) * (1 - seg(T, 5.0, 5.35))
         return p
     if T < T_KH:
-        base = P0 + 1
-        p = base + 0.42 * ease_out(seg(T, T_KH0, 5.85), 2)
+        p = P0 + 1 + 0.42 * ease_out(seg(T, T_KH0, 5.85), 2)
         if 5.85 <= T < 6.15:
             p += 0.02 * math.sin((T - 5.85) * 30)
         return p + 0.58 * seg(T, 6.15, T_KH) ** 2.4
@@ -317,321 +405,225 @@ def reel_pos(T):
     return P0 + 2 - 0.14 * math.exp(-d * 5.5) * math.sin(d * 17)
 
 
-def reel_bg():
-    def mk():
-        im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-        grad(im, (6, 4, 16), (60, 24, 90))
-        rays(im, W / 2, H * 0.35, 24, 0.1, (255, 200, 255), 9)
-        im = im.filter(ImageFilter.GaussianBlur(3))
-        return E.tex(im)
-    return static("reelbg", mk)
-
-
-def carpet():
-    def mk():
-        im = Image.new("RGBA", (2400, 2400), (60, 14, 30, 255))
-        d = ImageDraw.Draw(im)
-        for y in range(0, 2400, 120):
-            for x in range(0, 2400, 120):
-                o = 60 if (y // 120) % 2 else 0
-                d.polygon([(x + o, y + 20), (x + o + 40, y + 60), (x + o, y + 100), (x + o - 40, y + 60)],
-                          fill=(150, 100, 40))
-                d.ellipse([x + o + 52, y + 52, x + o + 68, y + 68], fill=(110, 30, 50))
-        return E.pyramid(E.tex(im.filter(ImageFilter.GaussianBlur(1.0))))
-    return static("carpet", mk)
-
-
-def panel_tex():
-    """Frontplatte des Automaten mit Fensterloch, Chromrahmen, Leuchtschild und Knopffeld (1 px = 1 Einheit)."""
-    def mk():
-        w, h = int(PX1 - PX0), int(PY1 - PY0)
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-        a = np.zeros((h, w, 3), np.float32)
-        xx = np.linspace(0, 1, w)[None, :]
-        base = np.array([150, 20, 36], np.float32)
-        shine = 0.75 + 0.35 * np.exp(-((xx - 0.22) / 0.06) ** 2) + 0.2 * np.exp(-((xx - 0.8) / 0.1) ** 2)
-        a[...] = base * shine[..., None]
-        yy = np.linspace(0, 1, h)[:, None, None]
-        a *= 0.8 + 0.25 * (1 - yy)
-        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-        d = ImageDraw.Draw(im)
-        ox, oy = -PX0, -PY0
-        wx0, wx1, wy0, wy1 = ox - WIN_X, ox + WIN_X, oy - WIN_Y, oy + WIN_Y
-        # Chromrahmen ums Fenster
-        for k in range(46, 0, -1):
-            c = int(120 + 120 * math.sin(k / 46 * math.pi))
-            d.rounded_rectangle([wx0 - k, wy0 - k, wx1 + k, wy1 + k], radius=30 + k, outline=(c, c, c + 10),
-                                width=2)
-        d.rounded_rectangle([wx0 - 50, wy0 - 50, wx1 + 50, wy1 + 50], radius=80, outline=(255, 200, 70), width=6)
-        # Leuchtschild
-        d.rounded_rectangle([60, 40, w - 60, 700], radius=60, fill=(40, 12, 70), outline=(255, 200, 70), width=12)
-        d.rounded_rectangle([90, 70, w - 90, 670], radius=46, outline=(120, 70, 30), width=4)
-        text_c(d, w / 2, 110, "WER IST DEIN", font("anton", 130), (255, 255, 255), 5)
-        text_c(d, w / 2, 290, "BODYGUARD?", font("anton", 250), (255, 214, 50), 8, (190, 30, 40))
-        # Knopffeld unten
-        d.rounded_rectangle([120, wy1 + 120, w - 120, h - 60], radius=40, fill=(90, 10, 24), outline=(255, 200, 70),
-                            width=6)
-        d.ellipse([w / 2 - 110, wy1 + 170, w / 2 + 110, wy1 + 390], fill=(230, 40, 40), outline=OUT, width=8)
-        d.ellipse([w / 2 - 70, wy1 + 190, w / 2 + 10, wy1 + 250], fill=(255, 150, 150))
-        d.rounded_rectangle([200, wy1 + 210, 380, wy1 + 340], radius=16, fill=(30, 30, 34), outline=(200, 200, 210),
-                            width=5)
-        d.rectangle([280, wy1 + 230, 300, wy1 + 320], fill=(5, 5, 8))
-        for k in range(5):
-            d.rectangle([w - 380, wy1 + 200 + k * 36, w - 200, wy1 + 222 + k * 36], fill=(200, 160, 60))
-        im2 = np.asarray(im, np.float32) / 255
-        # Fenster: Loch mit innerem Schatten
-        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
-        dxw = np.minimum(xs - wx0, wx1 - xs)
-        dyw = np.minimum(ys - wy0, wy1 - ys)
-        inside = (dxw > 0) & (dyw > 0)
-        edge = np.minimum(dxw, dyw)
-        al = np.where(inside, 0.75 * np.clip(1 - edge / 90, 0, 1) ** 1.6, 1.0)
-        im2[..., :3] = np.where(inside[..., None], 0.02, im2[..., :3])
-        im2[..., 3] = al
-        im2[..., :3] *= im2[..., 3:4]
-        return im2.astype(np.float32)
-    return static("panel", mk)
-
-
-def side_tex():
-    def mk():
-        a = np.zeros((64, 64, 4), np.float32)
-        g = np.linspace(0.45, 0.25, 64)[None, :]
-        a[..., 0] = 0.55 * g
-        a[..., 1] = 0.06 * g
-        a[..., 2] = 0.12 * g
-        a[..., 3] = 1
-        return a
-    return static("side", mk)
-
-
-def bulb_pos():
-    def mk():
-        pts = []
-        for i in range(30):
-            k = i / 30
-            # um das Fenster
-            per = 2 * (2 * WIN_X + 2 * WIN_Y + 200)
-            s = k * per
-            L1, L2 = 2 * WIN_X + 100, 2 * WIN_Y + 100
-            if s < L1:
-                x, y = -WIN_X - 50 + s, -WIN_Y - 75
-            elif s < L1 + L2:
-                x, y = WIN_X + 75, -WIN_Y - 50 + (s - L1)
-            elif s < 2 * L1 + L2:
-                x, y = WIN_X + 50 - (s - L1 - L2), WIN_Y + 75
-            else:
-                x, y = -WIN_X - 75, WIN_Y + 50 - (s - 2 * L1 - L2)
-            pts.append((x, y, PZ - 6))
-        for i in range(16):
-            pts.append((PX0 + 100 + i * (PX1 - PX0 - 200) / 15, PY0 + 22, PZ - 6))
-            pts.append((PX0 + 100 + i * (PX1 - PX0 - 200) / 15, PY0 + 718, PZ - 6))
-        return np.array(pts, float)
-    return static("bulbs", mk)
-
-
-def bulb_state(T, i, n):
-    if T_OPA <= T < T_COU0 or 4.85 <= T < T_KH0:
-        col = (1.0, 0.25, 0.2) if T < T_COU0 else (1.0, 0.65, 0.15)
-        return col, (int(T * 7) % 2 == 0)
-    if T >= T_KH:
-        return (1.0, 0.85, 0.4), ((i + int(T * 16)) % 2 == 0)
-    if T_KH0 <= T < T_KH:
-        return (1.0, 0.85, 0.4), ((i + int(T * 24)) % 4 == 0)
-    return (1.0, 0.85, 0.4), ((i + int(T * 12)) % 3 == 0)
-
-
-def draw_bulbs(buf, cam, T):
-    pts = bulb_pos()
-    P_, z = cam.proj_many(pts)
-    lay = np.zeros((H, W, 4), np.float32)
-    g = np.zeros((H // 4, W // 4, 3), np.float32)
-    for i, ((x, y), zz) in enumerate(zip(P_, z)):
-        if zz < 50 or not (-40 < x < W + 40 and -40 < y < H + 40):
-            continue
-        col, on = bulb_state(T, i, len(pts))
-        r = max(2, int(17 * cam.f / zz))
-        c = col if on else (0.3, 0.18, 0.1)
-        cv2.circle(lay, (int(x), int(y)), r + 2, (0.08, 0.05, 0.03, 1.0), -1)
-        cv2.circle(lay, (int(x), int(y)), r, c + (1.0,), -1)
-        if on:
-            cv2.circle(lay, (int(x - r * 0.3), int(y - r * 0.3)), max(1, r // 3), (1, 1, 0.95, 1), -1)
-            cv2.circle(g, (int(x / 4), int(y / 4)), max(1, int(r * 0.9 / 4)), col, -1)
-    E.over(buf, lay)
-    buf[..., :3] += cv2.resize(cv2.GaussianBlur(g, (0, 0), 5), (W, H)) * 0.8
-
-
-def lever(buf, cam, T):
-    """Hebel rechts am Automaten: wird gezogen und federt zurück."""
-    if T < T_PULL0:
-        a = 0.15
-    elif T < T_PULL1:
-        a = lerp(0.15, 2.0, seg(T, T_PULL0, T_PULL1) ** 2)
-    else:
-        d = T - T_PULL1
-        a = 0.15 + 1.85 * math.exp(-d * 6) * math.cos(d * 9)
-    piv = np.array([PX1 + 70, -80.0, PZ + 260])
-    tip = piv + np.array([0, -math.cos(a), -math.sin(a)]) * 620
-    (p0, z0), (p1, z1) = cam.proj(piv), cam.proj(tip)
-    if z0 < 50 or z1 < 50:
-        return
-    lay = np.zeros((H, W, 4), np.float32)
-    bw = cam.f / z0
-    cv2.ellipse(lay, (int(p0[0]), int(p0[1])), (int(70 * bw), int(110 * bw)), 0, 0, 360, (0.25, 0.25, 0.28, 1), -1)
-    for wdt, c in ((36, (0.35, 0.35, 0.4)), (22, (0.85, 0.85, 0.9)), (8, (1, 1, 1))):
-        cv2.line(lay, (int(p0[0]), int(p0[1])), (int(p1[0]), int(p1[1])), c + (1.0,),
-                 max(1, int(wdt * (cam.f / z0 + cam.f / z1) / 2)))
-    r = int(75 * cam.f / z1)
-    cv2.circle(lay, (int(p1[0]), int(p1[1])), r, (0.05, 0.02, 0.02, 1), -1)
-    cv2.circle(lay, (int(p1[0]), int(p1[1])), int(r * 0.92), (0.85, 0.1, 0.1, 1), -1)
-    cv2.circle(lay, (int(p1[0] - r * 0.3), int(p1[1] - r * 0.35)), max(1, int(r * 0.3)), (1, 0.7, 0.7, 1), -1)
-    E.over(buf, cv2.GaussianBlur(lay, (0, 0), 0.8))
-
-
 def reel_cam(T):
-    if T < 1.0:
-        k = ease_io(seg(T, 0, 1.0))
-        return Cam.orbit((140, -180, PZ), lerp(2350, 2250, k), lerp(0.3, 0.24, k), -0.04, F_REEL)
-    if T < 2.8:
-        k = ease_io(seg(T, 1.0, 2.8))
-        return Cam.orbit((lerp(140, 0, k), lerp(-180, 0, k), PZ), lerp(2250, 1235, k), lerp(0.24, 0.04, k), lerp(-0.04, 0, k),
-                         F_REEL)
-    if T < T_POP:
-        yaw = lerp(0.04, 0.0, seg(T, 2.8, T_KH))
-        punch = 0
-        for t0, s in ((T_OPA, 0.035), (T_COU, 0.03), (T_KH, 0.06)):
-            if T >= t0:
-                punch += s * math.exp(-(T - t0) * 6)
-        dolly = 40 * ease_io(seg(T, T_KH0, T_KH))
-        return Cam.orbit((0, 0, PZ), 1235 - dolly, yaw, 0.0, F_REEL * (1 + punch))
-    if T < 8.3:
-        return Cam((0, 0, 0), 0, 0, F_REEL)
+    punch = 0.0
+    for t0, sc_ in ((T_OPA, 0.02), (T_COU, 0.018), (T_KH, 0.035)):
+        if T >= t0:
+            punch += sc_ * math.exp(-(T - t0) * 6)
+    sway = math.sin(T * 0.7) * 12
+    if T < T_DOOR1:
+        push = 80 * ease_io(seg(T, T_KH0, T_KH))
+        return Cam((sway, CAM_Y + push * 0.3, push), 0, 0, F_CELL * (1 + punch))
+    if T < 8.4:
+        k = ease_io(seg(T, T_DOOR1, 8.4))
+        return Cam((sway * (1 - k), lerp(CAM_Y + 24, -420, k), lerp(80, 520, k)), 0, 0, lerp(F_CELL, 1050, k))
     if T < T_ZOOM:
-        k = seg(T, 8.3, T_ZOOM)
-        return Cam((0, 0, lerp(0, 60, k)), 0, 0, F_REEL * lerp(1.0, 1.05, k))
-    return Cam((0, 0, 60 + 760 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, F_REEL * 1.05)
+        k = seg(T, 8.4, T_ZOOM)
+        return Cam((0, -420, lerp(520, 580, k)), 0, 0, 1050)
+    return Cam((0, -420, 580 + 520 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, 1050)
 
 
-def face_quad(theta):
-    c = np.array([0.0, -RR * math.sin(theta), ZR - RR * math.cos(theta)])
-    tan = np.array([0.0, -math.cos(theta), math.sin(theta)])
-    X = np.array([1.0, 0, 0])
-    return [c + X * -FWD / 2 + tan * FA / 2, c + X * FWD / 2 + tan * FA / 2, c + X * FWD / 2 - tan * FA / 2,
-            c + X * -FWD / 2 - tan * FA / 2], c
+def chase_light(T, j):
+    """Lauflicht: Zelle j leuchtet, wenn die Position p über sie läuft, und glimmt kurz nach."""
+    if T < T_SPIN0:
+        return 0.0
+    p = reel_pos(T)
+    d = (p - j) % NC
+    if d > NC - 1:
+        d -= NC
+    if d < 0:
+        return max(0.0, 1 + d * 1.5)
+    tail = 0.25 if T < T_OPA else 0.0
+    return max(0.0, 1 - d * 1.5) + tail * math.exp(-d * 1.2)
 
 
-def stamp_quad(theta, s, w=620, h=300):
-    cs, c = face_quad(theta)
-    X = np.array([1.0, 0, 0])
-    tan = np.array([0.0, -math.cos(theta), math.sin(theta)])
-    nrm = np.array([0.0, -math.sin(theta), -math.cos(theta)])
-    c = c + nrm * 4 + tan * 40
-    return [c - X * w / 2 * s + tan * h / 2 * s, c + X * w / 2 * s + tan * h / 2 * s,
-            c + X * w / 2 * s - tan * h / 2 * s, c - X * w / 2 * s - tan * h / 2 * s]
+def cell_light(T, j):
+    base = 0.62 * clamp((T - 0.1 - 0.07 * j) / 0.1, 0, 1)
+    if T >= T_KH and j != I_KH:
+        base *= 1 - 0.45 * seg(T, T_KH, T_KH + 0.4)
+    lit = min(1.0, chase_light(T, j))
+    if T >= T_KH and j == I_KH:
+        lit = 1.0
+    flick = 1.0 if (T * 13 + j * 3.1) % 7 > 0.4 else 0.85
+    return max(0.06, (base + 0.45 * lit) * flick), lit
+
+
+def kh_out(T):
+    """Khabibs Weg aus der Zelle (z) und Gehphase."""
+    k = ease_io(seg(T, T_WALK0, T_WALK1))
+    return lerp(ZF + CD * 0.55, Z_OUT, k), ((T * 1.8) % 1 if T_WALK0 < T < T_WALK1 else 0)
+
+
+def cell_x(col):
+    return col * CW
+
+
+def sign_tex():
+    def mk():
+        im = Image.new("RGBA", (900, 560), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for x in (200, 700):
+            for k in range(8):
+                d.ellipse([x - 12, k * 22, x + 12, k * 22 + 26], outline=(170, 174, 186), width=5)
+        d.rounded_rectangle([20, 170, 880, 540], radius=30, fill=(150, 20, 30), outline=(255, 210, 60), width=12)
+        d.rounded_rectangle([42, 192, 858, 518], radius=20, outline=(90, 10, 20), width=4)
+        text_c(d, 450, 196, "KHABIB", font("anton", 190), (255, 255, 255), 7)
+        text_c(d, 450, 410, "NURMAGOMEDOV", font("anton", 82), (255, 214, 50), 4)
+        return E.tex(im)
+    return static("sign", mk)
+
+
+def draw_cell(sc, cam, T, j, t, col, b, lit, door=0.0):
+    """Eine 3D-Zelle (j = Inhalt, None = leere Deko-Zelle) auf Etage t, Spalte col."""
+    x = cell_x(col)
+    fy = floor_y(t)
+    x0, x1 = x - CW / 2 + 26, x + CW / 2 - 26
+    zb = ZF + CD
+    ci = j if j is not None else NC
+    mul = np.array([b, b, b, 1], np.float32)
+    far = ZF + CD + 200 + abs(x) / 100 + abs(fy) / 100
+
+    def interior(buf_):
+        E.quad3d(buf_, cam, back_tex(ci) * mul, [(x0, fy - CH, zb), (x1, fy - CH, zb), (x1, fy, zb), (x0, fy, zb)],
+                 sc.coc(zb))
+        if cam.C[0] > x0:
+            E.quad3d(buf_, cam, side_cell_tex(ci, 1.0) * mul, [(x0, fy - CH, ZF), (x0, fy - CH, zb), (x0, fy, zb),
+                                                                (x0, fy, ZF)], sc.coc(zb))
+        if cam.C[0] < x1:
+            E.quad3d(buf_, cam, side_cell_tex(ci, 0.8) * mul, [(x1, fy - CH, zb), (x1, fy - CH, ZF), (x1, fy, ZF),
+                                                                (x1, fy, zb)], sc.coc(zb))
+        if cam.C[1] > fy - CH:
+            E.quad3d(buf_, cam, slab_tex((70, 72, 80)) * mul, [(x0, fy - CH, ZF), (x1, fy - CH, ZF),
+                                                               (x1, fy - CH, zb), (x0, fy - CH, zb)], sc.coc(zb))
+        if cam.C[1] < fy:
+            E.quad3d(buf_, cam, slab_tex((112, 112, 118)) * mul, [(x0, fy, zb), (x1, fy, zb), (x1, fy, ZF),
+                                                                  (x0, fy, ZF)], sc.coc(zb))
+        if lit > 0.02:                                     # Lampe an der Decke
+            p, z = cam.proj((x, fy - CH + 20, ZF + CD * 0.5))
+            E.glow(buf_, p[0], p[1], 520 * cam.f / z, (255, 220, 150), 0.5 * lit)
+    sc.add(far, interior)
+    if j is not None:
+        name, sp = REEL[j]
+        winner = j == I_KH and T >= T_WALK0
+        if winner:
+            zf_, walk = kh_out(T)
+            pose = BG.idle(T, 6, mouth="flat", gaze=(0, 0.2), brows="angry", walk=walk, la=(40, -120),
+                           ra=(40, -120))
+            actor(sc, KH, pose, (x, fy, zf_), k=1.05 * lerp(0.78, 1.0, seg(T, T_WALK0, T_WALK1)), yaw=0.0, follow=0.0,
+                  light=LT_CELL, shadow=0.5, reach=0, thick=0)
+        else:
+            mood = {}
+            if j == I_OPA and T_OPA + 0.35 <= T < T_COU0 + 0.3:
+                mood = dict(mouth="o", brows="sad")
+            if j == I_COU and T_COU + 0.3 <= T < T_KH0 + 0.3:
+                mood = dict(mouth="o", brows="raised")
+            if lit > 0.5 and not mood:
+                mood = dict(mouth="smile" if j != I_KH else "flat")
+            pose = BG.idle(T, 30 + j, gaze=(0, 0.1), **mood)
+            spr_sp = KH if j == I_KH else sp
+            k = (CH - 30) / BG.hgt(spr_sp, 1.0)
+            k = min(k, 1.0)
+            hop = -18 * abs(math.sin((T - T_KH) * 9)) * math.exp(-(T - T_KH) * 3) if (j == I_KH and T >= T_KH) else 0
+            actor(sc, spr_sp, pose, (x, fy + hop, ZF + CD * 0.42), k=k, yaw=0.0, follow=0.0, light=LT_CELL,
+                  shadow=0.45 * b, reach=0, thick=0, name=f"c{j}")
+    dy = -CH * door
+    sc.add(ZF + 4, lambda b_: E.quad3d(
+        b_, cam, bars_tex() * np.array([max(b, 0.35)] * 3 + [1], np.float32),
+        [(x0, fy - CH + dy, ZF + 4), (x1, fy - CH + dy, ZF + 4), (x1, fy + dy, ZF + 4), (x0, fy + dy, ZF + 4)],
+        sc.coc(ZF)))
+    fm = np.array([max(b, 0.4)] * 3 + [1], np.float32)
+    sc.add(ZF, lambda b_: E.quad3d(b_, cam, facade_tex(ci) * fm, [(x - CW / 2, fy - CH - HDR, ZF),
+                                                                   (x + CW / 2, fy - CH - HDR, ZF),
+                                                                   (x + CW / 2, fy + 40, ZF), (x - CW / 2, fy + 40, ZF)],
+                                    sc.coc(ZF)))
+    if j is not None and lit > 0.02:                       # Leuchtrahmen der aktiven Zelle
+        def frame_glow(b_):
+            cs = [(x - CW / 2 + 6, fy - CH - HDR + 6, ZF - 2), (x + CW / 2 - 6, fy - CH - HDR + 6, ZF - 2),
+                  (x + CW / 2 - 6, fy + 34, ZF - 2), (x - CW / 2 + 6, fy + 34, ZF - 2)]
+            Pp, _ = cam.proj_many(cs)
+            g = np.zeros((H // 2, W // 2, 3), np.float32)
+            a = lit * (0.9 if T < T_KH else 0.7 + 0.3 * math.sin((T - T_KH) * 18))
+            cv2.polylines(g, [np.round(Pp * 2).astype(np.int32)], True, (1.0 * a, 0.78 * a, 0.3 * a), 9, shift=2)
+            b_[..., :3] += cv2.resize(cv2.GaussianBlur(g, (0, 0), 5), (W, H)) + \
+                cv2.resize(cv2.GaussianBlur(g, (0, 0), 1.2), (W, H)) * 0.8
+        sc.add(ZF - 3, frame_glow)
+
+
+def walkway(sc, cam, t):
+    fy = floor_y(t)
+    zf = ZF - WALK
+    if cam.C[1] < fy:
+        sc.add(ZF + 1, lambda b_: E.quad3d(b_, cam, slab_tex((96, 98, 108)),
+                                           [(-2200, fy, ZF), (2200, fy, ZF), (2200, fy, zf), (-2200, fy, zf)]))
+    else:
+        sc.add(ZF + 1, lambda b_: E.quad3d(b_, cam, slab_tex((40, 42, 50)), [(-2200, fy + SLAB, zf), (2200, fy + SLAB, zf),
+                                                                            (2200, fy + SLAB, ZF), (-2200, fy + SLAB, ZF)]))
+    sc.add(zf, lambda b_: E.quad3d(b_, cam, slab_front_tex(), [(-2200, fy, zf), (2200, fy, zf), (2200, fy + SLAB, zf),
+                                                               (-2200, fy + SLAB, zf)]))
+    sc.add(zf + 10, lambda b_: E.quad3d(b_, cam, railing_tex(), [(-2200, fy - 110, zf + 10), (2200, fy - 110, zf + 10),
+                                                                 (2200, fy, zf + 10), (-2200, fy, zf + 10)]))
 
 
 def render_reel(T):
     cam = reel_cam(T)
-    buf = reel_bg().copy()
-    E.plane(buf, cam, carpet(), (-2400, FLOOR_R, 4200), (2, 0, 0), (0, 0, -2))
-    sh = E.shadow_tex()
-    E.quad3d(buf, cam, sh, [(PX0 - 300, FLOOR_R - 1, PZ + 1100), (PX1 + 300, FLOOR_R - 1, PZ + 1100),
-                            (PX1 + 300, FLOOR_R - 1, PZ - 350), (PX0 - 300, FLOOR_R - 1, PZ - 350)], 0, 0.9)
-    p = reel_pos(T)
-    popped = T >= T_POP
-    mach = E.new_buf()
-    # Walze
-    lay = E.new_buf()
-    order = []
-    for i in range(NC):
-        th = ((i - p) * 2 * math.pi / NC + math.pi) % (2 * math.pi) - math.pi
-        cs, c = face_quad(th)
-        nrm = np.array([0.0, -math.sin(th), -math.cos(th)])
-        v = cam.C - c
-        facing = np.dot(nrm, v) / np.linalg.norm(v)
-        if facing <= 0.02:
-            continue
-        order.append((cam.to_cam(c)[2], i, cs, facing, th))
-    for z, i, cs, facing, th in sorted(order, key=lambda x: -x[0]):
-        b = 0.1 + 0.9 * facing ** 1.6
-        t = slot_tex() if (popped and i == I_KH and abs(th) < 0.3) else faces()[i]
-        E.quad3d(lay, cam, t * np.array([b, b, b, 1], np.float32), cs)
-        # Stempel NEIN / FAST
-        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + 0.35, T_COU0, "NEIN!", (230, 40, 40), (255, 255, 255),
-                                                  8),
+    focus = kh_out(T)[0] if T > T_DOOR1 else ZF + CD * 0.55
+    dof = (cam.to_cam((0, -400, focus))[2], 6.0, 7.0) if T > T_DOOR1 else None
+    buf = E.new_buf()
+    buf[..., 3] = 1
+    buf[..., :3] = np.array([12, 12, 18], np.float32) / 255
+    E.plane(buf, cam, block_wall(), (-2200, floor_y(0) - CH - HDR - 1400 + 2, ZF), (1, 0, 0), (0, 1, 0), dof=dof)
+    sc = new_scene(cam, dof)
+    door = ease_in(seg(T, T_DOOR0, T_DOOR1), 1.6)
+    for t in range(0, 4):
+        for col in range(-2, 3):
+            j = None
+            for jj, (tt_, cc) in enumerate(GRID):
+                if tt_ == t and cc == col:
+                    j = jj
+            if j is None:
+                b, lit = 0.22, 0.0
+            else:
+                b, lit = cell_light(T, j)
+            draw_cell(sc, cam, T, j, t, col, b, lit, door if j == I_KH else 0.0)
+        walkway(sc, cam, t)
+    for j, (t, col) in enumerate(GRID):
+        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + 0.35, T_COU0, "NEIN!", (230, 40, 40),
+                                                  (255, 255, 255), 8),
                                                  (I_COU, T_COU + 0.3, T_KH0, "FAST!", (255, 255, 255), (30, 30, 36),
                                                   -7)):
-            if i == idx and t0 <= T < t1 + 0.25:
-                s = lerp(2.2, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2))
+            if j == idx and t0 <= T < t1 + 0.25:
+                s = lerp(2.4, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2)) * 0.62
                 op = 1 - seg(T, t1, t1 + 0.25)
-                E.quad3d(lay, cam, stamp_tex(word, fill, fg, rot) * np.float32(b), stamp_quad(th, s), 0, op)
-    spec = np.exp(-((E._GY[..., None] + 140) / 110) ** 2) * 0.14
-    lay[..., :3] += spec * lay[..., 3:4]
-    dp = reel_pos(T + 0.5 / FPS) - reel_pos(T - 0.5 / FPS)
-    L = abs(dp) * FA * cam.f / D0 * 0.5
-    if L > 3:
-        lay = E.hblur(lay, min(L, 140), vertical=True)
-    E.over(mach, lay)
-    # Gehäuse
-    for sx in (-1, 1):
-        xs = PX0 if sx < 0 else PX1
-        if (cam.C[0] - xs) * sx > 0:
-            E.quad3d(mach, cam, side_tex(), [(xs, PY0, PZ + 700), (xs, PY0, PZ), (xs, PY1, PZ), (xs, PY1, PZ + 700)]
-                     if sx < 0 else [(xs, PY0, PZ), (xs, PY0, PZ + 700), (xs, PY1, PZ + 700), (xs, PY1, PZ)])
-    if cam.C[1] < PY0:
-        E.quad3d(mach, cam, side_tex(), [(PX0, PY0, PZ + 700), (PX1, PY0, PZ + 700), (PX1, PY0, PZ), (PX0, PY0, PZ)])
-    E.quad3d(mach, cam, panel_tex(), [(PX0, PY0, PZ), (PX1, PY0, PZ), (PX1, PY1, PZ), (PX0, PY1, PZ)])
-    draw_bulbs(mach, cam, T)
-    lever(mach, cam, T)
-    # Gewinner-Leuchten
-    if T_KH <= T < T_POP + 0.2:
-        cs, _ = face_quad(0.0)
-        Pp, _ = cam.proj_many(cs)
-        g = np.zeros((H, W, 4), np.float32)
-        a = 0.6 + 0.4 * math.sin((T - T_KH) * 18)
-        cv2.polylines(g, [np.round(Pp * 4).astype(np.int32)], True, (1.0, 0.8, 0.3, 0), 60, shift=2)
-        mach[..., :3] += cv2.GaussianBlur(g, (0, 0), 22)[..., :3] * a
-    if popped:
-        k = seg(T, T_POP, T_POP + 0.5)
-        mach = cv2.GaussianBlur(mach, (0, 0), 0.1 + 7 * k)
-        mach[..., :3] *= 1 - 0.5 * k
-    E.over(buf, mach)
-    # Karte fliegt heraus und dreht sich
-    if popped:
-        kf = ease_io(seg(T, T_FLIP0, T_FLIP1))
-        kz = ease_out(seg(T, T_POP, T_FLIP1 + 0.1), 2.5)
-        z = lerp(D0, Z_HERO, kz)
-        a = math.pi * kf
-        hh = lerp(FA, HERO_H, smooth(seg(kf, 0.35, 0.65)))
-        c = np.array([0.0, -60 * math.sin(math.pi * kz), z])
-        r = np.array([math.cos(a), 0.0, -math.sin(a)])
-        n = np.array([math.sin(a), 0.0, math.cos(a)])
-        up = np.array([0, -1.0, 0])
-        cs = [c - r * FWD / 2 + up * hh / 2, c + r * FWD / 2 + up * hh / 2, c + r * FWD / 2 - up * hh / 2,
-              c - r * FWD / 2 - up * hh / 2]
-        front = math.cos(a) > 0
-        t = faces()[I_KH] if front else E.tex(hero_img(T))
-        if abs(math.sin(a)) > 0.03:
-            edge = np.zeros((8, 8, 4), np.float32)
-            edge[...] = (0.75, 0.55, 0.2, 1.0)
-            for j in range(6, 0, -1):
-                E.quad3d(buf, cam, edge, [q + n * 14 * j / 6 * (1 if front else -1) for q in cs])
-        E.quad3d(buf, cam, t, cs)
-        if T < T_FLIP1 + 0.4:
-            g = np.zeros((H, W, 4), np.float32)
-            Pp, _ = cam.proj_many(cs)
-            cv2.fillConvexPoly(g, np.round(Pp * 4).astype(np.int32), (0.6, 0.45, 0.2, 0), shift=2)
-            buf[..., :3] += cv2.GaussianBlur(g, (0, 0), 50)[..., :3] * 0.25 * (1 - seg(T, T_FLIP1, T_FLIP1 + 0.4))
-    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(150, (0, 0, D0 - 100), 120, 1500, T_KH, 3)), T)
-    if T >= T_FLIP1 - 0.05:
-        E.confetti3d(buf, cam, static("conf2", lambda: E.make_confetti(90, (0, 100, Z_HERO + 80), 160, 1300,
-                                                                        T_FLIP1 - 0.05, 7)), T)
-    out = E.finish(buf, int(T * 30), warm=(0.02, 0.0, 0.01), cool=(0.0, -0.01, 0.04), bloom=0.32, thr=0.8)
-    for t0, col, amt in ((T_OPA, (1, 0.2, 0.15), 0.25), (T_COU, (1, 0.7, 0.2), 0.18), (T_KH, (1, 1, 1), 0.5)):
+                x, cy = cell_x(col), floor_y(t) - CH * 0.5
+                zz = ZF - WALK - 30
+                sc.add(zz, lambda b_, s=s, op=op, x=x, cy=cy, word=word, fill=fill, fg=fg, rot=rot, zz=zz: E.quad3d(
+                    b_, cam, stamp_tex(word, fill, fg, rot),
+                    [(x - 310 * s, cy - 150 * s, zz), (x + 310 * s, cy - 150 * s, zz),
+                     (x + 310 * s, cy + 150 * s, zz), (x - 310 * s, cy + 150 * s, zz)], 0, op))
+    sc.render(buf)
+    # Namensschild fällt von oben
+    if T >= T_SIGN:
+        d = T - T_SIGN
+        yc = lerp(-2600, -1010, ease_out(seg(d, 0, 0.35), 2)) + 40 * math.exp(-d * 6) * math.sin(d * 20) * (d > 0.35)
+        sw = 0.12 * math.exp(-d * 2.5) * math.sin(d * 7)
+        cz = Z_OUT - 40
+        wdt, hgt_ = 560, 348
+        cs = []
+        for px, py in ((-wdt / 2, -hgt_ / 2), (wdt / 2, -hgt_ / 2), (wdt / 2, hgt_ / 2), (-wdt / 2, hgt_ / 2)):
+            py2 = py + hgt_ / 2
+            cs.append((px * math.cos(sw) - py2 * math.sin(sw), yc - hgt_ / 2 + px * math.sin(sw) + py2 * math.cos(sw),
+                       cz))
+        E.quad3d(buf, cam, sign_tex(), cs)
+    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(150, (0, -350, ZF - 300), 120, 1300, T_KH, 3)), T)
+    if T >= T_SIGN + 0.3:
+        E.confetti3d(buf, cam, static("conf2", lambda: E.make_confetti(90, (0, -900, Z_OUT - 100), 160, 1100,
+                                                                        T_SIGN + 0.3, 7)), T)
+    out = E.finish(buf, int(T * 30), warm=(0.03, 0.01, -0.01), cool=(-0.01, 0.0, 0.04), bloom=0.3, thr=0.8)
+    for t0, col, amt in ((T_OPA, (1, 0.2, 0.15), 0.18), (T_COU, (1, 0.7, 0.2), 0.14), (T_KH, (1, 1, 1), 0.5)):
         if t0 <= T < t0 + 0.25:
             k = amt * (1 - seg(T, t0, t0 + 0.25))
             out = out + (np.array(col, np.float32) - out) * k
-    if T_KH0 <= T < T_KH:                                    # Spannung: Ränder dunkeln ab
+    if T_KH0 <= T < T_KH:
         k = math.sin(seg(T, T_KH0, T_KH) * math.pi) * 0.25
         out = out * (1 - k * E._VIG[..., None] * 2.5)
     if T > T_ZOOM:
@@ -641,9 +633,16 @@ def render_reel(T):
     return out
 
 
+def ease_in(k, p=2.0):
+    return k ** p
+
+
 def reel_sfx(add, A, KS, tt, sweep, ding):
+    for k in range(7):                                      # Licht geht Zelle für Zelle an
+        add(A.tick(), 0.08 + 0.06 * k, 0.7)
+    add(KS.thud(), 0.1, 0.4)
     prev = None
-    for i in range(int((T_KH + 0.4) * FPS)):
+    for i in range(int(T_SPIN0 * FPS), int((T_KH + 0.4) * FPS)):
         c = math.floor(reel_pos(i / FPS) + 0.5)
         if prev is not None and c != prev:
             add(A.tick(), i / FPS, 0.55)
@@ -653,14 +652,16 @@ def reel_sfx(add, A, KS, tt, sweep, ding):
         x = tt(d)
         s = np.sign(np.sin(2 * np.pi * 110 * x)) * 0.25 + np.sign(np.sin(2 * np.pi * 116 * x)) * 0.2
         return s * np.minimum(1, (d - x) * 10)
-    add(A.whoosh(0.3), T_PULL0, 0.4)
-    add(KS.thud(), T_PULL1, 0.8)
-    add(A.tick(), T_PULL1, 0.8)
+
+    def clank():
+        x = tt(0.6)
+        return (np.sin(2 * np.pi * 180 * x) * 0.3 + np.sin(2 * np.pi * 410 * x) * 0.2 + A.noise(len(x)) * 0.2) * \
+            np.exp(-x * 9)
     add(A.whoosh(0.9), T_SPIN0, 0.5)
-    add(KS.thud(), T_OPA, 0.8)
+    add(clank(), T_OPA, 0.6)
     add(A.stamp_hit(), T_OPA + 0.35, 0.6)
     add(buzzer(), 3.85, 0.6)
-    add(KS.thud(), T_COU, 0.7)
+    add(clank(), T_COU, 0.5)
     add(A.stamp_hit(), T_COU + 0.3, 0.5)
     add(buzzer(0.3), 5.0, 0.45)
     x = tt(T_KH - T_KH0)
@@ -672,13 +673,16 @@ def reel_sfx(add, A, KS, tt, sweep, ding):
         roll[i0:i0 + len(hit)] += hit[:len(roll) - i0]
         tk += lerp(0.09, 0.035, tk / (T_KH - T_KH0))
     add(roll, T_KH0, 0.8)
-    add(KS.thud(), T_KH, 0.9)
+    add(clank(), T_KH, 0.8)
     add(A.boom(45, 1.4), T_KH, 0.8)
     add(ding(), T_KH + 0.02, 0.8)
-    add(A.whoosh(0.5), T_POP, 0.5)
-    add(sweep(300, 900, 0.7, 0.18), T_FLIP0)
-    add(A.boom(55, 1.0), T_FLIP1, 0.7)
-    add(ding(), T_FLIP1, 0.5)
+    add(sweep(120, 260, T_DOOR1 - T_DOOR0, 0.25), T_DOOR0)
+    add(clank(), T_DOOR1, 0.8)
+    for k in range(4):
+        add(KS.thud(), T_WALK0 + 0.15 + k * 0.28, 0.35)
+    add(A.whoosh(0.35), T_SIGN, 0.5)
+    add(clank(), T_SIGN + 0.35, 0.7)
+    add(A.boom(55, 1.0), T_SIGN + 0.35, 0.6)
     add(sweep(200, 1400, 0.4, 0.25), T_ZOOM - 0.05)
     add(A.whoosh(0.5), T_ZOOM, 0.7)
     add(A.boom(40, 1.2), R_END, 0.6)
