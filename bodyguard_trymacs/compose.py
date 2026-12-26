@@ -51,7 +51,7 @@ sweat_tex = DC.sweat_tex
 
 # ------------------------------------------------------------------ Figuren
 # Trymacs (Parodie): groß, kräftig, blonde Haare, blonder Vollbart, schwarzer Hoodie
-_KB = dict(skin=(242, 204, 184), hair="swept", hair_col=(246, 206, 92), beard="full", beard_col=(222, 172, 78),
+_KB = dict(skin=(236, 198, 170), hair="blond", hair_col=(222, 186, 112), beard="full", beard_col=(196, 152, 86),
            sleeve="long", bottom="pants", bottom_col=(52, 60, 78), shoes=(240, 240, 244), height=1.93, build=1.42,
            belly=True, mouth="smile", brows="normal")
 KAB = P.spec(**_KB, top="hoodie", top_col=(28, 28, 32), name="kab")
