@@ -53,7 +53,7 @@ def duotone(path, box, focus=(0.5, 0.4)):
     sc = max(bw / im.width, bh / im.height)
     im = im.resize((int(im.width * sc + 1), int(im.height * sc + 1)), Image.LANCZOS)
     x0 = int((im.width - bw) * focus[0]); y0 = int((im.height - bh) * focus[1])
-    im = im.crop((x0, y0, x0 + bw, y0 + bh))
+    im = im.crop((x0, y0, x0 + bw, y0 + bh)).filter(ImageFilter.UnsharpMask(2, 110, 2))
     a = np.asarray(im, np.float32) / 255.0
     lo, hi = np.percentile(a, 3), np.percentile(a, 97)
     a = np.clip((a - lo) / max(hi - lo, 1e-3), 0, 1) ** 1.15
@@ -134,7 +134,7 @@ def text_layer(lines, size, cx, cy, color=INK, sub=None, sub_size=34, italic=Fal
     return lay
 
 
-def finish(img, layers=(), grain=0.06, seed=0, vign=0.55):
+def finish(img, layers=(), grain=0.015, seed=0, vign=0.55):
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
     for L in layers:
         out.alpha_composite(L)
@@ -143,6 +143,4 @@ def finish(img, layers=(), grain=0.06, seed=0, vign=0.55):
     a *= (1 - vign * np.clip(r - 0.25, 0, 1) ** 1.4 * 2.2)[..., None]
     rng = np.random.default_rng(seed)
     a += rng.normal(0, 255 * grain, (H, W, 1)).astype(np.float32)
-    # leichte Scanlines
-    a *= np.where((_yy % 4) < 1, 0.94, 1.0)[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))

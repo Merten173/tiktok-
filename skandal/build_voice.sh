@@ -16,7 +16,7 @@ ffmpeg -v error -y -i "$WORK/beat.wav" -i "$VOICE" -filter_complex \
   -map "[out]" -ar 44100 "$WORK/mix.wav"
 for pass in 1 2; do
   ffmpeg -v error -y -framerate 30 -i "$WORK/frames/f%05d.png" -i "$WORK/mix.wav" \
-    -c:v libx264 -b:v 6000k -pass $pass -passlogfile "$WORK/x264" -preset slow -pix_fmt yuv420p \
-    $([ $pass = 1 ] && echo "-an -f mp4 /dev/null" || echo "-c:a aac -b:a 256k -af apad -t $TOTAL -movflags +faststart $HERE/wirecard_stimme.mp4")
+    -c:v libx264 -b:v 2150k -pass $pass -tune animation -x264-params aq-mode=3 -passlogfile "$WORK/x264" -preset slow -pix_fmt yuv420p \
+    $([ $pass = 1 ] && echo "-an -f mp4 /dev/null" || echo "-c:a aac -b:a 160k -af apad -t $TOTAL -movflags +faststart $HERE/wirecard_stimme.mp4")
 done
 echo "fertig: $HERE/wirecard_stimme.mp4"

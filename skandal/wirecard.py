@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slides as K  # noqa: E402
 
 FPS = 30
-SUB = 50
+SUB = 54
 BPM = 120
 BEAT = 60.0 / BPM
 
@@ -33,33 +33,36 @@ SLIDES = [
     (5.7, "dark", dict(lines=["EINFACH", "WEG."])),
     (7.6, "photo", dict(img=HQ, lines=["WIRECARD"], sub="Zahlungsdienstleister aus Aschheim", focus=(0.5, 0.5))),
     (12.4, "text", dict(lines=["SEPTEMBER", "2018"], sub="")),
-    (14.6, "text", dict(lines=["DAX"], sub="Wirecard steigt auf", ghost=True)),
-    (16.9, "text", dict(lines=["RAUS:", "COMMERZBANK"], sub="")),
-    (18.9, "num", dict(val=191, fmt="{:.0f} €", unit="PRO AKTIE", sub="")),
+    (14.6, "art", dict(art="dax", lines=["DAX"], sub="Wirecard steigt auf")),
+    (16.9, "art", dict(art="dax", akw=dict(out=True), lines=["RAUS:", "COMMERZBANK"], sub="")),
+    (18.9, "art", dict(art="chart", akw=dict(upto=2018.68, mark=(2018.68, "191 €")), lines=["191 €"],
+                       sub="pro Aktie")),
     (22.0, "num", dict(val=24, fmt="{:.0f}", unit="MILLIARDEN", sub="Euro Börsenwert")),
-    (25.1, "text", dict(lines=["FINANCIAL", "TIMES"], sub="berichtet über Unstimmigkeiten")),
+    (25.1, "art", dict(art="paper", lines=["FINANCIAL", "TIMES"], sub="berichtet über Unstimmigkeiten")),
     (28.2, "text", dict(lines=["DIE", "AUFSICHT?"], sub="ermittelt gegen die Journalisten")),
     (32.2, "text", dict(lines=["VERBOT"], sub="von Wetten auf fallende Kurse – erstmals für eine einzelne Aktie",
                         ghost=True)),
     (38.1, "dark", dict(lines=["18. JUNI", "2020"])),
-    (40.7, "photo", dict(img=HQ, lines=["KEIN", "TESTAT"], sub="die Prüfer von EY", focus=(0.7, 0.5))),
-    (43.6, "text", dict(lines=["TREUHAND-", "KONTEN"], sub="in Asien – gibt es wohl gar nicht")),
-    (47.4, "num", dict(val=60, fmt="-{:.0f} %", unit="AKTIE", sub="an einem einzigen Tag")),
+    (40.7, "art", dict(art="stamp", lines=["KEIN TESTAT"], sub="die Prüfer von EY")),
+    (43.6, "art", dict(art="account", lines=["TREUHANDKONTEN"], sub="in Asien – gibt es wohl gar nicht")),
+    (47.4, "art", dict(art="chart", akw=dict(upto=2020.465, mark=(2020.465, "-60 %"), crash=True),
+                       lines=["-60 %"], sub="an einem einzigen Tag")),
     (52.3, "photo", dict(img=BR, lines=["DER CHEF"], sub="Markus Braun tritt zurück", focus=(0.5, 0.3))),
-    (54.5, "text", dict(lines=["FEST-", "GENOMMEN"], sub="wenige Tage später", ghost=True)),
-    (56.6, "photo", dict(img=MA, lines=["DIE", "NUMMER 2"], sub="Jan Marsalek", focus=(0.5, 0.3))),
+    (54.5, "art", dict(art="cuffs", lines=["FESTGENOMMEN"], sub="wenige Tage später")),
+    (56.6, "art", dict(art="wanted", lines=["DIE NUMMER 2"], sub="Jan Marsalek")),
     (59.1, "dark", dict(lines=["VER-", "SCHWUNDEN"])),
-    (60.1, "text", dict(lines=["MINSK"], sub="per Privatjet – laut Medienberichten", ghost=True)),
+    (60.1, "art", dict(art="route", akw=dict(legs=1), lines=["MINSK"], sub="per Privatjet – laut Medienberichten")),
     (63.2, "text", dict(lines=["BIS HEUTE"], sub="international gesucht")),
-    (65.8, "text", dict(lines=["MOSKAU?"], sub="vermutlich", ghost=True)),
+    (65.8, "art", dict(art="route", akw=dict(legs=2), lines=["MOSKAU?"], sub="vermutlich")),
     (67.7, "text", dict(lines=["RUSSISCHER", "SPION?"], sub="so sehen es britische Behörden")),
     (71.2, "dark", dict(lines=["25. JUNI", "2020"])),
-    (74.0, "text", dict(lines=["INSOLVENZ"], sub="als erster DAX-Konzern überhaupt", ghost=True)),
+    (74.0, "art", dict(art="chart", akw=dict(upto=2020.48, mark=(2020.48, "PLEITE"), crash=True),
+                       lines=["INSOLVENZ"], sub="als erster DAX-Konzern überhaupt")),
     (79.0, "num", dict(val=3.5, fmt="{:.1f}", unit="MILLIARDEN", sub="Euro Schulden", dec=True)),
     (82.1, "text", dict(lines=["DER", "PROZESS"], sub="läuft seit Dezember 2022")),
-    (85.2, "num", dict(val=13, fmt="{:.0f}", unit="JAHRE HAFT", sub="fordert die Staatsanwaltschaft")),
+    (85.2, "art", dict(art="bars", lines=["13 JAHRE HAFT"], sub="fordert die Staatsanwaltschaft")),
     (89.1, "photo", dict(img=BR, lines=["BRAUN"], sub="bestreitet alle Vorwürfe", focus=(0.5, 0.3))),
-    (91.5, "text", dict(lines=["DAS URTEIL"], sub="wird im Januar erwartet", ghost=True)),
+    (91.5, "art", dict(art="gavel", lines=["DAS URTEIL"], sub="wird im Januar erwartet")),
     (93.9, "photo", dict(img=HQ, lines=["TÄTER ODER", "SÜNDENBOCK?"], sub="was denkst du?", focus=(0.2, 0.5))),
     (96.9, "text", dict(lines=["FOLG MIR"], sub="für mehr Skandale", heart=True)),
     (98.9, "text", dict(lines=["WELCHER", "SKANDAL", "ALS NÄCHSTES?"], sub="schreib's in die Kommentare", size=135)),
@@ -158,6 +161,16 @@ def frame(work, T):
             cy = 1330 + (len(lines) - 1) * size * 0.3
             t = K.text_layer(lines, size, 540, cy, sub=D.get("sub"), sub_size=SUB, jitter=jit)
             layers.append(scale_layer(t, punch * drift, cy=cy))
+        elif kind == "art":
+            import motifs as M
+            art = M.draw(D["art"], lt, **D.get("akw", {}))
+            layers.append(scale_layer(art, 1.0 + 0.06 * (1 - ease_out(lt / 0.3)) + 0.02 * k, cy=660))
+            lines = D["lines"]
+            ml = max(len(s) for s in lines)
+            size = 170 if ml <= 9 else 140 if ml <= 12 else 118
+            cy = 1330 + (len(lines) - 1) * size * 0.3
+            t = K.text_layer(lines, size, 540, cy, sub=D.get("sub"), sub_size=SUB, jitter=jit)
+            layers.append(scale_layer(t, punch * drift, cy=cy))
         elif kind == "num":
             kk = ease_out(min(lt / min(1.3, dur * 0.7), 1.0))
             v = D["val"] * kk
@@ -185,7 +198,7 @@ def frame(work, T):
                 cy = 960
             t = K.text_layer(lines, size, 540, cy, sub=D.get("sub"), sub_size=SUB, jitter=jit)
             layers.append(scale_layer(t, punch * drift, cy=cy))
-    out = K.finish(img, layers, seed=seed, vign=vign)
+    out = K.finish(img, layers, seed=i, vign=vign)
     # kurzer Blitz am Schnitt
     if lt < 2 / FPS and i > 0:
         a = np.asarray(out, np.float32)
