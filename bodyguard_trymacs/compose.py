@@ -50,8 +50,8 @@ tx, glint, box3d, solid, wall_quad, floor_quad, coin = DC.tx, DC.glint, DC.box3d
 sweat_tex = DC.sweat_tex
 
 # ------------------------------------------------------------------ Figuren
-# Trymacs (Parodie): groß, kräftig, dunkle kurze Haare, Vollbart, schwarzer Hoodie
-_KB = dict(skin=(234, 196, 168), hair="short", hair_col=(58, 40, 28), beard="full", beard_col=(62, 42, 30),
+# Trymacs (Parodie): groß, kräftig, blonde Haare, blonder Vollbart, schwarzer Hoodie
+_KB = dict(skin=(242, 204, 184), hair="swept", hair_col=(246, 206, 92), beard="full", beard_col=(222, 172, 78),
            sleeve="long", bottom="pants", bottom_col=(52, 60, 78), shoes=(240, 240, 244), height=1.93, build=1.42,
            belly=True, mouth="smile", brows="normal")
 KAB = P.spec(**_KB, top="hoodie", top_col=(28, 28, 32), name="kab")
