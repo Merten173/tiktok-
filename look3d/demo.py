@@ -176,6 +176,9 @@ T_DOOR0, T_DOOR1, T_WALK0, T_WALK1, T_SIGN = 6.85, 7.35, 7.25, 8.35, 8.0
 T_ZOOM, R_END = 9.25, 9.6
 ST_OPA, ST_COU = 0.35, 0.3       # Stempel nach dem Stopp
 SIGN = ("KHABIB", "NURMAGOMEDOV")
+# Stempel nach Stopp 1 und 2: (Wort, Füllung, Schrift, Drehung)
+STAMP1 = ("NEIN!", (230, 40, 40), (255, 255, 255), 8)
+STAMP2 = ("FAST!", (255, 255, 255), (30, 30, 36), -7)
 Z_OUT = ZF - 170.0
 CELL_COL = [((110, 60, 20), (220, 140, 40)), ((90, 30, 60), (200, 70, 130)), ((70, 40, 110), (150, 70, 170)),
             ((30, 90, 120), (60, 170, 190)), ((150, 20, 30), (240, 70, 50)), ((120, 40, 80), (230, 110, 160)),
@@ -407,7 +410,14 @@ def reel_pos(T):
     return P0 + 2 - 0.14 * math.exp(-d * 5.5) * math.sin(d * 17)
 
 
+def win_xy():
+    """Versatz der Gewinner-Zelle gegenüber der Mitte (x, y)."""
+    t, c = GRID[I_KH]
+    return cell_x(c), floor_y(t) - floor_y(1)
+
+
 def reel_cam(T):
+    wx, wy = win_xy()
     punch = 0.0
     for t0, sc_ in ((T_OPA, 0.02), (T_COU, 0.018), (T_KH, 0.035)):
         if T >= t0:
@@ -418,11 +428,11 @@ def reel_cam(T):
         return Cam((sway, CAM_Y + push * 0.3, push), 0, 0, F_CELL * (1 + punch))
     if T < T_DOOR1 + 1.05:
         k = ease_io(seg(T, T_DOOR1, T_DOOR1 + 1.05))
-        return Cam((sway * (1 - k), lerp(CAM_Y + 24, -420, k), lerp(80, 520, k)), 0, 0, lerp(F_CELL, 1050, k))
+        return Cam((lerp(sway, wx, k), lerp(CAM_Y + 24, -420 + wy, k), lerp(80, 520, k)), 0, 0, lerp(F_CELL, 1050, k))
     if T < T_ZOOM:
         k = seg(T, T_DOOR1 + 1.05, T_ZOOM)
-        return Cam((0, -420, lerp(520, 580, k)), 0, 0, 1050)
-    return Cam((0, -420, 580 + 520 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, 1050)
+        return Cam((wx, -420 + wy, lerp(520, 580, k)), 0, 0, 1050)
+    return Cam((wx, -420 + wy, 580 + 520 * seg(T, T_ZOOM, R_END) ** 2.6), 0, 0, 1050)
 
 
 def chase_light(T, j):
@@ -569,7 +579,8 @@ def walkway(sc, cam, t):
 def render_reel(T):
     cam = reel_cam(T)
     focus = kh_out(T)[0] if T > T_DOOR1 else ZF + CD * 0.55
-    dof = (cam.to_cam((0, -400, focus))[2], 6.0, 7.0) if T > T_DOOR1 else None
+    wx, wy = win_xy()
+    dof = (cam.to_cam((wx, -400 + wy, focus))[2], 6.0, 7.0) if T > T_DOOR1 else None
     buf = E.new_buf()
     buf[..., 3] = 1
     buf[..., :3] = np.array([12, 12, 18], np.float32) / 255
@@ -589,10 +600,8 @@ def render_reel(T):
             draw_cell(sc, cam, T, j, t, col, b, lit, door if j == I_KH else 0.0)
         walkway(sc, cam, t)
     for j, (t, col) in enumerate(GRID):
-        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + ST_OPA, T_COU0, "NEIN!", (230, 40, 40),
-                                                  (255, 255, 255), 8),
-                                                 (I_COU, T_COU + ST_COU, T_KH0, "FAST!", (255, 255, 255), (30, 30, 36),
-                                                  -7)):
+        for idx, t0, t1, word, fill, fg, rot in ((I_OPA, T_OPA + ST_OPA, T_COU0) + STAMP1,
+                                                 (I_COU, T_COU + ST_COU, T_KH0) + STAMP2):
             if j == idx and t0 <= T < t1 + 0.25:
                 s = lerp(2.4, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2)) * 0.62
                 op = 1 - seg(T, t1, t1 + 0.25)
@@ -613,12 +622,12 @@ def render_reel(T):
         cs = []
         for px, py in ((-wdt / 2, -hgt_ / 2), (wdt / 2, -hgt_ / 2), (wdt / 2, hgt_ / 2), (-wdt / 2, hgt_ / 2)):
             py2 = py + hgt_ / 2
-            cs.append((px * math.cos(sw) - py2 * math.sin(sw), yc - hgt_ / 2 + px * math.sin(sw) + py2 * math.cos(sw),
-                       cz))
+            cs.append((wx + px * math.cos(sw) - py2 * math.sin(sw),
+                       wy + yc - hgt_ / 2 + px * math.sin(sw) + py2 * math.cos(sw), cz))
         E.quad3d(buf, cam, sign_tex(), cs)
-    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(150, (0, -350, ZF - 300), 120, 1300, T_KH, 3)), T)
+    E.confetti3d(buf, cam, static("conf1", lambda: E.make_confetti(150, (wx, -350 + wy, ZF - 300), 120, 1300, T_KH, 3)), T)
     if T >= T_SIGN + 0.3:
-        E.confetti3d(buf, cam, static("conf2", lambda: E.make_confetti(90, (0, -900, Z_OUT - 100), 160, 1100,
+        E.confetti3d(buf, cam, static("conf2", lambda: E.make_confetti(90, (wx, -900 + wy, Z_OUT - 100), 160, 1100,
                                                                         T_SIGN + 0.3, 7)), T)
     out = E.finish(buf, int(T * 30), warm=(0.03, 0.01, -0.01), cool=(-0.01, 0.0, 0.04), bloom=0.3, thr=0.8)
     for t0, col, amt in ((T_OPA, (1, 0.2, 0.15), 0.18), (T_COU, (1, 0.7, 0.2), 0.14), (T_KH, (1, 1, 1), 0.5)):
