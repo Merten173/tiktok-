@@ -28,47 +28,45 @@ BR = os.environ.get("SK_BRAUN", "braun.jpg")
 MA = os.environ.get("SK_MARSALEK", "marsalek.jpg")
 
 SLIDES = [
-    (6, "photo", dict(img=HQ, lines=["DER GRÖSSTE", "SKANDAL"], sub="der deutschen Wirtschaft", focus=(0.35, 0.5))),
-    (6, "num", dict(val=1.9, fmt="{:.1f}", unit="MILLIARDEN", sub="Euro", dec=True)),
-    (4, "dark", dict(lines=["EINFACH", "WEG."])),
-    (4, "text", dict(lines=["WIRECARD"], sub="Zahlungsdienstleister aus Aschheim", ghost=True)),
-    (4, "text", dict(lines=["SEPTEMBER", "2018"], sub="Aufstieg in den DAX")),
-    (4, "text", dict(lines=["RAUS:", "COMMERZBANK"], sub="rein: Wirecard")),
-    (4, "num", dict(val=191, fmt="{:.0f} €", unit="PRO AKTIE", sub="Rekordhoch")),
-    (4, "num", dict(val=24, fmt="{:.0f}", unit="MILLIARDEN", sub="Euro Börsenwert")),
-    (4, "text", dict(lines=["ABER…"], sub="", ghost=True, stripes="vert")),
-    (4, "text", dict(lines=["FINANCIAL", "TIMES"], sub="berichtet über Unstimmigkeiten")),
-    (4, "text", dict(lines=["DIE", "AUFSICHT?"], sub="ermittelt gegen die Journalisten")),
-    (4, "text", dict(lines=["VERBOT"], sub="von Leerverkäufen – erstmals für eine einzelne Aktie", ghost=True)),
-    (4, "dark", dict(lines=["18. JUNI", "2020"])),
-    (4, "photo", dict(img=HQ, lines=["KEIN", "TESTAT"], sub="die Prüfer von EY finden das Geld nicht", focus=(0.7, 0.5))),
-    (4, "text", dict(lines=["TREUHAND-", "KONTEN"], sub="in Asien – angeblich")),
-    (4, "num", dict(val=60, fmt="-{:.0f} %", unit="AKTIE", sub="an einem einzigen Tag")),
-    (4, "photo", dict(img=BR, lines=["DER CHEF"], sub="Markus Braun tritt zurück", focus=(0.5, 0.3))),
-    (4, "text", dict(lines=["FEST-", "GENOMMEN"], sub="wenige Tage später", ghost=True)),
-    (4, "photo", dict(img=MA, lines=["DIE", "NUMMER 2"], sub="Jan Marsalek", focus=(0.5, 0.3))),
-    (4, "dark", dict(lines=["FLUCHT"])),
-    (4, "text", dict(lines=["MINSK"], sub="per Privatjet – laut Medienberichten", ghost=True)),
-    (4, "text", dict(lines=["BIS HEUTE"], sub="international gesucht – vermutlich in Moskau")),
-    (4, "text", dict(lines=["RUSSISCHER", "SPION?"], sub="so sehen es britische Behörden")),
-    (4, "dark", dict(lines=["25. JUNI", "2020"])),
-    (4, "text", dict(lines=["INSOLVENZ"], sub="als erster DAX-Konzern überhaupt", ghost=True)),
-    (4, "num", dict(val=3.5, fmt="{:.1f}", unit="MILLIARDEN", sub="Euro Schulden", dec=True)),
-    (4, "text", dict(lines=["DER", "PROZESS"], sub="läuft seit Dezember 2022")),
-    (4, "num", dict(val=13, fmt="{:.0f}", unit="JAHRE HAFT", sub="fordert die Staatsanwaltschaft")),
-    (4, "photo", dict(img=BR, lines=["BRAUN"], sub="bestreitet alle Vorwürfe", focus=(0.5, 0.3))),
-    (4, "text", dict(lines=["DAS URTEIL"], sub="wird im Januar 2027 erwartet", ghost=True)),
-    (6, "photo", dict(img=HQ, lines=["TÄTER ODER", "SÜNDENBOCK?"], sub="was denkst du?", focus=(0.2, 0.5))),
-    (4, "text", dict(lines=["FOLG MIR"], sub="für mehr Skandale", heart=True)),
-    (6, "text", dict(lines=["WELCHER", "SKANDAL", "ALS NÄCHSTES?"], sub="schreib's in die Kommentare", size=135)),
+    (0.0, "photo", dict(img=HQ, lines=["DER GRÖSSTE", "SKANDAL"], sub="der deutschen Wirtschaft", focus=(0.35, 0.5))),
+    (3.1, "num", dict(val=1.9, fmt="{:.1f}", unit="MILLIARDEN", sub="Euro", dec=True)),
+    (5.7, "dark", dict(lines=["EINFACH", "WEG."])),
+    (7.6, "photo", dict(img=HQ, lines=["WIRECARD"], sub="Zahlungsdienstleister aus Aschheim", focus=(0.5, 0.5))),
+    (12.4, "text", dict(lines=["SEPTEMBER", "2018"], sub="")),
+    (14.6, "text", dict(lines=["DAX"], sub="Wirecard steigt auf", ghost=True)),
+    (16.9, "text", dict(lines=["RAUS:", "COMMERZBANK"], sub="")),
+    (18.9, "num", dict(val=191, fmt="{:.0f} €", unit="PRO AKTIE", sub="")),
+    (22.0, "num", dict(val=24, fmt="{:.0f}", unit="MILLIARDEN", sub="Euro Börsenwert")),
+    (25.1, "text", dict(lines=["FINANCIAL", "TIMES"], sub="berichtet über Unstimmigkeiten")),
+    (28.2, "text", dict(lines=["DIE", "AUFSICHT?"], sub="ermittelt gegen die Journalisten")),
+    (32.2, "text", dict(lines=["VERBOT"], sub="von Wetten auf fallende Kurse – erstmals für eine einzelne Aktie",
+                        ghost=True)),
+    (38.1, "dark", dict(lines=["18. JUNI", "2020"])),
+    (40.7, "photo", dict(img=HQ, lines=["KEIN", "TESTAT"], sub="die Prüfer von EY", focus=(0.7, 0.5))),
+    (43.6, "text", dict(lines=["TREUHAND-", "KONTEN"], sub="in Asien – gibt es wohl gar nicht")),
+    (47.4, "num", dict(val=60, fmt="-{:.0f} %", unit="AKTIE", sub="an einem einzigen Tag")),
+    (52.3, "photo", dict(img=BR, lines=["DER CHEF"], sub="Markus Braun tritt zurück", focus=(0.5, 0.3))),
+    (54.5, "text", dict(lines=["FEST-", "GENOMMEN"], sub="wenige Tage später", ghost=True)),
+    (56.6, "photo", dict(img=MA, lines=["DIE", "NUMMER 2"], sub="Jan Marsalek", focus=(0.5, 0.3))),
+    (59.1, "dark", dict(lines=["VER-", "SCHWUNDEN"])),
+    (60.1, "text", dict(lines=["MINSK"], sub="per Privatjet – laut Medienberichten", ghost=True)),
+    (63.2, "text", dict(lines=["BIS HEUTE"], sub="international gesucht")),
+    (65.8, "text", dict(lines=["MOSKAU?"], sub="vermutlich", ghost=True)),
+    (67.7, "text", dict(lines=["RUSSISCHER", "SPION?"], sub="so sehen es britische Behörden")),
+    (71.2, "dark", dict(lines=["25. JUNI", "2020"])),
+    (74.0, "text", dict(lines=["INSOLVENZ"], sub="als erster DAX-Konzern überhaupt", ghost=True)),
+    (79.0, "num", dict(val=3.5, fmt="{:.1f}", unit="MILLIARDEN", sub="Euro Schulden", dec=True)),
+    (82.1, "text", dict(lines=["DER", "PROZESS"], sub="läuft seit Dezember 2022")),
+    (85.2, "num", dict(val=13, fmt="{:.0f}", unit="JAHRE HAFT", sub="fordert die Staatsanwaltschaft")),
+    (89.1, "photo", dict(img=BR, lines=["BRAUN"], sub="bestreitet alle Vorwürfe", focus=(0.5, 0.3))),
+    (91.5, "text", dict(lines=["DAS URTEIL"], sub="wird im Januar erwartet", ghost=True)),
+    (93.9, "photo", dict(img=HQ, lines=["TÄTER ODER", "SÜNDENBOCK?"], sub="was denkst du?", focus=(0.2, 0.5))),
+    (96.9, "text", dict(lines=["FOLG MIR"], sub="für mehr Skandale", heart=True)),
+    (98.9, "text", dict(lines=["WELCHER", "SKANDAL", "ALS NÄCHSTES?"], sub="schreib's in die Kommentare", size=135)),
 ]
-
-STARTS = []
-_t = 0.0
-for b, _, _ in SLIDES:
-    STARTS.append(_t)
-    _t += b * BEAT
-TOTAL = _t
+TOTAL = 103.2
+STARTS = [s[0] for s in SLIDES]
+DURS = [(STARTS[i + 1] if i + 1 < len(STARTS) else TOTAL) - STARTS[i] for i in range(len(STARTS))]
 NFR = int(round(TOTAL * FPS))
 
 
@@ -120,12 +118,12 @@ def scale_layer(lay, sc, cx=K.W / 2, cy=K.H / 2, dx=0.0):
 
 def frame(work, T):
     i = slide_at(T)
-    beats, kind, D = SLIDES[i]
+    _, kind, D = SLIDES[i]
     t0 = STARTS[i]
-    dur = beats * BEAT
+    dur = DURS[i]
     lt = T - t0
     k = lt / dur
-    bp = (T / BEAT) % 1.0
+    bp = (lt / 1.2) % 1.0
     pulse = 0.55 + 0.45 * math.exp(-bp * 5)
     seed = int(T * FPS)
     punch = 1.0 + 0.16 * (1 - ease_out(lt / 0.22))  # Reinzoomen beim Schnitt
@@ -133,7 +131,7 @@ def frame(work, T):
     jit = 0.0
     if lt < 0.12:
         jit = 1.0
-    elif bp < 0.08 and (int(T / BEAT) % 4 == 2):
+    elif False:
         jit = 0.6
     stripes = D.get("stripes", ["diag", "vert", "horiz"][i % 3])
     layers = []
@@ -161,7 +159,7 @@ def frame(work, T):
             t = K.text_layer(lines, size, 540, cy, sub=D.get("sub"), sub_size=SUB, jitter=jit)
             layers.append(scale_layer(t, punch * drift, cy=cy))
         elif kind == "num":
-            kk = ease_out(min(lt / (dur * 0.7), 1.0))
+            kk = ease_out(min(lt / min(1.3, dur * 0.7), 1.0))
             v = D["val"] * kk
             txt = D["fmt"].format(v).replace(".", ",") if D.get("dec") else D["fmt"].format(v)
             size = 400 if len(txt) <= 4 else 300
@@ -224,40 +222,26 @@ def audio(work):
     boom = (np.sin(2 * np.pi * (38 * tb + 30 * (1 - np.exp(-tb * 6)) / 6)) * np.exp(-tb * 1.6)
             + 0.25 * rng.normal(0, 1, len(tb)) * np.exp(-tb * 9)).astype(np.float32)
 
-    nb = int(TOTAL / BEAT)
+    # keine Musik: nur dezente Effekte an den Schnitten (Stimme kommt im Build dazu)
     dark_starts = [STARTS[i] for i, s in enumerate(SLIDES) if s[1] == "dark"]
-    for b in range(nb):
-        t = b * BEAT
-        quiet = any(ds <= t < ds + 0.5 for ds in dark_starts)
-        add(kick, t, 0.9 if not quiet else 0.0)
-        if b % 2 == 1:
-            add(clap, t, 0.33)
-        for h in range(2):
-            add(hat, t + h * BEAT / 2, 0.10 if h else 0.06)
-        if b % 4 == 3:
-            add(hat, t + BEAT * 0.75, 0.08)
-    # Sub-Bass: a-Moll Muster, 2 Takte
-    notes = [55.0, 55.0, 65.41, 49.0]
-    for bar in range(int(TOTAL / (4 * BEAT)) + 1):
-        f = notes[bar % 4]
-        t0 = bar * 4 * BEAT
-        tl = np.arange(int(4 * BEAT * SR)) / SR
-        env = np.minimum(1, tl * 30) * np.minimum(1, (4 * BEAT - tl) * 20)
-        sig = (np.sin(2 * np.pi * f * tl) + 0.25 * np.sin(2 * np.pi * 2 * f * tl)) * env
-        add(sig.astype(np.float32), t0, 0.22)
-    # Pad
-    tp = np.arange(n) / SR
-    pad = sum(np.sin(2 * np.pi * f * tp + p) for f, p in ((110, 0), (130.81, 1.3), (164.81, 2.1), (220.5, .4)))
-    pad *= 0.018 * (0.6 + 0.4 * np.sin(2 * np.pi * tp / (8 * BEAT)))
-    L += pad.astype(np.float32)
-    # Impacts
+    tw = np.arange(int(0.35 * SR)) / SR
+    wn = rng.normal(0, 1, len(tw)).astype(np.float32)
+    wn = np.convolve(wn, np.ones(18) / 18, mode="same")
+    whoosh = wn * np.sin(np.pi * tw / tw[-1]) ** 2
+    for i, st in enumerate(STARTS):
+        if i == 0 or st in dark_starts:
+            continue
+        add(whoosh, st - 0.12, 0.35)
+        add(hat, st, 0.12)
+    for i, (st, kind, _) in enumerate(SLIDES):
+        if kind == "num":
+            add(kick, st, 0.5)
     for ds in dark_starts:
-        add(boom, ds, 0.9)
+        add(boom, ds, 0.8)
         rise = np.arange(int(1.0 * SR)) / SR
         rs = rng.normal(0, 1, len(rise)).astype(np.float32) * (rise / 1.0) ** 3
-        add(np.convolve(rs, np.ones(12) / 12, mode="same"), ds - 1.0, 0.12)
-    for i in (0, 1):
-        add(boom, STARTS[i], 0.7)
+        add(np.convolve(rs, np.ones(12) / 12, mode="same"), ds - 1.0, 0.1)
+    add(boom, 0.0, 0.6)
     # Ende ausblenden
     fo = int(1.2 * SR)
     end = int(TOTAL * SR)
