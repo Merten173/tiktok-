@@ -1267,7 +1267,7 @@ GROUPS = None
 
 
 def caption_y(name, T):
-    return {"roulette": 1560}.get(name, 1450)
+    return {"roulette": 1500}.get(name, 1380)
 
 
 def shot_at(T):
@@ -1291,7 +1291,8 @@ def frame(T):
         _CUR[0] = name
     img = E.to_pil(fn(T)).convert("RGBA")
     if GROUPS:
-        C.captions(img, GROUPS, T, y=caption_y(name, T), size=64)
+        C.W = img.width   # Untertitel auf volle Bildbreite zentrieren
+        C.captions(img, GROUPS, T, y=caption_y(name, T), size=104)
     DC.parodie(img)
     return img.convert("RGB")
 
