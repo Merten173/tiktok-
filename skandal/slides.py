@@ -73,8 +73,13 @@ def place_photo(img, photo, x, y, fade="right", alpha=1.0):
     if fade in ("left", "both"):
         k = np.clip(np.arange(pw) / (pw * 0.35), 0, 1)
         m *= k[None, :] ** 1.3
-    kv = np.clip(np.minimum(np.arange(ph), ph - np.arange(ph)) / (ph * 0.12), 0, 1)
-    m *= kv[:, None]
+    if fade == "bottom":
+        kv = np.clip((ph - np.arange(ph)) / (ph * 0.4), 0, 1) ** 1.4 * np.clip(np.arange(ph) / (ph * 0.15), 0, 1)
+        kh = np.clip(np.minimum(np.arange(pw), pw - np.arange(pw)) / (pw * 0.08), 0, 1)
+        m *= kv[:, None] * kh[None, :]
+    else:
+        kv = np.clip(np.minimum(np.arange(ph), ph - np.arange(ph)) / (ph * 0.12), 0, 1)
+        m *= kv[:, None]
     m *= alpha
     x0, y0 = max(x, 0), max(y, 0)
     x1, y1 = min(x + pw, W), min(y + ph, H)
@@ -104,9 +109,19 @@ def text_layer(lines, size, cx, cy, color=INK, sub=None, sub_size=34, italic=Fal
         y += lh
     if sub:
         sf = font(sub_size)
-        w = d.textlength(sub, font=sf)
-        x = cx - w / 2 if align == "center" else cx
-        d.text((x, y + sub_size * 0.5), sub.upper(), font=sf, fill=color + (230,))
+        words = sub.upper().split(" "); rows = [""]
+        for wd in words:
+            cand = (rows[-1] + " " + wd).strip()
+            if d.textlength(cand, font=sf) > W * 0.84 and rows[-1]:
+                rows.append(wd)
+            else:
+                rows[-1] = cand
+        yy = y + sub_size * 0.4
+        for r in rows:
+            w = d.textlength(r, font=sf)
+            x = cx - w / 2 if align == "center" else cx
+            d.text((x, yy), r, font=sf, fill=color + (235,))
+            yy += sub_size * 1.15
     if italic:
         lay = lay.transform((W, H), Image.AFFINE, (1, 0.18, -0.18 * cy, 0, 1, 0), Image.BICUBIC)
     if jitter:
