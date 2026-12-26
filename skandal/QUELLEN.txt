@@ -5,3 +5,6 @@ https://commons.wikimedia.org/wiki/File:Wirecard-aschheim-2019.jpg
 
 Fakten: bpb (Wirecard und die BaFin), ZDFheute, t-online, Börsen-Zeitung (Urteil 14. Januar 2027),
 Staatsanwaltschaft fordert 13 Jahre (Dezember 2026).
+
+El Chapo (elchapo.py): Fotos vom Nutzer geliefert (Polizeifoto, Auslieferung 2017, MCC New York, Fluchttunnel,
+Dollarschein, Flagge Mexiko, Karte bpb/mr-kartographie CC BY-NC-ND 4.0).
