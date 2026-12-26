@@ -12,12 +12,13 @@ import motifs_chapo  # noqa: E402,F401  (registriert die neuen Motive)
 import wirecard as WC  # noqa: E402
 
 SLIDES = [
-    (0.0, "art", dict(art="cctv", akw=dict(gone=True), lines=["KAMERAS", "ÜBERALL"],
-                      sub="Hochsicherheitsgefängnis in Mexiko")),
+    (0.0, "photo", dict(img="mugshot.jpg", lines=["ENTKOMMEN"], sub="aus Mexikos sicherstem Gefängnis",
+                        focus=(0.5, 0.35))),
+    (3.1, "art", dict(art="cctv", akw=dict(gone=True), lines=["KAMERAS", "ÜBERALL"], sub="in jeder Zelle")),
     (4.7, "dark", dict(lines=["VER-", "SCHWUNDEN"])),
     (7.3, "photo", dict(img="tunnel.jpg", lines=["DURCH DIE", "DUSCHE"], sub="", focus=(0.5, 0.5))),
-    (9.4, "photo", dict(img="mugshot.jpg", lines=["JOAQUÍN", "GUZMÁN"], sub="", focus=(0.5, 0.35))),
-    (12.6, "photo", dict(img="auslieferung.jpg", lines=["EL CHAPO"], sub="„der Kleine“", focus=(0.47, 0.35))),
+    (9.4, "photo", dict(img="auslieferung.jpg", lines=["JOAQUÍN", "GUZMÁN"], sub="", focus=(0.47, 0.35))),
+    (12.6, "photo", dict(img="mugshot.jpg", lines=["EL CHAPO"], sub="„der Kleine“", focus=(0.5, 0.45))),
     (15.7, "num", dict(val=12.6, fmt="{:.1f}", unit="MILLIARDEN", sub="US-Dollar verlangt ein US-Gericht", dec=True)),
     (20.2, "photo", dict(img="karte.jpg", lines=["SINALOA"], sub="Mexiko – ein armes Bergdorf", focus=(0.29, 0.42))),
     (23.28, "art", dict(art="oranges", lines=["ORANGEN"], sub="verkauft er als Kind")),
