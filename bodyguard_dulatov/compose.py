@@ -35,7 +35,7 @@ actor, prop, new_scene, static = D.actor, D.prop, D.new_scene, D.static
 LT_WARM, LT_DAY = D.LT_WARM, D.LT_DAY
 
 # ------------------------------------------------------------------ Figuren
-_DB = dict(skin=(222, 176, 138), hair="quiff", hair_col=(26, 20, 16), beard="trim", beard_col=(30, 22, 18),
+_DB = dict(skin=(222, 176, 138), hair="quiff", hair_col=(26, 20, 16), beard=None, beard_col=None,
            sleeve="long", bottom="pants", bottom_col=(70, 96, 140), shoes=(238, 238, 240), height=1.83, build=1.08,
            mouth="flat", brows="angry")
 DUL = dict(P.spec(**_DB, top="jacket", top_col=(30, 28, 30), name="dul"), fade=(70, 58, 50))
