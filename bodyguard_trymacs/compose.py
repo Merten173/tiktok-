@@ -1,13 +1,13 @@
-"""Dein Bodyguard für einen Tag – Folge 3: Agit Kabayel (Look „Papiertheater-3D“ aus look3d/).
+"""Dein Bodyguard für einen Tag – Folge 4: Trymacs (Parodie, Look „Papiertheater-3D“ aus look3d/).
 
   python compose.py <work> <frames> [--frames t1,t2] [--range a b] [--jobs N]
   python compose.py <work> --audio            # Musik + Geräusche -> <work>/music_sfx.wav
 
 <work> braucht fonts/ und words.json (Wort-Zeitstempel der Stimme).
-Szenen: Gefängnis-Roulette (Kabayel unten links, Topuria „FAST!“, EliasN97 „LIVE“), Küche (12 Eier, 1 Toast),
-Bus (alle stehen auf), Like-Herz, Schulhof (Bauch-Tipp, sitzt bis zur 6. Stunde), Turnhalle (Völkerball durch die
-Wand), Flur am Abend, Abspann.
-Wiederverwendet Hilfen und Texturen aus bodyguard_dulatov/compose.py.
+Szenen: Gefängnis-Roulette (Khabib „FAST!“, Kabayel „12 EIER“, Trymacs), Küche (WLAN weg, Telekom ruft an),
+Bus (Sammelkarte statt Fahrkarte), Like-Herz, Schulhof (Bodycheck, Foto, „Ich ruf deinen Vater an“),
+Turnhalle (Sandsack hält, Hand nicht), Flur am Abend (Pizza für alle, neue Frisur), Abspann.
+Wiederverwendet Szenen-Texturen aus bodyguard_kabayel/ und bodyguard_dulatov/.
 """
 import importlib.util
 import json
@@ -41,7 +41,7 @@ DC = _load("dulcompose", os.path.join(ROOT, "bodyguard_dulatov", "compose.py"))
 BG, KC, C, P = D.BG, D.KC, D.C, D.P
 OUT = P.OUT
 FPS = 30
-TOTAL = 84.1
+TOTAL = 86.7
 font = C.font
 actor, prop, new_scene, static = D.actor, D.prop, D.new_scene, D.static
 LT_WARM, LT_DAY = D.LT_WARM, D.LT_DAY
@@ -63,22 +63,6 @@ ELI = P.spec(skin=(232, 196, 166), hair="short", hair_col=(96, 66, 44), top="hoo
 DU, KID, MOM, TEACH, TYP, BULLY, KIDS = BG.DU, BG.KID, BG.MOM, BG.TEACH, BG.TYP, BG.BULLY, BG.KIDS
 BIG, B2 = DC.BIG, DC.B2
 
-# ------------------------------------------------------------------ Roulette: Kabayel unten links
-D.REEL[:] = [("OPA HEINZ", KC.OPA), ("TYSON", D._bx["TYSON"]), ("DEINE MAMA", BG.MOM), ("USYK", KC.USYK),
-             ("TOPURIA", TOP), ("ELIASN97", ELI), ("TRYMACS", KAB), ("DEIN LEHRER", BG.TEACH),
-             ("HAUSMEISTER", KC.HAUS)]
-D.I_OPA, D.I_COU, D.I_KH = 4, 5, 6
-D.KH = KAB
-D.SIGN = ("TRYMACS", "STREAMER")
-D.STAMP1 = ("FAST!", (255, 255, 255), (30, 30, 36), -7)
-D.STAMP2 = ("LIVE", (230, 40, 40), (255, 255, 255), 8)
-D.T_OPA, D.T_COU0, D.T_COU, D.T_KH0, D.T_KH = 4.95, 6.75, 7.1, 10.0, 10.9
-D.ST_OPA, D.ST_COU = 1.07, 2.3
-D.T_LAND = D.T_KH
-D.T_DOOR0, D.T_DOOR1, D.T_WALK0, D.T_WALK1, D.T_SIGN = 11.3, 11.8, 11.7, 12.8, 12.3
-D.T_ZOOM, D.R_END = 15.55, 15.95
-
-
 def live_tex():
     def mk():
         im = Image.new("RGBA", (260, 110), (0, 0, 0, 0))
@@ -95,523 +79,400 @@ def sc_roulette(T):
     return out
 
 
-# ================================================================== Küche: 12 Eier, 1 Toast
-T_KIT = 15.95
+KB = _load("kbcompose", os.path.join(ROOT, "bodyguard_kabayel", "compose.py"))
+# Das Laden von Kabayel setzt die Roulette-Konstanten – danach hier wieder auf Trymacs stellen.
+KABV = dict(KB.KAB, name="kabv")
+D.REEL[:] = [("OPA HEINZ", KC.OPA), ("TYSON", D._bx["TYSON"]), ("DEINE MAMA", BG.MOM), ("USYK", KC.USYK),
+             ("KHABIB", BG.KH_MMA), ("KABAYEL", KABV), ("TRYMACS", KAB), ("DEIN LEHRER", BG.TEACH),
+             ("HAUSMEISTER", KC.HAUS)]
+D.I_OPA, D.I_COU, D.I_KH = 4, 5, 6
+D.KH = KAB
+D.SIGN = ("TRYMACS", "STREAMER")
+D.STAMP1 = ("FAST!", (255, 255, 255), (30, 30, 36), -7)
+D.STAMP2 = ("12 EIER", (255, 214, 50), (30, 30, 36), 8)
+D.T_OPA, D.T_COU0, D.T_COU, D.T_KH0, D.T_KH = 4.7, 6.25, 6.7, 10.0, 10.75
+D.ST_OPA, D.ST_COU = 0.85, 2.4
+D.T_LAND = D.T_KH
+D.T_DOOR0, D.T_DOOR1, D.T_WALK0, D.T_WALK1, D.T_SIGN = 11.15, 11.65, 11.55, 12.65, 11.75
+D.T_ZOOM, D.R_END = 16.0, 16.55
+
+TRYG = dict(KAB, gloves=(200, 30, 40), glove_cuff=(240, 240, 240), name="tryg")
+TRYN = dict(KAB, hair="long", hair_col=(196, 150, 70), beard=None, beard_col=None, name="tryn")
+DRIVER = P.spec(skin=P.SKIN["tan"] if hasattr(P, "SKIN") else (200, 160, 120), hair="short", hair_col=(60, 50, 44),
+                beard="mustache", beard_col=(60, 50, 44), top="jacket", top_col=(40, 70, 130), bottom="pants",
+                bottom_col=(40, 44, 56), height=1.78, build=1.15, belly=True, mouth="flat", name="drv")
+
+
+def sign_overlay(buf, cam, t, a=1.0, dx=0.0, dy=-560.0, sz=220.0, ratio=0.5):
+    rr = cam.R.T @ np.array([1.0, 0, 0])
+    uu = cam.R.T @ np.array([0, 1.0, 0])
+    c = cam.C + cam.fwd() * 1000 + rr * dx + uu * dy
+    E.quad3d(buf, cam, t, [c - rr * sz - uu * sz * ratio, c + rr * sz - uu * sz * ratio,
+                           c + rr * sz + uu * sz * ratio, c - rr * sz + uu * sz * ratio], 0, a)
+
+
+def label_tex(key, text, fill=(255, 214, 50), size=150, w=520, h=230, bg=None):
+    def mk():
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        if bg:
+            d.rounded_rectangle([6, 6, w - 6, h - 6], radius=30, fill=bg, outline=OUT, width=8)
+        f = font("anton", size)
+        tw = d.textlength(text, font=f)
+        d.text((w / 2 - tw / 2, h / 2 - size * 0.62), text, font=f, fill=fill, stroke_width=9, stroke_fill=OUT)
+        return tx(im)
+    return static(("lbl", key), mk)
+
+
+# ================================================================== Morgen: WLAN weg, Telekom ruft an
+T_KIT = 16.55
 ZK = 2000.0
-X_STOVE = -640.0
-T_EGG0, T_EGG1 = 18.9, 19.95
-T_TABLE = 20.0
-T_TOAST = 21.35
-X_KB_K, X_DU_K, Z_SEAT = -190.0, 230.0, 1700.0
+X_KB_K, X_DU_K, Z_SEAT = -230.0, 230.0, 1700.0
+T_WLAN, T_GRAB, T_CLOCK, T_RING, T_OK = 18.05, 19.3, 21.0, 22.3, 24.3
 
 
-def kitchen_wall():
+def router_tex(ok):
     def mk():
-        w, h = 2800, 1500                     # x -1400..1400, y -1500..0
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+        im = Image.new("RGBA", (300, 230), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        BG.wall_grad(d, 0, 0, w, h, (250, 236, 200), (236, 214, 176))
-        # Fliesenspiegel
-        ti = DC.tiles(w, 360, (226, 240, 236), (180, 204, 198), step=60, seed=2)
-        im.paste(ti, (0, 940))
-        d = ImageDraw.Draw(im)
-        # Oberschränke
-        for x in range(60, 1300, 300):
-            d.rounded_rectangle([x, 300, x + 280, 760], radius=10, fill=(120, 170, 150), outline=OUT, width=6)
-            d.rectangle([x + 120, 680, x + 160, 700], fill=(220, 200, 120), outline=OUT, width=3)
-        # Fenster mit Morgensonne
-        BG.window(d, 1650, 260, 2150, 820, sky=((255, 200, 140), (255, 236, 200)), sun=True)
-        # Uhr
-        d.ellipse([2360, 260, 2560, 460], fill=(255, 255, 255), outline=OUT, width=8)
-        d.line([(2460, 360), (2460, 290)], fill=OUT, width=8)
-        d.line([(2460, 360), (2510, 360)], fill=OUT, width=6)
-        d.rectangle([0, 1300, w, h], fill=(170, 120, 90))
-        return E.pyramid(tx(im))
-    return static("kwall", mk)
-
-
-def kitchen_floor():
-    def mk():
-        im = Image.new("RGBA", (2800, 2000), (0, 0, 0, 255))
-        d = ImageDraw.Draw(im)
-        for y in range(0, 2000, 140):
-            for x in range(0, 2800, 140):
-                c = (236, 232, 222) if ((x + y) // 140) % 2 else (70, 80, 96)
-                d.rectangle([x, y, x + 140, y + 140], fill=c)
-        return E.pyramid(tx(im))
-    return static("kfloor", mk)
-
-
-def stove_front():
-    def mk():
-        im = Image.new("RGBA", (420, 300), (236, 236, 240, 255))
-        d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, 419, 299], outline=OUT, width=6)
-        d.rectangle([0, 0, 419, 50], fill=(60, 60, 70), outline=OUT, width=5)
-        for k in range(4):
-            d.ellipse([40 + k * 95, 12, 70 + k * 95, 42], fill=(230, 230, 236), outline=OUT, width=3)
-        d.rounded_rectangle([40, 80, 380, 270], radius=14, fill=(40, 40, 48), outline=OUT, width=5)
-        d.rectangle([60, 100, 360, 120], fill=(200, 200, 210))
+        for x in (60, 240):
+            d.rounded_rectangle([x - 10, 0, x + 10, 120], radius=8, fill=(40, 40, 46), outline=OUT, width=4)
+        d.rounded_rectangle([10, 110, 290, 220], radius=24, fill=(245, 245, 248), outline=OUT, width=7)
+        col = (60, 220, 90) if ok else (240, 40, 40)
+        for k in range(5):
+            d.ellipse([40 + k * 50, 150, 70 + k * 50, 180], fill=col if k < 4 else (200, 200, 205), outline=OUT,
+                      width=3)
         return tx(im)
-    return static("stovef", mk)
+    return static(("router", ok), mk)
 
 
-def stove_top():
+def wifi_tex(ok):
     def mk():
-        im = Image.new("RGBA", (420, 200), (40, 40, 46, 255))
+        im = Image.new("RGBA", (360, 300), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        for cx, cy in ((110, 60), (310, 60), (110, 150), (310, 150)):
-            d.ellipse([cx - 60, cy - 36, cx + 60, cy + 36], outline=(220, 70, 40), width=8)
+        col = (60, 220, 90) if ok else (230, 230, 236)
+        for k, r in enumerate((150, 105, 60)):
+            d.arc([180 - r, 200 - r, 180 + r, 200 + r], 225, 315, fill=OUT, width=44)
+            d.arc([180 - r, 200 - r, 180 + r, 200 + r], 225, 315, fill=col, width=28)
+        d.ellipse([160, 180, 200, 220], fill=col, outline=OUT, width=6)
+        if not ok:
+            d.line([(60, 40), (300, 270)], fill=OUT, width=50)
+            d.line([(60, 40), (300, 270)], fill=(240, 40, 40), width=32)
         return tx(im)
-    return static("stovet", mk)
+    return static(("wifi", ok), mk)
 
 
-def table_front():
+def call_tex(who, col):
     def mk():
-        im = Image.new("RGBA", (800, 300), (0, 0, 0, 0))
+        im = Image.new("RGBA", (360, 600), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, 799, 40], fill=(200, 150, 100), outline=OUT, width=6)
-        d.rectangle([20, 40, 780, 90], fill=(170, 120, 80), outline=OUT, width=4)
-        for x in (30, 740):
-            d.rectangle([x, 90, x + 30, 299], fill=(150, 100, 64), outline=OUT, width=4)
-        # Tischdecke-Kante
-        for x in range(0, 800, 50):
-            d.rectangle([x, 0, x + 25, 22], fill=(230, 70, 70))
+        d.rounded_rectangle([6, 6, 354, 594], radius=50, fill=(24, 24, 28), outline=OUT, width=8)
+        d.rounded_rectangle([26, 40, 334, 556], radius=30, fill=col)
+        d.ellipse([130, 90, 230, 190], fill=(255, 255, 255), outline=OUT, width=5)
+        f = fit_font(d, who, 64, 290)
+        tw = d.textlength(who, font=f)
+        d.text((180 - tw / 2, 220), who, font=f, fill=(255, 255, 255), stroke_width=5, stroke_fill=OUT)
+        f2 = font("mont", 34)
+        s = "ruft an ..."
+        d.text((180 - d.textlength(s, font=f2) / 2, 310), s, font=f2, fill=(255, 255, 255))
+        d.ellipse([60, 430, 150, 520], fill=(230, 50, 50), outline=OUT, width=5)
+        d.ellipse([210, 430, 300, 520], fill=(60, 200, 90), outline=OUT, width=5)
         return tx(im)
-    return static("tablef", mk)
+    return static(("call", who), mk)
 
 
-def table_top():
+def fit_font(d, s, size, maxw):
+    f = font("anton", size)
+    while d.textlength(s, font=f) > maxw and size > 20:
+        size -= 4
+        f = font("anton", size)
+    return f
+
+
+def clock2_tex():
     def mk():
-        im = Image.new("RGBA", (800, 300), (250, 246, 240, 255))
+        im = Image.new("RGBA", (520, 260), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        for x in range(0, 800, 50):
-            for y in range(0, 300, 50):
-                if (x // 50 + y // 50) % 2 == 0:
-                    d.rectangle([x, y, x + 50, y + 50], fill=(230, 70, 70))
+        d.ellipse([10, 20, 230, 240], fill=(255, 255, 255), outline=OUT, width=9)
+        d.text((250, 40), "+2 MIN", font=font("anton", 120), fill=(255, 214, 50), stroke_width=8, stroke_fill=OUT)
         return tx(im)
-    return static("tablet", mk)
-
-
-def egg_tex():
-    def mk():
-        im = Image.new("RGBA", (180, 120), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.polygon([(10, 60), (40, 18), (100, 8), (160, 30), (172, 74), (120, 110), (50, 106)],
-                  fill=(255, 255, 250), outline=OUT)
-        d.line([(10, 60), (40, 18), (100, 8), (160, 30), (172, 74), (120, 110), (50, 106), (10, 60)], fill=OUT,
-               width=5)
-        d.ellipse([64, 34, 118, 84], fill=(255, 190, 30), outline=OUT, width=4)
-        d.ellipse([78, 44, 92, 56], fill=(255, 236, 150))
-        return tx(im)
-    return static("egg", mk)
-
-
-def plate_tex(n):
-    """Teller mit n Spiegeleiern (Turm)."""
-    def mk():
-        im = Image.new("RGBA", (420, 520), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        eg = Image.fromarray((np.clip(egg_tex(), 0, 1) * 255).astype(np.uint8))
-        for k in range(n):
-            x = 120 + int(18 * math.sin(k * 1.7))
-            y = 400 - k * 30
-            im.alpha_composite(eg, (x, y - 60))
-        d.ellipse([10, 430, 410, 510], fill=(250, 250, 252), outline=OUT, width=6)
-        d.ellipse([80, 446, 340, 494], outline=(200, 200, 210), width=4)
-        return tx(im)
-    return static(("plate", n), mk)
-
-
-def toast_tex():
-    def mk():
-        im = Image.new("RGBA", (200, 140), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.ellipse([10, 96, 190, 136], fill=(250, 250, 252), outline=OUT, width=5)
-        d.rounded_rectangle([70, 70, 130, 112], radius=10, fill=(214, 160, 90), outline=OUT, width=4)
-        d.rounded_rectangle([78, 78, 122, 106], radius=6, fill=(244, 214, 160))
-        return tx(im)
-    return static("toast", mk)
-
-
-def pan_tex():
-    def mk():
-        im = Image.new("RGBA", (300, 80), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.ellipse([0, 10, 180, 70], fill=(50, 50, 56), outline=OUT, width=5)
-        d.rectangle([170, 30, 296, 48], fill=(40, 40, 44), outline=OUT, width=4)
-        return tx(im)
-    return static("pan", mk)
-
-
-def belt_tex():
-    def mk():
-        im = Image.new("RGBA", (420, 200), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle([0, 60, 420, 140], radius=30, fill=(30, 120, 60), outline=OUT, width=6)
-        d.ellipse([110, 10, 310, 190], fill=(250, 200, 50), outline=OUT, width=7)
-        d.ellipse([150, 50, 270, 150], fill=(255, 230, 120), outline=(180, 130, 30), width=5)
-        d.text((176, 70), "WM", font=font("anton", 52), fill=(150, 100, 20))
-        return tx(im)
-    return static("belt", mk)
-
-
-def counter_tex(n):
-    def mk():
-        im = Image.new("RGBA", (300, 150), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        s = f"x{n}"
-        f = font("anton", 130)
-        tw = d.textlength(s, font=f)
-        d.text((150 - tw / 2, 0), s, font=f, fill=(255, 214, 50), stroke_width=8, stroke_fill=OUT)
-        return tx(im)
-    return static(("cnt", n), mk)
-
-
-def n_eggs(T):
-    if T < T_EGG0:
-        return 0
-    return min(12, 1 + int((T - T_EGG0) / ((T_EGG1 - T_EGG0) / 11)))
+    return static("clk2", mk)
 
 
 def kitchen_cam(T):
     sway = math.sin(T * 0.6) * 0.02
-    if T < T_TABLE:
-        k = ease_io(seg(T, T_KIT, 17.6))
-        k2 = ease_io(seg(T, 18.7, 19.2))
-        return Cam.orbit((lerp(-150, X_STOVE + 150, k), lerp(-500, -480, k), lerp(1600, 1800, k)),
-                         lerp(2000, 1250, k) - 80 * k2, lerp(0.15, -0.25, k) + sway, lerp(0.18, 0.08, k), 1100)
-    if T < T_TOAST - 0.3:
-        k = ease_out(seg(T, T_TABLE, T_TABLE + 0.3), 3)
-        return Cam.orbit((lerp(X_STOVE, X_KB_K, k), -420, 1500), lerp(1200, 760, k) - 40 * seg(T, 20.3, 21.0),
-                         lerp(-0.3, 0.12, k), 0.12, 1100)
-    if T < 22.4:
-        k = ease_io(seg(T, T_TOAST - 0.3, T_TOAST + 0.1))
-        return Cam.orbit((lerp(X_KB_K, X_DU_K, k), -400, 1500), lerp(720, 640, k), lerp(0.12, -0.12, k), 0.14,
-                         1100)
-    k = ease_io(seg(T, 22.4, 23.0))
-    k2 = seg(T, 23.0, 26.0)
-    return Cam.orbit((lerp(X_DU_K, 20, k), lerp(-400, -460, k), 1550), lerp(640, 1150, k) - 150 * k2,
-                     lerp(-0.12, 0.05, k) - 0.06 * k2 + sway, 0.1, 1100)
+    if T < T_WLAN - 0.2:
+        k = ease_io(seg(T, T_KIT, T_WLAN - 0.2))
+        return Cam.orbit((0, -420, 1600), lerp(2000, 1500, k), lerp(0.25, 0.05, k) + sway, lerp(0.2, 0.1, k), 1100)
+    if T < T_GRAB - 0.2:
+        k = ease_out(seg(T, T_WLAN - 0.2, T_WLAN + 0.1), 3)
+        return Cam.orbit((0, -330, 1560), lerp(1500, 760, k), 0.0 + sway, 0.18, 1100)
+    if T < T_RING - 0.2:
+        k = ease_io(seg(T, T_GRAB - 0.2, T_GRAB + 0.2))
+        k2 = seg(T, T_GRAB, T_RING)
+        return Cam.orbit((X_KB_K, -560, Z_SEAT), lerp(900, 720, k) + 200 * k2, lerp(0.0, 0.18, k), 0.06, 1100)
+    if T < T_OK - 0.2:
+        k = ease_out(seg(T, T_RING - 0.2, T_RING + 0.1), 3)
+        return Cam.orbit((X_KB_K - 60, -640, Z_SEAT - 40), lerp(1100, 560, k) - 60 * seg(T, T_RING, T_OK),
+                         0.2, 0.03, 1100)
+    k = ease_io(seg(T, T_OK - 0.2, T_OK + 0.4))
+    k2 = seg(T, T_OK, 25.4)
+    return Cam.orbit((0, -450, 1600), lerp(560, 1350, k) + 120 * k2, lerp(0.2, -0.05, k) + sway, 0.08, 1100)
 
 
 def sc_kitchen(T):
     cam = kitchen_cam(T)
-    sc = new_scene(cam, (cam.to_cam((0, -400, 1650 if T >= T_TABLE else 1850))[2], 6.0, 7.0))
-    sc.planes.append(lambda b: E.plane(b, cam, kitchen_wall(), (-1400, -1500, ZK), (1, 0, 0), (0, 1, 0),
+    sc = new_scene(cam, (cam.to_cam((0, -420, 1600))[2], 6.0, 7.0))
+    sc.planes.append(lambda b: E.plane(b, cam, KB.kitchen_wall(), (-1400, -1500, ZK), (1, 0, 0), (0, 1, 0),
                                        dof=sc.dof))
-    sc.planes.append(lambda b: E.plane(b, cam, kitchen_floor(), (-1400, 0, ZK), (1, 0, 0), (0, 0, -1), dof=sc.dof))
-    # Herd an der Rückwand
-    box3d(sc, cam, X_STOVE - 210, X_STOVE + 210, -300, 0, ZK - 200, ZK, stove_front(), stove_top(),
-          solid((210, 210, 216)), sc.coc(ZK - 200))
-    # Tisch
-    box3d(sc, cam, -400, 400, -300, 0, 1450, 1620, table_front(), table_top(), solid((180, 130, 90)), sc.coc(1450))
-    ne = n_eggs(T)
-    at_table = T >= T_TABLE
-    if not at_table:
-        # Agit am Herd
-        wob = math.sin(T * 9) * 10 if 17.4 < T < T_EGG1 else 0
-        flip = 0.0
-        if T_EGG0 <= T < T_EGG1:
-            flip = abs(math.sin((T - T_EGG0) * math.pi / ((T_EGG1 - T_EGG0) / 11)))
-        ra = (lerp(60, 95, flip), lerp(-60, -40, flip))
-        actor(sc, KAB, BG.idle(T, 6, gaze=(-0.3, 0.2), mouth="smile" if T > 17.6 else "flat", ra=ra, la=(15, -15)),
-              (X_STOVE + 40, 0, ZK - 280), k=1.0, light=LT_WARM, name="kab", shadow=0.5)
-        hp = sc.hands["kab"]["R"]
-        prop(sc, pan_tex(), (230, 40), (hp[0] + wob, hp[1], hp[2] - 10), scale=0.9, zbias=-6)
-        # fliegende Eier: Pfanne -> Teller
-        if T_EGG0 <= T < T_EGG1 + 0.3:
-            per = (T_EGG1 - T_EGG0) / 11
-            for j in range(12):
-                t0 = T_EGG0 + j * per
-                k = seg(T, t0, t0 + 0.35)
-                if 0 < k < 1:
-                    p0 = np.array([hp[0] - 60, hp[1] - 30, hp[2] - 20])
-                    p1 = np.array([X_KB_K, -320, 1500])
-                    p = p0 + (p1 - p0) * k
-                    p[1] -= 500 * math.sin(k * math.pi)
-                    prop(sc, egg_tex(), (90, 60), tuple(p), scale=0.8, zbias=-8)
-        prop(sc, plate_tex(ne), (210, 500), (X_KB_K, -300, 1500), scale=0.8, yaw=0.0, follow=0.0)
-        actor(sc, DU, BG.idle(T, 1, sit=True, gaze=(-1, 0), mouth="o" if T > T_EGG0 else "flat",
-                              la=(30, -60), ra=(30, -60)), (X_DU_K, -110, Z_SEAT), k=1.0, light=LT_WARM, shadow=0,
-              thick=0, name="du")
-    else:
-        talk = 22.55 <= T < 25.7 and (T * 6) % 1 < 0.5
-        chew = 20.0 <= T < 22.4 and (T * 4) % 1 < 0.5
-        point = 24.0 <= T < 25.6
-        la = (30, -60)
-        ra = (lerp(30, 100, seg(T, 24.0, 24.2)), lerp(-60, -150, seg(T, 24.0, 24.2))) if point else (30, -60)
-        actor(sc, KAB, BG.idle(T, 6, sit=True, gaze=(0, 0.2) if not (21.4 < T < 22.4) else (1, 0),
-                               mouth="open" if (talk or chew) else ("smile" if T > 25.6 else "flat"),
-                               brows="raised" if 22.5 < T < 23.4 else "normal", la=la, ra=ra),
-              (X_KB_K, -110, Z_SEAT), k=1.0, light=LT_WARM, shadow=0, thick=0, name="kab")
-        sad = T > T_TOAST
-        actor(sc, DU, BG.idle(T, 1, sit=True, gaze=(-1, 0.1) if T < T_TOAST else (0, 0.4),
-                              mouth="frown" if sad else "o", brows="sad" if sad else "raised",
-                              la=(30, -60), ra=(30, -60)), (X_DU_K, -110, Z_SEAT), k=1.0, light=LT_WARM, shadow=0,
-              thick=0, name="du")
-        pop = 1 + 0.12 * math.exp(-(T - T_TABLE) * 6)
-        prop(sc, plate_tex(12), (210, 500), (X_KB_K, -300, 1500), scale=0.8 * pop, yaw=0.0, follow=0.0)
-        if T >= T_TOAST:
-            k = ease_out(seg(T, T_TOAST, T_TOAST + 0.3), 2)
-            prop(sc, toast_tex(), (100, 130), (lerp(X_DU_K + 500, X_DU_K, k), -300, 1500), scale=0.7, yaw=0.0,
-                 follow=0.0)
-        # Gürtel über der Stuhllehne
-        prop(sc, belt_tex(), (210, 100), (X_KB_K - 330, -420, Z_SEAT + 30), scale=0.6, yaw=0.0, follow=0.0)
+    sc.planes.append(lambda b: E.plane(b, cam, KB.kitchen_floor(), (-1400, 0, ZK), (1, 0, 0), (0, 0, -1),
+                                       dof=sc.dof))
+    box3d(sc, cam, -400, 400, -300, 0, 1450, 1620, KB.table_front(), KB.table_top(), solid((180, 130, 90)),
+          sc.coc(1450))
+    ok = T >= T_OK
+    blink_r = (not ok) and T >= T_WLAN and (T * 3) % 1 < 0.5
+    prop(sc, router_tex(ok or not blink_r), (150, 220), (0, -300, 1540), scale=0.8, yaw=0.0, follow=0.0)
+    on_phone = T >= T_GRAB
+    ring = T_RING <= T < T_OK
+    kra = (30, -60)
+    if on_phone:
+        r = ease_out(seg(T, T_GRAB, T_GRAB + 0.3), 2)
+        kra = (lerp(30, 150, r), lerp(-60, -150, r))
+        if T >= T_RING:
+            kra = (lerp(150, 95, seg(T, T_RING, T_RING + 0.2)), lerp(-150, -70, seg(T, T_RING, T_RING + 0.2)))
+    talk = (20.2 < T < 20.9) and (T * 6) % 1 < 0.5
+    smug = T >= T_OK
+    actor(sc, KAB, BG.idle(T, 6, sit=True, gaze=(0, 0.1) if not ring else (0, 0.3),
+                           mouth="open" if talk else ("grin" if smug else ("o" if ring else "flat")),
+                           brows="raised" if ring else "normal", ra=kra, la=(30, -60)),
+          (X_KB_K, -110, Z_SEAT), k=1.0, light=LT_WARM, shadow=0, thick=0, name="kab")
+    hp = sc.hands["kab"]["R"]
+    shake = math.sin(T * 60) * 8 if ring else 0.0
+    prop(sc, D.phone_tex(ring or on_phone), (20, 35), (hp[0] + shake, hp[1] - 10, hp[2] - 10), scale=1.4, zbias=-8)
+    sad = T_WLAN <= T < T_OK
+    actor(sc, DU, BG.idle(T, 1, sit=True, gaze=(-1, 0.1) if T > T_GRAB else (0, 0.3),
+                          mouth="frown" if sad else ("grin" if ok else "flat"),
+                          brows="sad" if sad else ("raised" if ok else "normal"),
+                          la=(30, -60), ra=(60, -120)), (X_DU_K, -110, Z_SEAT), k=1.0, light=LT_WARM, shadow=0,
+          thick=0, name="du")
+    dh = sc.hands["du"]["R"]
+    prop(sc, D.phone_tex(True), (20, 35), (dh[0], dh[1] - 10, dh[2] - 10), scale=1.2, zbias=-8)
     buf = sc.render()
-    # Fenster-Morgenlicht
     lp, lz = cam.proj((-1400 + 1900, -960, ZK - 5))
     if lz > 50:
         E.glow(buf, lp[0], lp[1], 900 * cam.f / lz, (255, 210, 150), 0.35)
-    if T_EGG0 <= T < T_TABLE:
-        # Zähler „x12“
-        ne_ = n_eggs(T)
-        if ne_ > 0:
-            rr = cam.R.T @ np.array([1.0, 0, 0])
-            uu = cam.R.T @ np.array([0, 1.0, 0])
-            c = cam.C + cam.fwd() * 1000 + rr * 240 + uu * -520
-            per = (T_EGG1 - T_EGG0) / 11
-            ph = ((T - T_EGG0) % per) / per
-            sz = 120 * (1 + 0.25 * math.exp(-ph * 6))
-            E.quad3d(buf, cam, counter_tex(ne_), [c - rr * sz - uu * sz * 0.5, c + rr * sz - uu * sz * 0.5,
-                                                   c + rr * sz + uu * sz * 0.5, c - rr * sz + uu * sz * 0.5])
-    if 24.05 <= T < 24.7:
-        bp, bz = cam.proj((X_KB_K - 330, -470, Z_SEAT + 20))
-        if bz > 50:
-            glint(buf, bp[0], bp[1], math.sin(seg(T, 24.05, 24.7) * math.pi), 120)
+    rp, rz = cam.proj((0, -420, 1540))
+    if rz > 50 and T >= T_WLAN:
+        E.glow(buf, rp[0], rp[1], 260, (60, 230, 90) if ok else (255, 40, 40),
+               0.5 if (ok or blink_r) else 0.15)
+    # WLAN-Symbol
+    if T_WLAN <= T < T_GRAB - 0.1 or T_OK <= T < 25.2:
+        t0 = T_WLAN if T < T_OK else T_OK
+        k = ease_out(seg(T, t0, t0 + 0.25), 2.5)
+        sign_overlay(buf, cam, wifi_tex(T >= T_OK), 1.0, 0, -600, 200 * k, 0.83)
+    if T_CLOCK <= T < T_RING:
+        k = ease_out(seg(T, T_CLOCK, T_CLOCK + 0.25), 2.5)
+        sign_overlay(buf, cam, clock2_tex(), 1 - seg(T, T_RING - 0.2, T_RING), 120, -600, 230 * k, 0.5)
+    if T_RING <= T < T_OK:
+        k = ease_out(seg(T, T_RING, T_RING + 0.25), 2.5)
+        sign_overlay(buf, cam, call_tex("TELEKOM", (226, 0, 116)), 1.0, 260 + math.sin(T * 50) * 6, -420, 170 * k,
+                     1.67)
     out = E.finish(buf, int(T * 30), warm=(0.05, 0.02, -0.02), bloom=0.25, bg=(240, 220, 180))
     if T < T_KIT + 0.35:
         k = 1 - seg(T, T_KIT, T_KIT + 0.35)
         out = out + (1 - out) * k ** 1.5
-    if T_TABLE - 0.15 <= T < T_TABLE + 0.2:
-        out = E.hblur(out, 240 * math.sin(seg(T, T_TABLE - 0.15, T_TABLE + 0.2) * math.pi))
+    if T_OK <= T < T_OK + 0.08:
+        out = out + (1 - out) * 0.4
     if T > T_BUS - 0.3:
         out = E.hblur(out, 260 * seg(T, T_BUS - 0.3, T_BUS) ** 2)
     return out
 
 
-# ================================================================== Bus: alle stehen auf
-T_BUS = 26.1
+# ================================================================== Bus: Pokémon-Karte statt Fahrkarte
+T_BUS = 25.4
 ZB = 1900.0
 Z_BENCH = 1720.0
 X_SEATS = [-820.0, -620.0, -420.0, -220.0, -20.0, 180.0, 380.0]
 SEATED = [KC.OPA, KIDS[0], KC.POST, KIDS[1], KC.HAUS, KIDS[2], KIDS[3]]
 X_BDOOR0, X_BDOOR1 = 560.0, 880.0
-T_DOOR_O, T_ENTER0, T_ENTER1 = 29.9, 30.3, 31.1
-T_LOOK0, T_LOOK1, T_UP = 31.7, 32.6, 33.34
-X_DU_B = -700.0
-
-
-def bus_wall():
-    def mk():
-        w, h = 2800, 1600                     # x -1400..1400, y -1600..0
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-        d = ImageDraw.Draw(im)
-        BG.wall_grad(d, 0, 0, w, h, (226, 230, 236), (200, 206, 214))
-        d.rectangle([0, 1000, w, h], fill=(60, 110, 170))
-        for x in range(0, w, 30):
-            d.line([(x, 1000), (x, h)], fill=(50, 96, 150), width=2)
-        a = None
-        wins = []
-        for x in range(90, 1900, 340):
-            wins.append((x, 380, x + 300, 860))
-        for x0, y0, x1, y1 in wins:
-            d.rounded_rectangle([x0 - 14, y0 - 14, x1 + 14, y1 + 14], radius=30, fill=(80, 84, 96), outline=OUT,
-                                width=6)
-        dx0, dx1 = int(X_BDOOR0 + 1400), int(X_BDOOR1 + 1400)
-        d.rectangle([dx0 - 20, 260, dx1 + 20, h], fill=(80, 84, 96), outline=OUT, width=6)
-        # Haltestangen-Schild
-        d.rounded_rectangle([2300, 300, 2700, 420], radius=16, fill=(250, 200, 40), outline=OUT, width=5)
-        d.text((2330, 312), "LINIE 7", font=font("anton", 80), fill=(30, 30, 36))
-        a = np.asarray(im).copy()
-        for x0, y0, x1, y1 in wins:
-            a[y0:y1, x0:x1, 3] = 0
-        a[280:h, dx0:dx1, 3] = 0
-        return tx(Image.fromarray(a))
-    return static("buswall", mk)
-
-
-def city_tex():
-    def mk():
-        w, h = 5200, 1400
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-        d = ImageDraw.Draw(im)
-        BG.wall_grad(d, 0, 0, w, 900, (110, 170, 240), (210, 232, 250))
-        r = np.random.default_rng(3)
-        x = 0
-        while x < w:
-            bw, bh = int(r.uniform(260, 520)), int(r.uniform(400, 900))
-            col = tuple(int(c) for c in r.choice([(214, 120, 90), (230, 200, 150), (150, 170, 200), (200, 150, 170),
-                                                  (180, 200, 150)]))
-            d.rectangle([x, 1100 - bh, x + bw, 1100], fill=col, outline=OUT, width=6)
-            for wy in range(1100 - bh + 50, 1050, 110):
-                for wx in range(x + 40, x + bw - 60, 100):
-                    d.rectangle([wx, wy, wx + 50, wy + 60], fill=(250, 240, 200), outline=OUT, width=3)
-            x += bw + int(r.uniform(20, 120))
-        d.rectangle([0, 1100, w, h], fill=(120, 120, 126))
-        for xx in range(0, w, 300):
-            d.rectangle([xx, 1230, xx + 160, 1250], fill=(240, 240, 240))
-        return E.pyramid(tx(im))
-    return static("city", mk)
-
-
-def bus_floor():
-    def mk():
-        im = Image.new("RGBA", (2800, 1600), (90, 92, 100, 255))
-        d = ImageDraw.Draw(im)
-        for y in range(0, 1600, 40):
-            d.line([(0, y), (2800, y)], fill=(74, 76, 84), width=6)
-        d.rectangle([0, 1440, 2800, 1480], fill=(250, 200, 40))
-        return E.pyramid(tx(im))
-    return static("bfloor2", mk)
-
-
-def bench_front():
-    def mk():
-        im = Image.new("RGBA", (1800, 240), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        for k in range(7):
-            x0 = k * 200 + 40
-            d.rounded_rectangle([x0, 0, x0 + 190, 70], radius=14, fill=(40, 70, 150), outline=OUT, width=5)
-            for j in range(0, 190, 24):
-                d.line([(x0 + j, 8), (x0 + j + 12, 62)], fill=(230, 80, 80), width=4)
-        d.rectangle([40, 70, 1440, 230], fill=(70, 74, 84), outline=OUT, width=5)
-        return tx(im)
-    return static("benchf", mk)
-
-
-def pole_tex():
-    def mk():
-        im = Image.new("RGBA", (40, 1600), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rectangle([8, 0, 32, 1599], fill=(250, 200, 40), outline=OUT, width=4)
-        d.line([(15, 0), (15, 1599)], fill=(255, 240, 160), width=4)
-        return tx(im)
-    return static("pole", mk)
+T_DOOR_O, T_ENTER0, T_ENTER1 = 26.5, 28.4, 29.1
+T_WALK0, T_WALK1, T_CARD, T_EURO, T_JEANS, T_FREE = 29.6, 30.4, 31.2, 32.4, 34.45, 36.45
+X_DU_B, Z_DU_B = 320.0, 1380.0
+X_DRV, Z_DRV = 1230.0, 1560.0
 
 
 def bus_speed(T):
-    """Geschwindigkeit der Stadt hinter den Fenstern (px/s)."""
-    if T < 29.0:
-        return 900.0
-    if T < 29.8:
-        return 900.0 * (1 - seg(T, 29.0, 29.8))
-    if T < 34.4:
-        return 0.0
-    return 900.0 * ease_io(seg(T, 34.4, 35.4))
+    if T < 26.0:
+        return 900.0 * (1 - seg(T, 25.4, 26.0) * 0.0) * (1 - seg(T, 25.6, 26.3))
+    if T < 36.9:
+        return 0.0 if T > 26.3 else 900.0 * (1 - seg(T, 25.6, 26.3))
+    return 900.0 * ease_io(seg(T, 36.9, 37.7))
 
 
 def city_x(T):
-    # Integral der Geschwindigkeit
-    x = 0.0
-    t = T_BUS
+    x, t = 0.0, T_BUS
     while t < T:
         x += bus_speed(t) / FPS
         t += 1 / FPS
     return x
 
 
+def card_tex():
+    def mk():
+        im = Image.new("RGBA", (200, 280), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([4, 4, 196, 276], radius=16, fill=(255, 214, 50), outline=OUT, width=6)
+        d.rounded_rectangle([18, 18, 182, 262], radius=10, fill=(255, 120, 40))
+        d.rectangle([30, 50, 170, 150], fill=(255, 236, 160), outline=OUT, width=4)
+        d.polygon([(100, 62), (130, 140), (70, 140)], fill=(240, 60, 30), outline=OUT)
+        for k in range(3):
+            d.rectangle([34, 170 + k * 26, 166, 184 + k * 26], fill=(255, 236, 200))
+        # Glanz
+        d.polygon([(20, 20), (80, 20), (20, 100)], fill=(255, 255, 255, 120))
+        return tx(im)
+    return static("pkcard", mk)
+
+
+def seat_tex():
+    def mk():
+        im = Image.new("RGBA", (360, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([0, 160, 300, 400], radius=20, fill=(70, 74, 84), outline=OUT, width=6)
+        d.ellipse([170, 40, 350, 200], outline=OUT, width=26)
+        d.ellipse([170, 40, 350, 200], outline=(40, 40, 46), width=14)
+        d.rectangle([250, 190, 270, 300], fill=(40, 40, 46), outline=OUT, width=4)
+        return tx(im)
+    return static("drvseat", mk)
+
+
 def bus_cam(T):
-    tilt = 0.0
-    if T_ENTER1 - 0.1 <= T < T_ENTER1 + 0.9:
-        tilt = 0.06 * math.sin(seg(T, T_ENTER1 - 0.1, T_ENTER1 + 0.9) * math.pi) * \
-            math.exp(-seg(T, T_ENTER1 - 0.1, T_ENTER1 + 0.9) * 1.5)
     shake = math.sin(T * 23) * 0.004 * (bus_speed(T) / 900)
-    if T < 29.6:
-        k = ease_io(seg(T, T_BUS, 29.6))
-        return Cam.orbit((lerp(-300, -100, k), -520, 1500), lerp(1900, 1600, k), lerp(-0.25, 0.05, k), 0.08 + shake,
-                         1050, roll=tilt)
-    if T < T_UP - 0.1:
-        k = ease_io(seg(T, 29.6, 30.6))
-        k2 = ease_io(seg(T, 31.5, 32.0))
-        return Cam.orbit((lerp(-100, 560, k) - 200 * k2, lerp(-520, -560, k), lerp(1500, 1450, k)),
-                         lerp(1600, 980, k) + 200 * k2, lerp(0.05, 0.15, k), 0.06 + shake, 1050, roll=tilt)
-    k = ease_out(seg(T, T_UP - 0.1, T_UP + 0.3), 3)
-    k2 = seg(T, T_UP + 0.3, 35.1)
-    return Cam.orbit((lerp(360, -100, k), -560, 1500), lerp(1180, 1900, k) + 120 * k2, lerp(0.15, -0.05, k),
-                     0.06 + shake, 1050)
+    if T < 27.1:
+        k = ease_io(seg(T, T_BUS, 27.1))
+        return Cam.orbit((lerp(-200, 300, k), -520, 1500), lerp(1900, 1300, k), lerp(-0.2, 0.0, k), 0.08 + shake,
+                         1050)
+    if T < T_ENTER0 - 0.1:
+        k = ease_out(seg(T, 27.1, 27.4), 3)
+        return Cam.orbit((X_DU_B, -600, Z_DU_B), lerp(1300, 700, k), 0.1, 0.04, 1050)
+    if T < T_CARD - 0.15:
+        k = ease_io(seg(T, T_ENTER0 - 0.1, T_ENTER0 + 0.4))
+        k2 = ease_io(seg(T, T_WALK0, T_WALK1))
+        return Cam.orbit((lerp(X_DU_B, 700, k) + 250 * k2, -560, 1450), lerp(700, 1150, k) - 100 * k2,
+                         lerp(0.1, 0.25, k) - 0.15 * k2, 0.05, 1050)
+    if T < T_JEANS - 0.15:
+        k = ease_out(seg(T, T_CARD - 0.15, T_CARD + 0.15), 3)
+        return Cam.orbit((1000, -700, 1420), lerp(1000, 640, k) - 60 * seg(T, T_CARD, T_JEANS), lerp(0.1, -0.15, k),
+                         0.05, 1050)
+    if T < T_FREE - 0.15:
+        k = ease_out(seg(T, T_JEANS - 0.15, T_JEANS + 0.15), 3)
+        return Cam.orbit((X_DRV - 40, -620, Z_DRV), lerp(700, 560, k), lerp(-0.15, -0.45, k), 0.04, 1050)
+    k = ease_io(seg(T, T_FREE - 0.15, T_FREE + 0.4))
+    return Cam.orbit((lerp(X_DRV, 700, k), -520, 1500), lerp(560, 1500, k), lerp(-0.45, -0.1, k), 0.06 + shake, 1050)
 
 
 def sc_bus(T):
     cam = bus_cam(T)
-    sc = new_scene(cam, (cam.to_cam((0, -400, 1500))[2], 5.0, 6.0))
+    sc = new_scene(cam, (cam.to_cam((700, -400, 1500))[2], 5.0, 6.0))
     cx = city_x(T)
-    ct = city_tex()
-    sc.planes.append(lambda b: E.plane(b, cam, ct, (-2600 - (cx % 2600) * 1.0, -1400 * 1.0 + 100, ZB + 700),
+    ct = KB.city_tex()
+    sc.planes.append(lambda b: E.plane(b, cam, ct, (-2600 - (cx % 2600), -1300, ZB + 700),
                                        (1.0, 0, 0), (0, 1.0, 0), dof=sc.dof))
-    sc.add(ZB, lambda b: E.quad3d(b, cam, bus_wall(), [(-1400, -1600, ZB), (1400, -1600, ZB), (1400, 0, ZB),
-                                                       (-1400, 0, ZB)], sc.coc(ZB)))
-    sc.planes.append(lambda b: E.plane(b, cam, bus_floor(), (-1400, 0, ZB), (1, 0, 0), (0, 0, -1), dof=sc.dof))
-    # Tür (zwei Flügel schieben auf)
-    op = ease_io(seg(T, T_DOOR_O, T_DOOR_O + 0.4)) * (1 - ease_io(seg(T, 34.0, 34.4)))
+    sc.add(ZB, lambda b: E.quad3d(b, cam, KB.bus_wall(), [(-1400, -1600, ZB), (1400, -1600, ZB), (1400, 0, ZB),
+                                                          (-1400, 0, ZB)], sc.coc(ZB)))
+    sc.planes.append(lambda b: E.plane(b, cam, KB.bus_floor(), (-1400, 0, ZB), (1, 0, 0), (0, 0, -1), dof=sc.dof))
+    op = ease_io(seg(T, T_DOOR_O, T_DOOR_O + 0.4)) * (1 - ease_io(seg(T, 36.5, 36.9)))
     lw = (X_BDOOR1 - X_BDOOR0) / 2
     for sgn in (-1, 1):
         x0 = (X_BDOOR0 if sgn < 0 else X_BDOOR0 + lw) + sgn * lw * 0.95 * op
-        sc.add(ZB + 5, lambda b, x0=x0: E.quad3d(b, cam, DC.door_leaf_tex(), [(x0, -1320, ZB + 5), (x0 + lw, -1320,
-                                                                                                    ZB + 5),
+        sc.add(ZB + 5, lambda b, x0=x0: E.quad3d(b, cam, DC.door_leaf_tex(), [(x0, -1320, ZB + 5),
+                                                                              (x0 + lw, -1320, ZB + 5),
                                                                               (x0 + lw, 0, ZB + 5), (x0, 0, ZB + 5)],
                                                  sc.coc(ZB)))
-    box3d(sc, cam, -900, 540, -230, 0, Z_BENCH - 60, ZB - 20, bench_front(), solid((40, 70, 150)), None,
+    box3d(sc, cam, -900, 540, -230, 0, Z_BENCH - 60, ZB - 20, KB.bench_front(), solid((40, 70, 150)), None,
           sc.coc(Z_BENCH))
     for x in (-960.0, 500.0, -300.0):
-        prop(sc, pole_tex(), (20, 1600), (x, 0, 1450), scale=1.0, yaw=0.0, follow=0.0)
-    up = ease_out(seg(T, T_UP, T_UP + 0.25), 2.5)
+        prop(sc, KB.pole_tex(), (20, 1600), (x, 0, 1450), scale=1.0, yaw=0.0, follow=0.0)
+    wow = T > T_CARD
     for i, (sp, x) in enumerate(zip(SEATED, X_SEATS)):
-        stand = up > 0.5
-        look = (0, 0.1)
-        if T_ENTER0 < T < T_UP:
-            look = (1, 0)
-        if T >= T_LOOK0 and T < T_UP:
-            look = (1, 0.2)
-        mood = "o" if T > T_ENTER1 else ("smile" if i % 3 == 0 else "flat")
-        if T > T_LOOK0:
-            mood = "o"
-        jump = -60 * math.sin(seg(T, T_UP, T_UP + 0.35) * math.pi)
-        p = BG.idle(T, 40 + i, sit=not stand, gaze=look, mouth=mood, brows="raised" if T > T_ENTER1 else "normal",
-                    la=(30, -60) if not stand else (6, -8), ra=(30, -60) if not stand else (6, -8))
-        z = Z_BENCH if not stand else Z_BENCH - 120 + 60 * (i % 2)
-        actor(sc, sp, p, (x, (-105 if not stand else 0) + jump * (1 if stand else 0), z), k=0.95, light=LT_DAY,
-              name=f"p{i}", shadow=0 if not stand else 0.35, thick=0, zbias=-450)
-        if stand and T > T_UP + 0.5 and i < 4:
-            pass
-    # du: steht an der Stange, setzt sich später
-    sit_du = T >= 34.3
-    dk = ease_io(seg(T, 33.9, 34.3))
-    dx = lerp(X_DU_B, X_SEATS[1], dk)
-    dp = BG.idle(T, 1, sit=sit_du, gaze=(1, 0) if T < 34.3 else (0, 0), mouth="o" if 30.4 < T < 32.6 else
-                 ("grin" if T > 33.5 else "flat"), brows="raised" if 30.4 < T < 33.0 else "normal",
-                 ra=(150, -150) if not sit_du else (30, -60), la=(6, -8) if not sit_du else (30, -60),
-                 walk=(T * 2.5) % 1 if 33.9 < T < 34.3 else 0)
-    actor(sc, DU, dp, (dx, -105 if sit_du else 0, Z_BENCH if sit_du else 1400), k=1.0, light=LT_DAY, name="du",
-          shadow=0 if sit_du else 0.4, thick=0 if sit_du else 9.0, zbias=-450 if sit_du else 0)
-    # Agit steigt ein
+        look = (1, 0.1) if wow else (0, 0.1)
+        actor(sc, sp, BG.idle(T, 40 + i, sit=True, gaze=look, mouth="o" if wow else "flat",
+                              brows="raised" if wow else "normal", la=(30, -60), ra=(30, -60)),
+              (x, -105, Z_BENCH), k=0.95, light=LT_DAY, name=f"p{i}", shadow=0, thick=0, zbias=-450)
+    # Fahrer
+    prop(sc, seat_tex(), (150, 400), (X_DRV + 60, 0, Z_DRV + 30), scale=1.0, yaw=0.0, follow=0.0)
+    free = T >= T_FREE
+    dra = (30, -60)
+    if free:
+        dra = (lerp(30, 150, ease_out(seg(T, T_FREE, T_FREE + 0.25))), -20)
+    actor(sc, DRIVER, BG.idle(T, 77, sit=True, gaze=(-1, 0) if T > T_WALK1 else (-0.4, 0.1),
+                              mouth="o" if T_CARD < T < T_FREE else ("grin" if free else "flat"),
+                              brows="raised" if T_CARD < T < T_FREE + 0.5 else "normal", ra=dra, la=(30, -60),
+                              blink=False if T_JEANS < T < T_FREE else BG.blink(T, 77)),
+          (X_DRV, -105, Z_DRV), k=1.0, light=LT_DAY, name="drv", shadow=0, thick=0, zbias=-40)
+    # du
+    pat = 27.25 < T < 28.3
+    dp = BG.idle(T, 1, gaze=(1, 0) if T > T_ENTER0 else (0, 0.2),
+                 mouth="o" if pat else ("grin" if free else "flat"), brows="sad" if pat else "normal",
+                 la=(20, -100) if pat and (T * 4) % 1 < 0.5 else (6, -8),
+                 ra=(20, -100) if pat and (T * 4) % 1 >= 0.5 else (6, -8))
+    actor(sc, DU, dp, (X_DU_B, 0, Z_DU_B), k=1.0, light=LT_DAY, name="du", shadow=0.4)
+    # Trymacs steigt ein, geht zum Fahrer
     if T >= T_ENTER0 - 0.1:
         k = ease_io(seg(T, T_ENTER0, T_ENTER1))
-        ax, az = lerp((X_BDOOR0 + X_BDOOR1) / 2, 560, k), lerp(ZB + 300, 1450, k)
-        look = (0, 0.1)
-        if T_LOOK0 <= T < T_LOOK1:
-            ph = seg(T, T_LOOK0, T_LOOK1)
-            look = (-1 if ph < 0.5 else 1, 0)
-        sq = 0.0
-        if T_ENTER1 - 0.1 <= T < T_ENTER1 + 0.3:
-            sq = 0.06 * math.sin(seg(T, T_ENTER1 - 0.1, T_ENTER1 + 0.3) * math.pi)
-        ap = BG.idle(T, 6, gaze=look, mouth="flat" if T < T_UP + 0.4 else "smile", brows="normal",
-                     walk=(T * 2.0) % 1 if 0 < k < 1 else 0, la=(15, -15), ra=(15, -15))
-        actor(sc, KAB, ap, (ax, 0, az), k=1.0, light=LT_DAY, name="kab", shadow=0.5, squash=sq)
+        k2 = ease_io(seg(T, T_WALK0, T_WALK1))
+        ax = lerp(lerp((X_BDOOR0 + X_BDOOR1) / 2, 640, k), X_DRV - 290, k2)
+        az = lerp(lerp(ZB + 300, 1450, k), Z_DRV - 60, k2)
+        shrug = 28.6 < T < 29.5
+        card = T >= T_CARD
+        ra = (15, -15)
+        if shrug:
+            ra = (60, -120)
+        if card:
+            r = ease_out(seg(T, T_CARD - 0.2, T_CARD + 0.15), 2)
+            ra = (lerp(15, 70, r), lerp(-15, -100, r))
+        la = (60, -120) if shrug else (15, -15)
+        ap = BG.idle(T, 6, gaze=(1, 0) if T > T_WALK1 else (-0.5, 0.1),
+                     mouth="grin" if card else ("o" if shrug else "flat"), brows="raised" if shrug else "normal",
+                     walk=(T * 2.0) % 1 if (0 < k < 1 or 0 < k2 < 1) else 0, la=la, ra=ra)
+        actor(sc, KAB, ap, (ax, 0, az), k=1.0, light=LT_DAY, name="kab", shadow=0.5)
+        if T >= T_CARD - 0.2:
+            hp = sc.hands["kab"]["R"]
+            pk = ease_out(seg(T, T_CARD - 0.2, T_CARD + 0.15), 2)
+            prop(sc, card_tex(), (100, 280), (hp[0] - 30, hp[1] + 40, hp[2] - 14), scale=0.5 + 0.2 * pk,
+                 zbias=-10, yaw=0.0, follow=0.0)
     buf = sc.render()
+    if T >= T_CARD:
+        hp = sc.hands.get("kab", {}).get("R")
+        if hp is not None:
+            p_, z_ = cam.proj((hp[0] - 30, hp[1] - 40, hp[2] - 14))
+            if z_ > 50:
+                E.glow(buf, p_[0], p_[1], 260, (255, 230, 140), 0.55 + 0.15 * math.sin(T * 9))
+                if T < T_CARD + 0.8:
+                    glint(buf, p_[0], p_[1], math.sin(seg(T, T_CARD, T_CARD + 0.8) * math.pi), 200)
+    if T_EURO <= T < T_FREE:
+        k = ease_out(seg(T, T_EURO, T_EURO + 0.25), 2.5)
+        sign_overlay(buf, cam, label_tex("euro", "40.000 €", w=640), 1.0, 0, -330, 260 * k, 0.36)
+    if T_JEANS <= T < T_FREE:
+        k = ease_out(seg(T, T_JEANS, T_JEANS + 0.25), 2.5)
+        sign_overlay(buf, cam, label_tex("jeans", "AUS DER JEANS", fill=(120, 190, 255), size=110, w=720),
+                     1.0, 0, -200, 230 * k, 0.32)
+    if T >= T_FREE:
+        k = ease_out(seg(T, T_FREE, T_FREE + 0.25), 2.5)
+        sign_overlay(buf, cam, D.stamp_tex("GRATIS", (60, 200, 90), (255, 255, 255), -8), 1.0,
+                     0, -560, 260 * k, 0.45)
     out = E.finish(buf, int(T * 30), warm=(0.02, 0.01, -0.01), bloom=0.15, bg=(200, 206, 214))
     if T < T_BUS + 0.3:
         out = E.hblur(out, 260 * (1 - seg(T, T_BUS, T_BUS + 0.3)) ** 2)
-    if T_UP <= T < T_UP + 0.3:
-        out = E.zoom_blur(out, 0.12 * (1 - seg(T, T_UP, T_UP + 0.3)))
+    if T_CARD <= T < T_CARD + 0.25:
+        out = E.zoom_blur(out, 0.12 * (1 - seg(T, T_CARD, T_CARD + 0.25)))
     if T > T_LIKE - 0.3:
         out = E.hblur(out, 260 * seg(T, T_LIKE - 0.3, T_LIKE) ** 2)
     return out
 
 
-# ================================================================== Like-Herz über dem Schulhof
-T_LIKE, T_YARD = 35.1, 38.55
-T_PRESS = 37.58
+# ================================================================== Like-Herz
+T_LIKE, T_YARD = 37.65, 41.0
+T_PRESS = 40.25
 
 
 def sc_like(T):
@@ -657,538 +518,424 @@ def sc_like(T):
     return out
 
 
-# ================================================================== Schulhof: Ball weg, Bauch-Tipp
+# ================================================================== Schulhof: Bodycheck + „Ich ruf deinen Vater an“
 X_DU_Y, Z_DU_Y = -380.0, 1330.0
-X_KB_Y, Z_KB_Y = -680.0, 1420.0
-X_BIG, Z_BIG = 60.0, 1300.0
-X_B2, Z_B2 = 330.0, 1400.0
-T_GRAB = 41.75
-T_TAP0, T_TAP = 48.55, 49.18
-T_SIT0, T_SIT1 = 50.0, 50.8
-T_LAPSE0, T_LAPSE1 = 51.5, 53.9
-T_BALLBACK, T_BROT = 55.6, 57.2
+X_KB_Y0, Z_KB_Y = -760.0, 1420.0
+X_KB_Y1 = -170.0
+Z_BIG = 1330.0
+T_RUN0, T_RUN1 = 42.45, 44.0
+T_STEP0, T_STEP1 = 44.6, 45.3
+T_BALL = 46.0
+T_CHECK = 47.38
+T_LIE = 48.3
+T_SELFIE, T_FLASH = 50.0, 50.64
+T_B2_IN, T_LAUGH, T_TALK = 50.9, 51.5, 52.7
+T_PHONE, T_NEIN, T_VATER = 55.65, 57.42, 57.68
 YC2 = [(-760, 2050), (-430, 2230), (420, 2350), (-1250, 1900), (900, 2100), (700, 2550)]
 
 
-def ball_tex(col=(240, 120, 40)):
+def big_state(T):
+    """(x, y, rot, sit) des Großen."""
+    if T < T_RUN0:
+        return 1300.0, 0.0, 0.0
+    if T < T_CHECK:
+        k = ease_io(seg(T, T_RUN0, T_RUN1))
+        return lerp(1300.0, 60.0, k), 0.0, 0.0
+    k = seg(T, T_CHECK, T_LIE)
+    x = lerp(60.0, 300.0, ease_out(k, 2))
+    y = -260 * math.sin(k * math.pi) * (1 - k)
+    rot = lerp(0, -88, ease_out(k, 2))
+    return x, y, rot
+
+
+def foto_tex():
     def mk():
-        im = Image.new("RGBA", (120, 120), (0, 0, 0, 0))
+        im = Image.new("RGBA", (300, 200), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        d.ellipse([6, 6, 114, 114], fill=col, outline=OUT, width=6)
-        d.arc([6, 6, 114, 114], 200, 340, fill=OUT, width=4)
-        d.line([(60, 6), (60, 114)], fill=OUT, width=4)
-        d.arc([-40, 6, 70, 114], 300, 60, fill=OUT, width=4)
-        d.arc([50, 6, 160, 114], 120, 240, fill=OUT, width=4)
-        d.ellipse([28, 24, 50, 40], fill=(255, 255, 255, 140))
+        d.rounded_rectangle([6, 40, 294, 194], radius=26, fill=(40, 40, 48), outline=OUT, width=7)
+        d.rounded_rectangle([100, 10, 200, 50], radius=10, fill=(40, 40, 48), outline=OUT, width=6)
+        d.ellipse([95, 65, 205, 175], fill=(140, 200, 255), outline=OUT, width=8)
+        d.ellipse([125, 95, 155, 120], fill=(255, 255, 255))
         return tx(im)
-    return static(("ball", col), mk)
-
-
-def brot_tex():
-    def mk():
-        im = Image.new("RGBA", (160, 110), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle([6, 40, 154, 104], radius=20, fill=(214, 160, 90), outline=OUT, width=5)
-        d.rectangle([12, 30, 148, 48], fill=(90, 180, 80), outline=OUT, width=3)
-        d.rounded_rectangle([6, 6, 154, 40], radius=20, fill=(224, 172, 100), outline=OUT, width=5)
-        return tx(im)
-    return static("brot", mk)
-
-
-def ybench_tex():
-    def mk():
-        im = Image.new("RGBA", (520, 260), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rectangle([10, 20, 510, 60], fill=(170, 120, 70), outline=OUT, width=6)
-        d.rectangle([10, 70, 510, 110], fill=(170, 120, 70), outline=OUT, width=6)
-        d.rectangle([0, 140, 520, 170], fill=(190, 140, 84), outline=OUT, width=6)
-        for x in (40, 450):
-            d.rectangle([x, 20, x + 30, 258], fill=(70, 74, 84), outline=OUT, width=4)
-        return tx(im)
-    return static("ybench", mk)
-
-
-def stunde_tex(n):
-    def mk():
-        im = Image.new("RGBA", (520, 200), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle([6, 6, 514, 194], radius=30, fill=(30, 30, 40), outline=OUT, width=8)
-        d.rounded_rectangle([24, 24, 496, 176], radius=18, fill=(14, 12, 16))
-        s = f"{n}. STUNDE"
-        f = font("anton", 110)
-        tw = d.textlength(s, font=f)
-        d.text((260 - tw / 2, 30), s, font=f, fill=(255, 214, 50) if n < 6 else (255, 80, 60))
-        return tx(im)
-    return static(("std", n), mk)
-
-
-def lapse_stunde(T):
-    k = seg(T, T_LAPSE0 + 0.3, T_LAPSE1 - 0.2)
-    return 3 + min(3, int(k * 3.999))
+    return static("foto", mk)
 
 
 def yard_cam(T):
-    if T < 40.0:
-        k = ease_out(seg(T, T_YARD, 40.0), 2.5)
-        return Cam.orbit((-200, -350, 1350), lerp(2300, 1350, k), lerp(0.0, -0.1, k), lerp(0.45, 0.08, k), 1100)
-    if T < 45.6:
-        k = ease_io(seg(T, 41.0, 42.0))
-        k2 = ease_io(seg(T, 42.5, 43.0))
-        return Cam.orbit((lerp(-200, -150, k) + 150 * k2, -420, 1340), lerp(1350, 1150, k) - 250 * k2,
-                         lerp(-0.1, 0.0, k) + 0.15 * k2, 0.05, 1100)
-    if T < T_TAP0:
-        k = ease_out(seg(T, 45.6, 46.0), 3)
-        return Cam.orbit((lerp(0, X_KB_Y + 80, k), lerp(-420, -560, k), lerp(1340, Z_KB_Y, k)),
-                         lerp(900, 700, k) - 60 * seg(T, 46.0, T_TAP0), lerp(0.15, -0.35, k), 0.03, 1100)
-    if T < T_SIT1 + 0.6:
-        k = ease_io(seg(T, T_TAP0, T_TAP0 + 0.4))
-        k2 = ease_io(seg(T, T_TAP + 0.3, T_SIT1))
-        return Cam.orbit((lerp(X_KB_Y + 80, (X_KB_Y + X_BIG) / 2 + 60, k), lerp(-560, -420, k) + 100 * k2,
-                          lerp(Z_KB_Y, 1330, k)), lerp(640, 720, k) + 150 * k2, lerp(-0.35, 0.35, k), 0.04, 1100)
-    if T < T_LAPSE1 + 0.2:
-        k = ease_io(seg(T, T_SIT1 + 0.6, T_LAPSE0 + 0.4))
-        return Cam.orbit((lerp(-100, X_BIG, k), lerp(-320, -250, k), 1330), lerp(870, 1250, k), lerp(0.35, 0.05, k),
-                         lerp(0.04, 0.12, k), 1100)
-    k = ease_io(seg(T, T_LAPSE1 + 0.2, 54.8))
-    k2 = seg(T, 54.8, 58.7)
-    return Cam.orbit((lerp(X_BIG, -250, k), lerp(-250, -420, k), 1350), lerp(1250, 1000, k) - 120 * k2,
-                     lerp(0.05, -0.2, k) + 0.1 * k2, lerp(0.12, 0.05, k), 1100)
+    if T < 42.3:
+        k = ease_out(seg(T, T_YARD, 42.3), 2.5)
+        return Cam.orbit((-200, -350, 1350), lerp(2300, 1500, k), lerp(0.0, -0.1, k), lerp(0.45, 0.08, k), 1100)
+    if T < T_STEP0:
+        k = ease_io(seg(T, 42.3, T_RUN1))
+        return Cam.orbit((lerp(-200, 100, k), -420, 1340), lerp(1500, 1700, k), lerp(-0.1, 0.05, k), 0.06, 1100)
+    if T < T_CHECK - 0.25:
+        k = ease_out(seg(T, T_STEP0, T_STEP0 + 0.4), 3)
+        return Cam.orbit((lerp(100, -60, k), lerp(-420, -560, k), lerp(1340, Z_KB_Y, k)),
+                         lerp(1700, 1050, k) - 100 * seg(T, 45.0, T_CHECK), lerp(0.05, 0.35, k), 0.03, 1100)
+    if T < T_SELFIE - 0.2:
+        k = ease_io(seg(T, T_CHECK - 0.25, T_CHECK + 0.5))
+        return Cam.orbit((lerp(-60, 550, k), lerp(-560, -300, k), 1360), lerp(1050, 1550, k), lerp(0.35, 0.1, k),
+                         lerp(0.03, 0.12, k), 1100)
+    if T < T_B2_IN:
+        k = ease_out(seg(T, T_SELFIE - 0.2, T_SELFIE + 0.2), 3)
+        return Cam.orbit((lerp(550, 820, k), lerp(-300, -200, k), Z_BIG), lerp(1550, 850, k), lerp(0.1, 0.2, k),
+                         lerp(0.12, 0.3, k), 1100)
+    if T < T_PHONE - 0.2:
+        k = ease_io(seg(T, T_B2_IN, T_B2_IN + 0.6))
+        return Cam.orbit((lerp(820, 300, k), lerp(-200, -560, k), lerp(Z_BIG, 1450, k)), lerp(850, 800, k),
+                         lerp(0.2, 0.3, k), lerp(0.3, 0.04, k), 1100)
+    if T < T_VATER - 0.1:
+        k = ease_out(seg(T, T_PHONE - 0.2, T_PHONE + 0.2), 3)
+        return Cam.orbit((lerp(300, X_KB_Y1, k), lerp(-560, -600, k), lerp(1450, Z_KB_Y, k)),
+                         lerp(800, 620, k) - 50 * seg(T, T_PHONE, T_VATER), lerp(0.3, -0.25, k), 0.03, 1100)
+    k = ease_io(seg(T, T_VATER - 0.1, T_VATER + 0.5))
+    k2 = seg(T, T_VATER + 0.5, T_GYM)
+    return Cam.orbit((lerp(X_KB_Y1, 150, k), lerp(-600, -520, k), lerp(Z_KB_Y, 1450, k)),
+                     lerp(620, 1100, k) + 100 * k2, lerp(-0.25, 0.15, k), 0.05, 1100)
 
 
 def sc_yard(T):
     cam = yard_cam(T)
-    lapse = T_LAPSE0 <= T < T_LAPSE1
     sc = new_scene(cam, (cam.to_cam((0, -400, 1350))[2], 6.0, 7.0))
     DC.yard_env(sc, cam)
-    # Publikum (im Zeitraffer laufen alle schnell vorbei)
+    hit = T >= T_CHECK
     for i, ((x, z), sp) in enumerate(zip(YC2, KIDS)):
-        if lapse:
-            ph = ((T - T_LAPSE0) * 1.6 + i * 0.37) % 1
-            xx = lerp(-1700, 1700, ph) * (1 if i % 2 else -1)
-            actor(sc, sp, BG.idle(T, 20 + i, walk=(T * 6 + i) % 1), (xx, 0, z - 300), k=0.95, light=LT_DAY,
-                  name=f"kid{i}", follow=0.4, yaw=0.0, extra_sigma=2.0)
-        else:
-            look = (1 if x < X_BIG else -1, 0)
-            mood = "o" if T > T_TAP else "flat"
-            actor(sc, sp, BG.idle(T, 20 + i, mouth=mood, gaze=look, brows="raised" if T > T_TAP else "normal"),
-                  (x, 0, z), k=0.95, light=LT_DAY, name=f"kid{i}", follow=0.4, yaw=0.0)
-    # du mit Ball
-    has_ball = T < T_GRAB or T >= T_BALLBACK + 0.3
-    dp = BG.idle(T, 1, gaze=(1, 0), mouth="o" if T_GRAB < T < 45.0 else ("grin" if T > 54.5 else "flat"),
-                 brows="raised" if T_GRAB < T < 45.0 else "normal",
-                 la=(40, -70) if has_ball else (6, -8), ra=(40, -70) if has_ball else (6, -8))
-    if T >= T_BROT + 0.3:
-        dp["ra"] = (60, -90)
-    actor(sc, DU, dp, (X_DU_Y, 0, Z_DU_Y), k=1.0, light=LT_DAY, name="du")
-    hd = (np.array(sc.hands["du"]["L"]) + np.array(sc.hands["du"]["R"])) / 2
-    # Agit
-    tap = 0.0
-    if T_TAP0 <= T < T_TAP + 0.5:
-        tap = ease_io(seg(T, T_TAP0, T_TAP)) * (1 - ease_io(seg(T, T_TAP + 0.15, T_TAP + 0.5)))
-    step = ease_io(seg(T, 47.2, 47.9))
-    ax = lerp(X_KB_Y, X_BIG - 270, step)
-    az = lerp(Z_KB_Y, Z_BIG + 20, step)
-    ra = (lerp(15, 88, tap), lerp(-15, -5, tap))
-    ap = BG.idle(T, 6, gaze=(1, 0.05), mouth="flat" if T < 54.0 else "smile", brows="normal",
-                 ra=ra, la=(15, -15), walk=(T * 2.2) % 1 if 47.2 < T < 47.9 else 0)
-    actor(sc, KAB, ap, (ax, 0, az), k=1.0, light=LT_DAY, name="kab", shadow=0.55)
-    # Der Große: nimmt den Ball, lacht, sitzt
-    walk_in = ease_io(seg(T, 40.1, 41.3))
-    bx = lerp(X_BIG + 1100, X_BIG, walk_in)
-    sit = T >= T_SIT0 + 0.4
-    sinking = seg(T, T_SIT0, T_SIT1)
-    laugh = 42.6 < T < 45.1
-    hit = T >= T_TAP
-    bla = (60, -60) if (T_GRAB - 0.3 < T < 45.2) else (6, -8)
-    if T_GRAB - 0.3 < T < T_GRAB:
-        bla = (lerp(6, 90, seg(T, T_GRAB - 0.3, T_GRAB)), -10)
-    bp = BG.idle(T, 8, sit=sit, gaze=(-1, 0.1) if not hit else (0, 0.3),
-                 mouth="o" if hit else ("open" if laugh and (T * 7) % 1 < 0.5 else "grin"),
-                 brows="sad" if T > T_SIT0 else ("raised" if hit else "angry"),
-                 la=bla if not hit else (20, -40), ra=(6, -8) if not hit else (20, -40),
-                 walk=(T * 2.2) % 1 if 40.1 < T < 41.3 else 0, blink=False if hit else BG.blink(T, 8))
-    bsq = 0.06 * math.sin(T * 30) if laugh else 0.0
-    if T_TAP <= T < T_TAP + 0.25:
-        bsq = -0.12 * math.sin(seg(T, T_TAP, T_TAP + 0.25) * math.pi)
-    by = 0.0
-    if sit:
-        by = -100.0
-    prop(sc, ybench_tex(), (260, 258), (X_BIG, 0, Z_BIG + 70), scale=0.95, shadow=0.3, sw=480)
-    if T_SIT0 <= T < T_SIT1:
-        bsq = -0.1 * sinking
-    actor(sc, BIG, bp, (bx, by, Z_BIG), k=1.0, squash=bsq, light=LT_DAY, name="big", shadow=0.5 if not sit else 0.3)
-    if not has_ball:
-        if T < T_BALLBACK:
-            if T < T_TAP:
-                bh = sc.hands["big"]["L"]
-                prop(sc, ball_tex(), (60, 60), (bh[0], bh[1] - 40, bh[2] - 10), scale=1.1, zbias=-6)
-            elif T < T_SIT0:
-                # Ball fällt runter, rollt weg
-                k = seg(T, T_TAP, T_TAP + 0.5)
-                prop(sc, ball_tex(), (60, 120), (bx + 120 + 400 * k, -300 * (1 - k) ** 2 * (1 - k), Z_BIG - 40),
-                     scale=1.1)
-            else:
-                prop(sc, ball_tex(), (60, 120), (bx + 520, 0, Z_BIG - 40), scale=1.1)
-    if sit:
-        # Schweißtropfen
-        prop(sc, static("sweat", sweat_tex), (20, 0), (bx + 70, -480 + 40 * seg(T, T_SIT1, T_SIT1 + 0.6),
-                                                       Z_BIG - 40), scale=1.0, zbias=-5)
-    # der andere (B2): kommt mit, gibt Ball + Pausenbrot zurück
-    if T >= 40.0:
-        walk2 = ease_io(seg(T, 40.2, 41.4))
-        give = ease_io(seg(T, 54.6, 55.4))
-        x2 = lerp(X_B2 + 1100, X_B2, walk2)
-        x2 = lerp(x2, X_DU_Y + 260, give)
-        z2 = lerp(Z_B2, Z_DU_Y + 20, give)
-        p2 = BG.idle(T, 51, gaze=(-1, 0), mouth="grin" if T < T_TAP else ("o" if T < 54.0 else "teeth"),
-                     brows="angry" if T < T_TAP else "sad",
-                     walk=(T * 2.4) % 1 if (0 < walk2 < 1 or 0 < give < 1) else 0,
-                     la=(70, -40) if T_BALLBACK - 0.4 < T < T_BALLBACK + 0.4 or T_BROT - 0.4 < T < T_BROT + 0.4
-                     else (6, -8))
-        actor(sc, B2, p2, (x2, 0, z2), k=0.95, light=LT_DAY, name="b2", shadow=0.45)
-        h2 = sc.hands["b2"]["L"]
-        if T_SIT1 < T < T_BALLBACK:
-            if T < 54.0:
-                pass
-            else:
-                prop(sc, ball_tex(), (60, 60), (h2[0], h2[1] - 30, h2[2] - 10), scale=1.1, zbias=-6)
-        if T_BALLBACK - 0.1 <= T < T_BROT:
-            pass
-        if 56.4 <= T < T_BROT:
-            prop(sc, brot_tex(), (80, 55), (h2[0], h2[1] - 20, h2[2] - 10), scale=0.9, zbias=-6)
-    if has_ball:
-        prop(sc, ball_tex(), (60, 60), (hd[0], hd[1] - 30, hd[2] - 12), scale=1.1, zbias=-6)
-    if T >= T_BROT:
-        hr = sc.hands["du"]["R"]
-        prop(sc, brot_tex(), (80, 55), (hr[0] + 10, hr[1] - 20, hr[2] - 14), scale=0.9, zbias=-7)
-    buf = sc.render()
-    # Bauch-Tipp: kleiner Kontakt, riesige Druckwelle
-    if T_TAP <= T < T_TAP + 1.0:
-        age = T - T_TAP
+        look = (1 if x < 300 else -1, 0)
+        mood = "o" if hit else "flat"
+        jump = -25 * abs(math.sin(T * 7 + i)) if T_CHECK + 0.3 < T < T_CHECK + 1.8 else 0
+        actor(sc, sp, BG.idle(T, 20 + i, mouth=mood, gaze=look, brows="raised" if hit else "normal"),
+              (x, jump, z), k=0.95, light=LT_DAY, name=f"kid{i}", follow=0.4, yaw=0.0)
+    # du
+    scared = T_RUN0 < T < T_CHECK
+    actor(sc, DU, BG.idle(T, 1, gaze=(1, 0), mouth="o" if scared else ("grin" if T > T_VATER + 0.8 else "flat"),
+                          brows="raised" if scared else "normal",
+                          la=(40, -100) if scared else (6, -8), ra=(40, -100) if scared else (6, -8)),
+          (X_DU_Y, 0, Z_DU_Y), k=1.0, light=LT_DAY, name="du")
+    # Trymacs: tritt vor, Bodycheck, später Handy
+    step = ease_io(seg(T, T_STEP0, T_STEP1))
+    lunge = 0.0
+    if T_CHECK - 0.2 <= T < T_CHECK + 0.6:
+        lunge = math.sin(seg(T, T_CHECK - 0.2, T_CHECK + 0.6) * math.pi)
+    ax = lerp(X_KB_Y0, X_KB_Y1, step) + 140 * lunge
+    az = lerp(Z_KB_Y, Z_BIG + 10, step)
+    ra, la = (15, -15), (15, -15)
+    if lunge > 0:
+        ra = (lerp(15, 70, lunge), lerp(-15, -80, lunge))
+        la = (lerp(15, 70, lunge), lerp(-15, -80, lunge))
+    phone = T >= T_PHONE
+    if phone:
+        r = ease_out(seg(T, T_PHONE, T_PHONE + 0.3), 2)
+        ra = (lerp(15, 150, r), lerp(-15, -150, r))
+    talk = T_VATER <= T < 59.1 and (T * 6) % 1 < 0.5
+    nein = T_NEIN <= T < T_NEIN + 0.25
+    ap = BG.idle(T, 6, gaze=(1, 0.05), mouth="open" if (talk or nein) else ("grin" if T > 59.1 else "flat"),
+                 brows="angry" if 46.6 < T < T_CHECK + 0.4 else "normal", ra=ra, la=la,
+                 walk=(T * 2.2) % 1 if 0 < step < 1 else 0)
+    actor(sc, KAB, ap, (ax, 0, az), k=1.0, light=LT_DAY, name="kab", shadow=0.55, rot=-8 * lunge,
+          squash=0.05 * lunge)
+    if phone:
         hp = sc.hands["kab"]["R"]
-        p_, z_ = cam.proj(hp)
+        prop(sc, D.phone_tex(True), (20, 35), (hp[0], hp[1] - 10, hp[2] - 10), scale=1.4, zbias=-8)
+    # Der Große: rennt an, fliegt, liegt, will ein Foto
+    bx, by, brot = big_state(T)
+    lying = T >= T_LIE
+    selfie = T >= T_SELFIE
+    bp = BG.idle(T, 8, gaze=(-1, 0.1) if not hit else (0, -0.3),
+                 mouth="o" if (hit and not selfie) else ("grin" if selfie else "teeth"),
+                 brows="angry" if not hit else ("raised" if not selfie else "normal"),
+                 la=(60, -40) if not hit else (20, -40),
+                 ra=(60, -40) if not hit else ((160, -20) if selfie else (20, -40)),
+                 walk=(T * 3.2) % 1 if T_RUN0 < T < T_RUN1 else 0, blink=False if hit and not selfie else
+                 BG.blink(T, 8))
+    actor(sc, BIG, bp, (bx, by - (60 if lying else 0), Z_BIG), k=1.0, rot=brot, light=LT_DAY, name="big",
+          shadow=0.5 if not lying else 0.3, thick=9.0 if not lying else 0)
+    if selfie:
+        bh = sc.hands["big"]["R"]
+        prop(sc, foto_tex(), (150, 100), (bh[0], bh[1] - 40, bh[2] - 10), scale=0.8, zbias=-8)
+    # Kumpel (B2): kommt dazu, lacht, wird kreidebleich
+    if T >= T_B2_IN - 0.1:
+        walk2 = ease_io(seg(T, T_B2_IN, T_B2_IN + 0.8))
+        x2 = lerp(1300, 380, walk2)
+        back = ease_io(seg(T, 58.8, 59.6))
+        x2 += 300 * back
+        laugh = T_LAUGH < T < 52.1
+        talk2 = T_TALK <= T < 54.3 and (T * 6) % 1 < 0.5
+        fear = T >= T_VATER + 0.2
+        p2 = BG.idle(T, 51, gaze=(-1, 0), mouth="open" if (talk2 or (laugh and (T * 7) % 1 < 0.5)) else
+                     ("o" if fear else "grin"), brows="sad" if fear else ("angry" if T < T_PHONE else "raised"),
+                     walk=(T * 2.4) % 1 if (0 < walk2 < 1 or 0 < back < 1) else 0,
+                     la=(60, -60) if laugh else (6, -8))
+        bsq = 0.06 * math.sin(T * 30) if laugh else 0.0
+        actor(sc, B2, p2, (x2, 0, 1450), k=0.95, light=LT_DAY, name="b2", shadow=0.45, squash=bsq)
+        if fear:
+            prop(sc, static("sweat", sweat_tex), (20, 0), (x2 + 60, -470 + 40 * seg(T, T_VATER, T_VATER + 0.8), 1440),
+                 scale=1.0, zbias=-5)
+    buf = sc.render()
+    # Bodycheck: Druckwelle
+    if T_CHECK <= T < T_CHECK + 1.0:
+        age = T - T_CHECK
+        p_, z_ = cam.proj((bx - 120, -600, Z_BIG))
         if z_ > 50:
-            E.glow(buf, p_[0], p_[1], 160, (255, 250, 220), 0.6 * math.exp(-age * 5))
+            E.glow(buf, p_[0], p_[1], 220, (255, 250, 220), 0.7 * math.exp(-age * 5))
             g = np.zeros((H, W, 3), np.float32)
             for j in range(3):
                 rr = int(30 + 1100 * ease_out(seg(age, j * 0.08, 0.7 + j * 0.08), 2))
                 cv2.circle(g, (int(p_[0]), int(p_[1])), rr, (1, 1, 1), 8)
             buf[..., :3] += cv2.GaussianBlur(g, (0, 0), 3) * 0.3 * (1 - seg(age, 0.1, 0.9))
-    # Stundenanzeige im Zeitraffer
-    if T_LAPSE0 + 0.2 <= T < T_LAPSE1 + 0.5:
-        n = lapse_stunde(T)
-        a = seg(T, T_LAPSE0 + 0.2, T_LAPSE0 + 0.4) * (1 - seg(T, T_LAPSE1 + 0.2, T_LAPSE1 + 0.5))
-        rr = cam.R.T @ np.array([1.0, 0, 0])
-        uu = cam.R.T @ np.array([0, 1.0, 0])
-        c = cam.C + cam.fwd() * 1000 + uu * -620
-        per = (T_LAPSE1 - T_LAPSE0 - 0.5) / 4
-        ph = ((T - T_LAPSE0 - 0.3) % per) / per
-        sz = 210 * (1 + 0.2 * math.exp(-ph * 8))
-        E.quad3d(buf, cam, stunde_tex(n), [c - rr * sz - uu * sz * 0.385, c + rr * sz - uu * sz * 0.385,
-                                            c + rr * sz + uu * sz * 0.385, c - rr * sz + uu * sz * 0.385], 0, a)
-    sat = 1.0
-    if lapse:
-        sat = 0.85
-    out = E.finish(buf, int(T * 30), warm=(0.03, 0.015, -0.02), bloom=0.18, sat=sat, bg=(110, 170, 232))
-    if lapse:
-        # Licht wandert: Tag -> Nachmittag
-        k = seg(T, T_LAPSE0, T_LAPSE1)
-        tint = np.array([1.0, 0.85, 0.7], np.float32)
-        out = out * (1 - 0.25 * math.sin(k * math.pi)) + out * tint * 0.25 * math.sin(k * math.pi)
-        flick = 0.04 * math.sin(T * 40)
-        out = np.clip(out * (1 + flick), 0, 1)
+    if T_FLASH <= T < T_FLASH + 0.4:
+        buf[..., :3] += (1 - seg(T, T_FLASH, T_FLASH + 0.3)) * 0.35
+    # Fußball-Symbol bei „Vom Fußballplatz“
+    if T_BALL <= T < T_CHECK - 0.1:
+        k = ease_out(seg(T, T_BALL, T_BALL + 0.25), 2.5)
+        sign_overlay(buf, cam, KB.ball_tex((245, 245, 245)), 1.0, 0, -600, 110 * k, 1.0)
+    if T >= T_VATER:
+        k = ease_out(seg(T, T_VATER, T_VATER + 0.25), 2.5)
+        sign_overlay(buf, cam, call_tex("DEIN VATER", (40, 150, 80)), 1.0, -260, -400, 160 * k, 1.67)
+    out = E.finish(buf, int(T * 30), warm=(0.03, 0.015, -0.02), bloom=0.18, bg=(110, 170, 232))
     if T < T_YARD + 0.3:
         k = 1 - seg(T, T_YARD, T_YARD + 0.3)
         out = E.zoom_blur(out, 0.3 * k * k)
-    if 45.6 <= T < 45.9:
-        out = E.hblur(out, 200 * (1 - seg(T, 45.6, 45.9)))
-    if T_TAP <= T < T_TAP + 0.06:
-        out = out + (1 - out) * 0.3
-    if T_TAP <= T < T_TAP + 0.6:
-        a = 20 * (1 - seg(T, T_TAP, T_TAP + 0.6))
+    if T_CHECK <= T < T_CHECK + 0.06:
+        out = out + (1 - out) * 0.35
+    if T_CHECK <= T < T_CHECK + 0.6:
+        a = 24 * (1 - seg(T, T_CHECK, T_CHECK + 0.6))
         out = E.shift(out, math.sin(T * 90) * a, math.cos(T * 77) * a, 0, 1.02)
-    if T_LAPSE0 <= T < T_LAPSE0 + 0.25:
-        out = E.hblur(out, 200 * math.sin(seg(T, T_LAPSE0, T_LAPSE0 + 0.25) * math.pi))
     if T > T_GYM - 0.3:
         out = E.hblur(out, 260 * seg(T, T_GYM - 0.3, T_GYM) ** 2)
     return out
 
 
-# ================================================================== Turnhalle: Völkerball durch die Wand
-T_GYM = 58.7
+# ================================================================== Turnhalle: Boxen, Sandsack hält, Hand nicht
+T_GYM = 59.85
 ZG = 2300.0
-T_THROW0, T_THROW, T_HIT = 62.5, 63.0, 63.35
-HOLE = (420.0, -760.0)              # Loch in der Wand (x, y)
-X_KB_G, Z_KB_G = -120.0, 1250.0
+T_GLOVE, T_WIND, T_PUNCH, T_CRACK, T_8W = 62.6, 63.7, 64.3, 66.5, 68.35
+X_KB_G, Z_KB_G = -160.0, 1300.0
+X_BAG, Z_BAG = 230.0, 1360.0
+GYM_KIDS = [(-760, 1600), (-560, 1720), (-980, 1800), (620, 1650), (860, 1780), (1060, 1620)]
 
 
-def gym_wall(hole):
+def bag_tex():
     def mk():
-        w, h = 3200, 1700                     # x -1600..1600, y -1700..0
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+        im = Image.new("RGBA", (300, 1300), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        BG.wall_grad(d, 0, 0, w, h, (236, 228, 214), (214, 204, 188))
-        for y in range(0, 1100, 70):
-            d.line([(0, y), (w, y)], fill=(222, 212, 196), width=3)
-        d.rectangle([0, 1100, w, h], fill=(200, 160, 110))
-        for x in range(0, w, 40):
-            d.line([(x, 1100), (x, h)], fill=(180, 140, 94), width=3)
-        for x in range(100, w, 500):
-            d.rectangle([x, 120, x + 360, 330], fill=(150, 200, 240), outline=OUT, width=6)
-            for k in range(1, 4):
-                d.line([(x + k * 90, 120), (x + k * 90, 330)], fill=(60, 70, 90), width=5)
-        # Matten + Sprossenwand
-        for k, col in enumerate(((60, 110, 190), (60, 110, 190), (230, 80, 70))):
-            d.rounded_rectangle([200 + k * 230, 1200, 400 + k * 230, 1690], radius=20, fill=col, outline=OUT, width=6)
-        sx = 2500
-        for k in range(6):
-            d.rectangle([sx + k * 90, 500, sx + k * 90 + 16, 1690], fill=(190, 140, 80), outline=OUT, width=3)
-        for y in range(540, 1690, 70):
-            d.line([(sx, y), (sx + 466, y)], fill=(170, 120, 70), width=10)
-        # Basketballkorb
-        d.rectangle([1380, 380, 1820, 660], fill=(250, 250, 250), outline=OUT, width=8)
-        d.rectangle([1520, 500, 1680, 620], outline=(230, 80, 50), width=6)
-        if hole:
-            cx, cy = int(HOLE[0] + 1600), int(HOLE[1] + 1700)
-            r = np.random.default_rng(9)
-            pts = []
-            for i in range(26):
-                a = i / 26 * 2 * math.pi
-                rad = 230 * r.uniform(0.75, 1.15)
-                pts.append((cx + math.cos(a) * rad, cy + math.sin(a) * rad))
-            d.polygon(pts, fill=(255, 0, 255))
-            d.line(pts + [pts[0]], fill=(90, 70, 60), width=26)
-            for i in range(10):
-                a = r.uniform(0, 2 * math.pi)
-                p0 = (cx + math.cos(a) * 240, cy + math.sin(a) * 240)
-                p1 = (cx + math.cos(a) * r.uniform(320, 420), cy + math.sin(a) * r.uniform(320, 420))
-                d.line([p0, p1], fill=(110, 90, 80), width=6)
-            a = np.asarray(im).copy()
-            m = (a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255)
-            a[m, 3] = 0
-            im = Image.fromarray(a)
-        return E.pyramid(tx(im))
-    return static(("gwall", hole), mk)
-
-
-def gym_floor():
-    def mk():
-        im = Image.new("RGBA", (3200, 2400), (0, 0, 0, 255))
-        d = ImageDraw.Draw(im)
-        BG.floor_planks(d, 0, 3200, 0, 2400, (214, 170, 110), (222, 178, 118), (190, 146, 92))
-        d.line([(0, 1200), (3200, 1200)], fill=(240, 240, 240), width=14)
-        d.ellipse([1300, 900, 1900, 1500], outline=(230, 70, 60), width=14)
-        d.rectangle([200, 200, 3000, 2200], outline=(60, 110, 190), width=14)
-        return E.pyramid(tx(im))
-    return static("gfloor", mk)
-
-
-def outside_day():
-    def mk():
-        im = Image.new("RGBA", (1600, 1200), (0, 0, 0, 255))
-        d = ImageDraw.Draw(im)
-        BG.wall_grad(d, 0, 0, 1600, 900, (90, 160, 236), (210, 232, 250))
-        d.ellipse([1000, 140, 1200, 340], fill=(255, 240, 160))
-        for x in range(0, 1600, 220):
-            d.ellipse([x - 40, 640, x + 220, 960], fill=(70, 150, 80), outline=OUT, width=6)
-        d.rectangle([0, 900, 1600, 1200], fill=(110, 180, 90))
+        d.line([(150, 0), (150, 300)], fill=(60, 60, 66), width=10)
+        for x in (90, 210):
+            d.line([(150, 300), (x, 380)], fill=(60, 60, 66), width=8)
+        d.rounded_rectangle([40, 370, 260, 1290], radius=60, fill=(170, 40, 40), outline=OUT, width=9)
+        d.rectangle([40, 470, 260, 500], fill=(30, 30, 34))
+        d.rectangle([40, 1150, 260, 1180], fill=(30, 30, 34))
+        d.rounded_rectangle([64, 540, 100, 1100], radius=18, fill=(210, 80, 80))
         return tx(im)
-    return static("outday", mk)
+    return static("sandbag", mk)
 
 
-def whistle_tex():
+def gloves_tex():
     def mk():
-        im = Image.new("RGBA", (90, 60), (0, 0, 0, 0))
+        im = Image.new("RGBA", (260, 160), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        d.ellipse([30, 14, 86, 56], fill=(230, 230, 236), outline=OUT, width=4)
-        d.rectangle([4, 20, 46, 40], fill=(230, 230, 236), outline=OUT, width=4)
+        for x in (10, 130):
+            d.rounded_rectangle([x, 10, x + 120, 140], radius=50, fill=(200, 30, 40), outline=OUT, width=7)
+            d.rectangle([x + 10, 110, x + 110, 150], fill=(240, 240, 240), outline=OUT, width=5)
         return tx(im)
-    return static("whistle", mk)
+    return static("gloves2", mk)
 
 
-GYM_KIDS = [(-760, 1500), (-560, 1620), (-980, 1700), (520, 1500), (760, 1650), (960, 1520)]
+def pad_tex():
+    def mk():
+        im = Image.new("RGBA", (620, 300), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([20, 60, 600, 240], radius=80, fill=(40, 40, 48), outline=OUT, width=9)
+        d.rectangle([90, 125, 190, 175], fill=(230, 230, 236))
+        d.rectangle([115, 100, 165, 200], fill=(230, 230, 236))
+        for cx, cy, c in ((450, 115, (240, 70, 70)), (510, 150, (70, 200, 90)), (390, 150, (70, 130, 240)),
+                          (450, 185, (250, 200, 40))):
+            d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=c, outline=OUT, width=4)
+        d.line([(60, 30), (580, 270)], fill=OUT, width=44)
+        d.line([(60, 30), (580, 270)], fill=(240, 40, 40), width=28)
+        return tx(im)
+    return static("pad", mk)
 
 
-def ball_pos(T, hand):
-    """Ball: in der Hand -> fliegt zur Wand -> weg."""
-    if T < T_THROW:
-        return np.array(hand) + np.array([0, -30, -10])
-    k = seg(T, T_THROW, T_HIT)
-    p0 = np.array(hand)
-    p1 = np.array([HOLE[0], HOLE[1], ZG])
-    return p0 + (p1 - p0) * k
+def wochen_tex():
+    def mk():
+        im = Image.new("RGBA", (760, 500), (0, 0, 0, 0))
+        pd = Image.fromarray((np.clip(pad_tex(), 0, 1) * 255).astype(np.uint8)).resize((520, 252))
+        im.alpha_composite(pd, (120, 0))
+        d = ImageDraw.Draw(im)
+        f = font("anton", 150)
+        s = "8 WOCHEN"
+        d.text((380 - d.textlength(s, font=f) / 2, 260), s, font=f, fill=(255, 80, 60), stroke_width=10,
+               stroke_fill=OUT)
+        return tx(im)
+    return static("wochen", mk)
 
 
 def gym_cam(T):
-    if T < 60.0:
-        k = ease_out(seg(T, T_GYM, 60.0), 2.5)
+    if T < 61.0:
+        k = ease_out(seg(T, T_GYM, 61.0), 2.5)
         return Cam.orbit((0, -450, 1500), lerp(2300, 1700, k), lerp(-0.3, 0.0, k), lerp(0.3, 0.1, k), 1100)
-    if T < 61.6:
-        k = ease_io(seg(T, 60.0, 60.5))
-        return Cam.orbit((lerp(0, -500, k), -500, lerp(1500, 1300, k)), lerp(1700, 900, k), lerp(0.0, -0.25, k),
-                         0.05, 1100)
-    if T < T_THROW:
-        k = ease_io(seg(T, 61.6, 62.2))
-        k2 = seg(T, 62.2, T_THROW)
-        return Cam.orbit((lerp(-500, X_KB_G, k), lerp(-500, -560, k), lerp(1300, Z_KB_G, k)),
-                         lerp(900, 700, k) - 60 * k2, lerp(-0.25, -0.45, k), 0.02, 1100)
-    if T < T_HIT + 0.9:
-        # folgt dem Ball zur Wand
-        k = ease_io(seg(T, T_THROW, T_HIT + 0.2))
-        return Cam.orbit((lerp(X_KB_G, HOLE[0], k), lerp(-560, HOLE[1] + 100, k), lerp(Z_KB_G, ZG - 200, k)),
-                         lerp(700, 1400, k), lerp(-0.45, -0.1, k), lerp(0.02, 0.05, k), 1100)
-    k = ease_io(seg(T, T_HIT + 0.9, 64.9))
-    k2 = seg(T, 64.9, 66.95)
-    return Cam.orbit((lerp(HOLE[0], 150, k), lerp(HOLE[1] + 100, -560, k), lerp(ZG - 200, 1700, k)),
-                     lerp(1400, 1900, k) + 150 * k2, lerp(-0.1, 0.25, k), lerp(0.05, 0.05, k), 1100)
+    if T < T_WIND - 0.2:
+        k = ease_io(seg(T, 61.0, 61.6))
+        return Cam.orbit((lerp(0, X_KB_G, k), lerp(-450, -560, k), lerp(1500, Z_KB_G, k)), lerp(1700, 720, k),
+                         lerp(0.0, -0.3, k), 0.05, 1100)
+    if T < T_PUNCH + 0.9:
+        k = ease_io(seg(T, T_WIND - 0.2, T_WIND + 0.3))
+        return Cam.orbit(((X_KB_G + X_BAG) / 2, -650, 1330), lerp(720, 950, k) - 120 * seg(T, T_PUNCH, T_PUNCH + 0.4),
+                         lerp(-0.3, 0.45, k), 0.03, 1100)
+    if T < T_CRACK - 0.2:
+        k = ease_io(seg(T, T_PUNCH + 0.9, T_PUNCH + 1.5))
+        return Cam.orbit((X_BAG, -800, Z_BAG), lerp(830, 1200, k), lerp(0.45, 0.1, k), 0.05, 1100)
+    if T < T_8W - 0.2:
+        k = ease_out(seg(T, T_CRACK - 0.2, T_CRACK + 0.1), 3)
+        return Cam.orbit((X_KB_G + 60, -560, Z_KB_G), lerp(1200, 560, k), lerp(0.1, -0.25, k), 0.03, 1100)
+    k = ease_io(seg(T, T_8W - 0.2, T_8W + 0.4))
+    k2 = seg(T, T_8W, T_HALL)
+    return Cam.orbit((0, -450, 1450), lerp(560, 1500, k) + 100 * k2, lerp(-0.25, 0.05, k), 0.08, 1100)
 
 
 def sc_gym(T):
     cam = gym_cam(T)
-    sc = new_scene(cam, (cam.to_cam((0, -400, 1400 if T < T_THROW else ZG - 200))[2], 6.0, 7.0))
-    hole = T >= T_HIT
-    if hole:
-        sc.planes.append(lambda b: E.quad3d(b, cam, outside_day(), [(HOLE[0] - 900, -1500, ZG + 600),
-                                                                    (HOLE[0] + 900, -1500, ZG + 600),
-                                                                    (HOLE[0] + 900, 300, ZG + 600),
-                                                                    (HOLE[0] - 900, 300, ZG + 600)], 2))
-    gw = gym_wall(hole)
-    sc.planes.append(lambda b: E.plane(b, cam, gw, (-1600, -1700, ZG), (1, 0, 0), (0, 1, 0), dof=sc.dof))
-    sc.planes.append(lambda b: E.plane(b, cam, gym_floor(), (-1600, 0, ZG), (1, 0, 0), (0, 0, -1), dof=sc.dof))
-    # Kinder an den Seiten
+    sc = new_scene(cam, (cam.to_cam((0, -400, 1400))[2], 6.0, 7.0))
+    sc.planes.append(lambda b: E.plane(b, cam, KB.gym_wall(False), (-1600, -1700, ZG), (1, 0, 0), (0, 1, 0),
+                                       dof=sc.dof))
+    sc.planes.append(lambda b: E.plane(b, cam, KB.gym_floor(), (-1600, 0, ZG), (1, 0, 0), (0, 0, -1), dof=sc.dof))
+    hurt = T >= T_CRACK
     for i, ((x, z), sp) in enumerate(zip(GYM_KIDS, KIDS + KIDS)):
         look = (1 if x < X_KB_G else -1, 0)
-        if T > T_THROW:
-            look = (0.4, -0.6)
-        mood = "o" if T > T_THROW else ("smile" if i % 2 else "flat")
-        jump = -30 * abs(math.sin(T * 6 + i)) if T > 64.5 else 0
-        actor(sc, sp, BG.idle(T, 70 + i, gaze=look, mouth=mood, brows="raised" if T > T_THROW else "normal"),
-              (x, jump, z), k=0.92, light=LT_DAY, name=f"g{i}", shadow=0.4)
-    # du
-    actor(sc, DU, BG.idle(T, 1, gaze=(1, -0.2) if T > T_THROW else (1, 0),
-                          mouth="o" if T > T_THROW else "flat", brows="raised" if T > T_THROW else "normal"),
-          (-400, 0, 1150), k=1.0, light=LT_DAY, name="du")
-    # Lehrer mit Pfeife
-    tp = BG.idle(T, 7, gaze=(1, 0) if T < T_THROW else (0.5, -0.5),
-                 mouth="open" if (59.96 <= T < 61.5 and (T * 6) % 1 < 0.5) else ("o" if T > T_THROW else "flat"),
-                 brows="raised" if T > T_THROW else "normal", ra=(70, -60) if T < 61.6 else (6, -8),
-                 la=(40, -90) if T < T_HIT else (6, -8))
-    actor(sc, TEACH, tp, (-700, 0, 1300), k=1.0, light=LT_DAY, name="teach", shadow=0.5)
+        mood = "o" if T > T_PUNCH else ("smile" if i % 2 else "flat")
+        if hurt:
+            mood = "frown"
+        actor(sc, sp, BG.idle(T, 70 + i, gaze=look, mouth=mood, brows="raised" if T > T_PUNCH else "normal"),
+              (x, 0, z), k=0.92, light=LT_DAY, name=f"g{i}", shadow=0.4)
+    actor(sc, DU, BG.idle(T, 1, gaze=(1, 0), mouth="o" if T > T_PUNCH else "flat",
+                          brows="raised" if T > T_PUNCH else "normal"), (-480, 0, 1180), k=1.0, light=LT_DAY,
+          name="du")
+    tp = BG.idle(T, 7, gaze=(1, 0), mouth="open" if (60.0 <= T < 61.2 and (T * 6) % 1 < 0.5) else
+                 ("o" if T > T_PUNCH else "flat"), brows="raised" if T > T_PUNCH else "normal",
+                 ra=(6, -8), la=(40, -90))
+    actor(sc, TEACH, tp, (-760, 0, 1350), k=1.0, light=LT_DAY, name="teach", shadow=0.5)
     th = sc.hands["teach"]["L"]
-    if T < T_HIT:
-        prop(sc, whistle_tex(), (45, 30), (th[0], th[1] - 10, th[2] - 8), scale=0.8, zbias=-5)
-    else:
-        k = seg(T, T_HIT, T_HIT + 0.4)
-        prop(sc, whistle_tex(), (45, 60), (th[0], lerp(th[1], 0, k), th[2] - 8), scale=0.8, zbias=-5)
-    trh = sc.hands["teach"]["R"]
-    if T < 61.6:
-        prop(sc, ball_tex((220, 40, 50)), (60, 60), (trh[0], trh[1] - 30, trh[2] - 10), scale=1.1, zbias=-6)
-    # Agit wirft
-    wind = ease_io(seg(T, T_THROW0, T_THROW - 0.08))
-    fire = seg(T, T_THROW - 0.08, T_THROW + 0.05)
-    ra = (lerp(lerp(15, 150, wind), 80, fire), lerp(lerp(-15, -130, wind), 0, fire))
-    if T < 61.6:
-        ra = (15, -15)
-    elif T < T_THROW0:
-        ra = (lerp(15, 60, seg(T, 61.6, 61.9)), -60)
-    if T > T_THROW + 0.5:
-        back = ease_io(seg(T, T_THROW + 0.5, T_THROW + 0.9))
-        ra = (lerp(80, 15, back), lerp(0, -15, back))
-    ap = BG.idle(T, 6, gaze=(0.3, -0.2), mouth="flat" if T < 64.6 else "smile", brows="normal", ra=ra, la=(15, -15))
-    sq = 0.0
-    if T_THROW - 0.05 <= T < T_THROW + 0.25:
-        sq = 0.07 * math.sin(seg(T, T_THROW - 0.05, T_THROW + 0.25) * math.pi)
-    actor(sc, KAB, ap, (X_KB_G, 0, Z_KB_G), k=1.0, light=LT_DAY, name="kab", shadow=0.55, squash=sq,
-          yaw=0.0 if T_THROW0 < T < T_THROW + 0.8 else None)
-    kh = sc.hands["kab"]["R"]
-    if 61.6 <= T < T_HIT:
-        bp = ball_pos(T, kh)
-        prop(sc, ball_tex((220, 40, 50)), (60, 60), tuple(bp), scale=1.1, zbias=-8)
+    prop(sc, KB.whistle_tex(), (45, 30), (th[0], th[1] - 10, th[2] - 8), scale=0.8, zbias=-5)
+    # Sandsack: kleiner Schwung
+    sw = 0.0
+    if T >= T_PUNCH:
+        sw = 4.0 * math.sin((T - T_PUNCH) * 7) * math.exp(-(T - T_PUNCH) * 1.5)
+    prop(sc, bag_tex(), (150, 1300), (X_BAG + 30 * sw, 0, Z_BAG), scale=1.0, yaw=0.0, follow=0.0)
+    gloved = T >= T_GLOVE
+    sp = TRYG if gloved else KAB
+    wind = ease_io(seg(T, T_WIND, T_PUNCH - 0.08))
+    fire = seg(T, T_PUNCH - 0.08, T_PUNCH + 0.03)
+    ra = (lerp(lerp(15, 60, wind), 95, fire), lerp(lerp(-15, -120, wind), -5, fire))
+    if T > T_PUNCH + 0.4:
+        bk = ease_io(seg(T, T_PUNCH + 0.4, T_PUNCH + 0.8))
+        ra = (lerp(95, 40, bk), lerp(-5, -90, bk))
+    la = (40, -90) if gloved else (15, -15)
+    if T < T_GLOVE:
+        ra = (40, -90)
+        la = (40, -90)
+    if hurt:
+        shake = math.sin(T * 40) * 25 * (1 - seg(T, T_CRACK + 0.8, T_CRACK + 1.6))
+        ra = (60 + shake, -110)
+    ap = BG.idle(T, 6, gaze=(1, 0) if not hurt else (0.6, 0.3),
+                 mouth="flat" if T < T_PUNCH else ("smile" if not hurt else "o"),
+                 brows="angry" if T_WIND < T < T_PUNCH + 0.3 else ("sad" if hurt else "normal"), ra=ra, la=la)
+    sq = 0.07 * math.sin(seg(T, T_PUNCH - 0.05, T_PUNCH + 0.25) * math.pi) if T_PUNCH - 0.05 <= T < T_PUNCH + 0.25 \
+        else 0.0
+    actor(sc, sp, ap, (X_KB_G, 0, Z_KB_G), k=1.0, light=LT_DAY, name="kab", shadow=0.55, squash=sq)
+    if 61.9 <= T < T_GLOVE:
+        hp = sc.hands["kab"]["R"]
+        prop(sc, gloves_tex(), (130, 150), (hp[0] + 20, hp[1], hp[2] - 10), scale=0.6, zbias=-8)
     buf = sc.render()
-    # Speedlines + Einschlag
-    if T_THROW <= T < T_HIT:
-        bp = ball_pos(T, kh)
-        p_, z_ = cam.proj(bp)
+    hp = sc.hands["kab"]["R"]
+    if T_PUNCH <= T < T_PUNCH + 0.7:
+        p_, z_ = cam.proj((X_BAG - 90, -800, Z_BAG - 20))
         if z_ > 50:
-            E.glow(buf, p_[0], p_[1], 300, (255, 200, 160), 0.7)
-    if T_HIT <= T < T_HIT + 1.6:
-        age = T - T_HIT
-        p_, z_ = cam.proj((HOLE[0], HOLE[1], ZG - 10))
+            E.glow(buf, p_[0], p_[1], 300 * cam.f / z_, (255, 240, 200), 0.45 * math.exp(-(T - T_PUNCH) * 6))
+    if T_CRACK <= T < T_CRACK + 1.2:
+        p_, z_ = cam.proj(hp)
         if z_ > 50:
-            E.glow(buf, p_[0], p_[1], 900 * cam.f / z_, (255, 240, 200), 1.4 * math.exp(-age * 4))
-            r = np.random.default_rng(5)
-            pts = []
-            for j in range(40):
-                dd = r.normal(0, 1, 3)
-                dd[2] = -abs(dd[2]) - 0.3
-                p0 = np.array([HOLE[0], HOLE[1], ZG - 20]) + dd * np.array([700, 600, 500]) * age
-                p0[1] += 1400 * age * age
-                pts.append(p0)
-            E.dots(buf, cam, np.array(pts), 18, (150, 130, 120), 0.9 * (1 - seg(age, 0.8, 1.6)), 1.0)
-    # Licht strahlt durchs neue Fenster
-    if T >= T_HIT + 0.3:
-        p_, z_ = cam.proj((HOLE[0], HOLE[1], ZG + 50))
-        if z_ > 50:
-            E.glow(buf, p_[0], p_[1], 700 * cam.f / z_, (255, 240, 190), 0.6)
+            age = T - T_CRACK
+            E.glow(buf, p_[0], p_[1], 200, (255, 80, 60), 0.8 * math.exp(-age * 3))
+            g = np.zeros((H, W, 3), np.float32)
+            for j in range(10):
+                a = j / 10 * 2 * math.pi
+                r0, r1 = 50 + 300 * age, 120 + 420 * age
+                cv2.line(g, (int(p_[0] + math.cos(a) * r0), int(p_[1] + math.sin(a) * r0)),
+                         (int(p_[0] + math.cos(a) * r1), int(p_[1] + math.sin(a) * r1)), (1, 0.9, 0.3), 10)
+            buf[..., :3] += g * 0.6 * (1 - seg(age, 0.2, 1.2))
+    if T >= T_8W:
+        k = ease_out(seg(T, T_8W, T_8W + 0.3), 2.5)
+        sign_overlay(buf, cam, wochen_tex(), 1.0, 0, -560, 300 * k, 0.66)
     out = E.finish(buf, int(T * 30), warm=(0.03, 0.015, -0.015), bloom=0.2, bg=(220, 210, 190))
     if T < T_GYM + 0.3:
         out = E.hblur(out, 260 * (1 - seg(T, T_GYM, T_GYM + 0.3)) ** 2)
-    if T_THROW <= T < T_HIT:
-        out = E.zoom_blur(out, 0.25)
-    if T_HIT <= T < T_HIT + 0.08:
-        out = out + (1 - out) * 0.75
-    if T_HIT <= T < T_HIT + 0.6:
-        a = 30 * (1 - seg(T, T_HIT, T_HIT + 0.6))
+    if T_PUNCH <= T < T_PUNCH + 0.05:
+        out = out + (1 - out) * 0.25
+    if T_PUNCH <= T < T_PUNCH + 0.5:
+        a = 22 * (1 - seg(T, T_PUNCH, T_PUNCH + 0.5))
         out = E.shift(out, math.sin(T * 90) * a, math.cos(T * 77) * a, 0, 1.02)
+    if T_CRACK <= T < T_CRACK + 0.25:
+        out = E.zoom_blur(out, 0.15 * (1 - seg(T, T_CRACK, T_CRACK + 0.25)))
     if T > T_HALL - 0.3:
         out = E.hblur(out, 260 * seg(T, T_HALL - 0.3, T_HALL) ** 2)
     return out
 
 
-# ================================================================== Flur am Abend + Abspann
-T_HALL, T_END = 66.95, 79.3
+# ================================================================== Flur am Abend: Pizza, neue Frisur, Abspann
+T_HALL, T_END = 70.55, 81.7
 ZH = DC.ZH
 X_DOOR0, X_DOOR1 = DC.X_DOOR0, DC.X_DOOR1
 X_MOM_H, Z_MOM_H = -330.0, 1150.0
 X_KB_H, Z_KB_H = 60.0, 1080.0
-X_DU_H, Z_DU_H = 420.0, 1000.0
-T_MOM_IN, T_RUHIG, T_ZU, T_TURN = 67.2, 70.5, 72.15, 73.55
-T_EGGS = 77.96
+X_DU_H, Z_DU_H = -620.0, 1060.0
+T_MOM_IN, T_RUHIG, T_PIZZA, T_ALLE, T_OUT0, T_OUT1, T_NEU = 70.75, 75.1, 75.95, 77.38, 78.2, 79.1, 80.5
 
 
-def egg14_tex():
+def pizza_tex(n):
     def mk():
-        im = Image.new("RGBA", (420, 220), (0, 0, 0, 0))
+        im = Image.new("RGBA", (420, 120 + n * 46), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        eg = Image.fromarray((np.clip(egg_tex(), 0, 1) * 255).astype(np.uint8)).resize((200, 133))
-        im.alpha_composite(eg, (0, 40))
-        d.text((200, 10), "x14", font=font("anton", 150), fill=(255, 214, 50), stroke_width=9, stroke_fill=OUT)
+        for k in range(n):
+            y = im.height - 80 - k * 46
+            x = 20 + int(10 * math.sin(k * 1.9))
+            d.rectangle([x, y, x + 360, y + 60], fill=(236, 214, 170), outline=OUT, width=6)
+            d.rectangle([x + 20, y + 18, x + 340, y + 26], fill=(220, 60, 40))
         return tx(im)
-    return static("egg14", mk)
+    return static(("pizza", n), mk)
+
+
+def q_tex():
+    def mk():
+        im = Image.new("RGBA", (200, 220), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.text((40, -10), "?", font=font("anton", 210), fill=(255, 255, 255), stroke_width=10, stroke_fill=OUT)
+        return tx(im)
+    return static("qmark", mk)
 
 
 def hall_cam(T):
-    if T < 68.2:
-        k = ease_io(seg(T, T_HALL, 68.2))
-        return Cam.orbit((lerp(250, 100, k), -450, 1250), lerp(1450, 1250, k), lerp(0.3, 0.1, k), 0.04, 1100)
+    if T < 71.9:
+        k = ease_io(seg(T, T_HALL, 71.9))
+        return Cam.orbit((lerp(250, 0, k), -450, 1250), lerp(1500, 1300, k), lerp(0.3, 0.1, k), 0.04, 1100)
     if T < T_RUHIG - 0.3:
-        k = ease_io(seg(T, 68.2, 68.8))
-        return Cam.orbit((lerp(100, X_MOM_H + 60, k), lerp(-450, -470, k), lerp(1250, Z_MOM_H, k)),
-                         lerp(1250, 850, k), lerp(0.1, -0.2, k), 0.04, 1100)
-    if T < T_TURN:
+        k = ease_io(seg(T, 71.9, 72.4))
+        return Cam.orbit((lerp(0, X_MOM_H + 60, k), lerp(-450, -470, k), lerp(1250, Z_MOM_H, k)),
+                         lerp(1300, 850, k), lerp(0.1, -0.2, k), 0.04, 1100)
+    if T < T_ALLE - 0.2:
         k = ease_out(seg(T, T_RUHIG - 0.3, T_RUHIG), 3)
-        k2 = seg(T, T_RUHIG, T_ZU)
-        kz = ease_out(seg(T, T_ZU, T_ZU + 0.25), 3)
-        return Cam.orbit((lerp(X_MOM_H + 60, X_KB_H, k), lerp(-470, -540, k) - 40 * kz, lerp(Z_MOM_H, Z_KB_H, k)),
-                         lerp(850, 820, k) - 90 * k2 - 260 * kz, lerp(-0.2, -0.1, k), lerp(0.04, 0.0, k), 1100)
+        return Cam.orbit((lerp(X_MOM_H + 60, X_KB_H, k), lerp(-470, -540, k), lerp(Z_MOM_H, Z_KB_H, k)),
+                         lerp(850, 700, k) - 80 * seg(T, T_RUHIG, T_ALLE), lerp(-0.2, 0.05, k), 0.03, 1100)
+    if T < T_NEU - 0.2:
+        k = ease_io(seg(T, T_ALLE - 0.2, T_ALLE + 0.4))
+        k2 = ease_io(seg(T, T_OUT0, T_OUT1))
+        return Cam.orbit((lerp(X_KB_H, 0, k), -480, lerp(Z_KB_H, 1250, k)), lerp(700, 1500, k) + 150 * k2,
+                         lerp(0.05, 0.1, k) - 0.1 * k2, 0.05, 1100)
     if T < T_END:
-        k = ease_io(seg(T, T_TURN, 74.5))
-        k2 = seg(T, 74.5, T_END)
-        return Cam.orbit((X_KB_H, lerp(-580, -560, k), Z_KB_H), lerp(470, 640, k) - 90 * k2, lerp(-0.1, 0.32, k),
-                         lerp(0.0, 0.02, k), 1100)
-    k = ease_io(seg(T, T_END, 82.0))
-    return Cam.orbit((lerp(X_KB_H, 140, k), lerp(-560, -470, k), lerp(Z_KB_H, 1100, k)), lerp(550, 1250, k),
-                     lerp(0.32, 0.08, k), lerp(0.02, 0.05, k), 1100)
+        k = ease_out(seg(T, T_NEU - 0.2, T_NEU + 0.1), 3)
+        return Cam.orbit(((X_DOOR0 + X_DOOR1) / 2 - 60, -560, ZH - 260), lerp(1250, 600, k),
+                         lerp(-0.1, -0.15, k), 0.03, 1100)
+    k = ease_io(seg(T, T_END, 83.5))
+    return Cam.orbit((lerp((X_DOOR0 + X_DOOR1) / 2 - 60, 0, k), lerp(-560, -470, k), lerp(ZH - 260, 1150, k)),
+                     lerp(600, 1350, k), lerp(-0.15, 0.08, k), 0.05, 1100)
 
 
 def sc_hall(T):
@@ -1198,61 +945,72 @@ def sc_hall(T):
                                                                    (X_DOOR1 + 300, -1000, ZH + 500),
                                                                    (X_DOOR1 + 300, 100, ZH + 500),
                                                                    (X_DOOR0 - 300, 100, ZH + 500)], 3))
-    sc.add(ZH, lambda b: E.quad3d(b, cam, DC.hall_wall2(), [(-1500, -BG.FLOOR_H, ZH), (900, -BG.FLOOR_H, ZH),
+    zw = cam.to_cam(((X_DOOR0 + X_DOOR1) / 2, -400, ZH))[2]
+    sc.add(zw, lambda b: E.quad3d(b, cam, DC.hall_wall2(), [(-1500, -BG.FLOOR_H, ZH), (900, -BG.FLOOR_H, ZH),
                                                             (900, 0, ZH), (-1500, 0, ZH)], sc.coc(ZH)))
     sc.planes.append(lambda b: E.plane(b, cam, DC.hall_floor(), (-1500, 0, ZH), (1, 0, 0), (0, 0, -1), dof=sc.dof))
-    a = ease_io(seg(T, 67.0, 67.5)) * 1.45
+    a = ease_io(seg(T, 70.6, 71.1)) * 1.45 * (1 - ease_io(seg(T, 71.6, 72.0))) - \
+        ease_io(seg(T, T_OUT0, T_OUT0 + 0.4)) * 1.45
     hx = X_DOOR1
     fx_, fz_ = hx - 240 * math.cos(a), ZH - 240 * math.sin(a)
-    sc.add(ZH - 120 * math.sin(a), lambda b: E.quad3d(b, cam, DC.door_tex2(), [(fx_, -860, fz_), (hx, -860, ZH),
+    sc.add(zw - 120 * math.sin(a), lambda b: E.quad3d(b, cam, DC.door_tex2(), [(fx_, -860, fz_), (hx, -860, ZH),
                                                                                 (hx, 0, ZH), (fx_, 0, fz_)]))
     # Mama
     if T >= T_MOM_IN - 0.1:
-        k = ease_io(seg(T, T_MOM_IN, 68.2))
+        k = ease_io(seg(T, T_MOM_IN, 71.9))
         mx, mz = lerp(480, X_MOM_H, k), lerp(ZH + 200, Z_MOM_H, k)
-        talk = 67.4 <= T < 69.6 and (T * 6) % 1 < 0.5
-        mp = BG.idle(T, 5, gaze=(1, -0.2) if T > 68.2 else (0, 0),
-                     mouth="open" if talk else ("o" if T > T_ZU else "smile"),
-                     brows="raised" if T > T_ZU else "normal", walk=(T * 2) % 1 if k < 1 else 0, la=(30, -20),
-                     ra=(6, -8))
+        talk = (72.2 <= T < 73.3) and (T * 6) % 1 < 0.5
+        conf = T >= T_OUT1 + 0.2
+        mp = BG.idle(T, 5, gaze=(1, -0.2) if T > 71.9 else (0, 0),
+                     mouth="open" if talk else ("o" if conf else "smile"), brows="raised" if conf else "normal",
+                     walk=(T * 2) % 1 if k < 1 else 0, la=(30, -20), ra=(6, -8))
         actor(sc, MOM, mp, (mx, 0, mz), k=1.0, light=LT_WARM, name="mom", shadow=0.45)
         hp = sc.hands["mom"]["L"]
         prop(sc, DC.bag_tex(), (80, 40), (hp[0], hp[1], hp[2] - 6), scale=0.9, zbias=-3)
-    # du (mit Ball unterm Arm)
-    actor(sc, DU, BG.idle(T, 1, gaze=(-1, 0) if T < T_TURN else (-1, 0.1),
-                          mouth="grin" if T > 69.8 else "flat", brows="raised" if T_ZU < T < 73.3 else "normal",
-                          la=(40, -70)), (X_DU_H, 0, Z_DU_H), k=1.0, light=LT_WARM, name="du")
-    dh = sc.hands["du"]["L"]
-    prop(sc, ball_tex(), (60, 60), (dh[0], dh[1] - 30, dh[2] - 10), scale=1.0, zbias=-6)
-    # Agit
-    talk = (70.45 <= T < 71.2 or 72.1 <= T < 73.1 or 75.5 <= T < 78.6) and (T * 6) % 1 < 0.5
-    ra, la = (15, -15), (15, -15)
-    if T_ZU <= T < 73.2:
-        la = (lerp(15, 50, seg(T, T_ZU, T_ZU + 0.2)), -70)          # Kinn reiben
-    if 77.2 <= T < 78.9:
-        ra = (lerp(15, 95, seg(T, 77.2, 77.4)), lerp(-15, -100, seg(T, 77.2, 77.4)))
+    actor(sc, DU, BG.idle(T, 1, gaze=(1, 0), mouth="grin" if T_ALLE < T < T_OUT1 else
+                          ("o" if T > T_OUT1 + 0.2 else "flat"), brows="raised" if T > T_OUT1 + 0.2 else "normal"),
+          (X_DU_H, 0, Z_DU_H), k=1.0, light=LT_WARM, name="du")
+    # Trymacs
+    out_k = ease_io(seg(T, T_OUT0, T_OUT1))
+    kx = lerp(X_KB_H, (X_DOOR0 + X_DOOR1) / 2, out_k)
+    kz = lerp(Z_KB_H, ZH - 60, out_k)
+    new = T >= T_OUT1 + 0.1
+    talk = (T_RUHIG - 0.05 <= T < T_RUHIG + 0.5 or 75.9 <= T < 76.8) and (T * 6) % 1 < 0.5
+    ra = (15, -15)
+    if T_PIZZA - 0.1 <= T < 77.3:
+        ra = (150, -150)
     if T >= T_END + 0.4:
         ra = (lerp(15, 160, ease_out(seg(T, T_END + 0.4, T_END + 0.7))), -20 + 25 * math.sin(T * 9))
-    ip = BG.idle(T, 6, gaze=(-1, 0) if T < T_RUHIG - 0.3 else ((0, 0) if T < T_TURN else (0, 0.05)),
-                 mouth="open" if talk else ("smile" if T > T_END or 78.6 < T else "flat"),
-                 brows="raised" if T_ZU <= T < 73.3 else "normal", ra=ra, la=la)
-    actor(sc, KAB, ip, (X_KB_H, 0, Z_KB_H), k=1.0, light=LT_WARM, name="kab", shadow=0.5)
+    ip = BG.idle(T, 6, gaze=(-1, 0) if T < T_RUHIG - 0.3 else ((0, 0) if not new else (-1, 0.05)),
+                 mouth="open" if talk else ("grin" if new else "smile" if T > T_ALLE else "flat"),
+                 brows="normal", ra=ra, la=(15, -15), walk=(T * 2) % 1 if 0 < out_k < 1 else 0)
+    actor(sc, TRYN if new else KAB, ip, (kx, 0, kz), k=1.0, light=LT_WARM, name="kab", shadow=0.5)
+    if T_PIZZA - 0.1 <= T < 77.3:
+        hp = sc.hands["kab"]["R"]
+        prop(sc, D.phone_tex(True), (20, 35), (hp[0], hp[1] - 10, hp[2] - 10), scale=1.4, zbias=-8)
+    if T >= T_ALLE:
+        k = ease_out(seg(T, T_ALLE, T_ALLE + 0.3), 2.5)
+        n = min(12, 3 + int((T - T_ALLE) * 14))
+        prop(sc, pizza_tex(n), (210, 120 + n * 46), (lerp(-1500, -930, k), 0, 1000), scale=0.8, yaw=0.0, follow=0.0)
     buf = sc.render()
     lp, lz = cam.proj((-1500 + 300 + 800, -BG.FLOOR_H + 340, ZH - 5))
     if lz > 50:
         E.glow(buf, lp[0], lp[1], 1000 * cam.f / lz, (255, 200, 120), 0.4)
+    if T_ALLE <= T < T_OUT0:
+        k = ease_out(seg(T, T_ALLE, T_ALLE + 0.25), 2.5)
+        sign_overlay(buf, cam, label_tex("pizza", "PIZZA FÜR ALLE", size=110, w=760), 1 - seg(T, T_OUT0 - 0.3, T_OUT0),
+                     0, -600, 260 * k, 0.3)
+    if T_OUT1 + 0.2 <= T < T_END:
+        for j, (x, t0) in enumerate(((-260, T_OUT1 + 0.25), (-120, T_OUT1 + 0.45))):
+            k = ease_out(seg(T, t0, t0 + 0.25), 2.5)
+            sign_overlay(buf, cam, q_tex(), 1.0, x + 20 * math.sin(T * 3 + j), -380, 110 * k, 1.1)
+    if T_NEU <= T < T_END:
+        k = ease_out(seg(T, T_NEU, T_NEU + 0.25), 2.5)
+        sign_overlay(buf, cam, label_tex("frisur", "NEUE FRISUR", size=120, w=700), 1.0, 0, -600, 250 * k, 0.33)
     rr = cam.R.T @ np.array([1.0, 0, 0])
     uu = cam.R.T @ np.array([0, 1.0, 0])
-    # „x14“ Eier
-    if T_EGGS - 0.1 <= T < T_END:
-        k = ease_out(seg(T, T_EGGS - 0.1, T_EGGS + 0.25), 2.5)
-        a = 1 - seg(T, T_END - 0.3, T_END)
-        c = cam.C + cam.fwd() * 1000 + rr * 150 + uu * -560
-        sz = 230 * k
-        E.quad3d(buf, cam, egg14_tex(), [c - rr * sz - uu * sz * 0.52, c + rr * sz - uu * sz * 0.52,
-                                         c + rr * sz + uu * sz * 0.52, c - rr * sz + uu * sz * 0.52], 0, a)
     if T >= T_END:
-        for j, (kind, t0) in enumerate((("save", 79.36), ("share", 80.8))):
+        for j, (kind, t0) in enumerate((("save", T_END + 0.05), ("share", 83.35))):
             if T >= t0:
                 k = ease_out(seg(T, t0, t0 + 0.45), 2.5)
                 th = (1 - k) * 4 * math.pi + 0.25 * math.sin((T - t0) * 2)
@@ -1261,8 +1019,8 @@ def sc_hall(T):
     out = E.finish(buf, int(T * 30), warm=(0.05, 0.02, -0.02), bloom=0.25, bg=(60, 40, 50))
     if T < T_HALL + 0.3:
         out = E.hblur(out, 260 * (1 - seg(T, T_HALL, T_HALL + 0.3)) ** 2)
-    if T_ZU <= T < T_ZU + 0.25:
-        out = E.zoom_blur(out, 0.15 * (1 - seg(T, T_ZU, T_ZU + 0.25)))
+    if T_NEU <= T < T_NEU + 0.25:
+        out = E.zoom_blur(out, 0.15 * (1 - seg(T, T_NEU, T_NEU + 0.25)))
     if T > TOTAL - 0.9:
         out = out * (1 - seg(T, TOTAL - 0.9, TOTAL - 0.1))
     return out
@@ -1353,40 +1111,39 @@ def audio(work):
     # --- Roulette
     D.reel_sfx(add, A, KS, tt, sweep, ding)
     # --- Küche
+    add(A.whoosh(0.3), T_KIT, 0.4)
     for k in range(3):
-        add(tone(1000, 0.12, 0.25, 2), T_KIT + 0.2 + k * 0.2)
-    add(sizzle(T_TABLE - 17.4), 17.4, 1.0)
-    per = (T_EGG1 - T_EGG0) / 11
-    for j in range(12):
-        add(pop(), T_EGG0 + j * per, 0.55)
-        add(tone(600 + j * 60, 0.15, 0.12, 12), T_EGG0 + j * per + 0.3)
-    add(A.whoosh(0.3), T_TABLE - 0.15, 0.6)
-    add(A.whoosh(0.3), T_TOAST, 0.4)
-    add(tone(300, 0.2, 0.2, 10), T_TOAST + 0.3)
-    for k, f in enumerate((392, 370, 349)):
-        add(wah(f, 0.28), 21.85 + k * 0.28, 0.9)
-    add(ding(), 24.1, 0.5)
-    add(sparkle(), 24.1, 0.9)
+        add(tone(330 - k * 60, 0.25, 0.3, 4), T_WLAN + k * 0.18)
+    add(A.whoosh(0.25), T_GRAB, 0.4)
+    for k in range(6):
+        add(tone(1400, 0.07, 0.12, 20), 19.6 + k * 0.15)
+    add(A.tick(), T_CLOCK, 0.6)
+    add(A.whoosh(0.3), T_CLOCK, 0.4)
+    for k in range(4):
+        add(tone(880, 0.35, 0.22, 3) + 0, T_RING + k * 0.5)
+        add(tone(1100, 0.35, 0.15, 3), T_RING + k * 0.5 + 0.12)
+    add(ding(), T_OK, 0.6)
+    add(sparkle(), T_OK, 0.9)
     add(A.whoosh(0.35), T_BUS - 0.25, 0.7)
     # --- Bus
-    x = tt(35.4 - T_BUS)
+    x = tt(T_LIKE - T_BUS)
     env = np.array([bus_speed(T_BUS + i / SR) / 900 for i in range(0, len(x), 441)])
     env = np.repeat(env, 441)[:len(x)]
-    rumble = KS.lowpass(A.noise(len(x)), 160) * (0.4 + 0.9 * env) * 1.2
-    add(rumble, T_BUS)
-    add(sweep(500, 200, 0.8, 0.1), 29.0)
+    add(KS.lowpass(A.noise(len(x)), 160) * (0.35 + 0.9 * env) * 1.2, T_BUS)
     add(KS.lowpass(A.noise(int(0.45 * SR)), 3000) * np.exp(-tt(0.45) * 6) * 0.35, T_DOOR_O)
     steps(T_ENTER0, T_ENTER1, 0.3, 0.5)
-    add(KS.thud(), T_ENTER1, 0.9)
-    add(A.boom(45, 0.9), T_ENTER1, 0.5)
-    add(sweep(300, 180, 0.6, 0.1), T_ENTER1)
-    add(A.whoosh(0.2), T_LOOK0, 0.3)
-    add(A.whoosh(0.2), T_LOOK0 + 0.45, 0.3)
-    for k in range(7):
-        add(step(0.7), T_UP + k * 0.015, 0.4)
-    add(pop(), T_UP, 0.9)
-    add(A.whoosh(0.35), T_UP, 0.5)
-    add(ding(), 34.35, 0.4)
+    add(KS.thud(), T_ENTER1, 0.6)
+    add(A.whoosh(0.2), 28.6, 0.3)
+    steps(T_WALK0, T_WALK1, 0.3, 0.45)
+    add(A.whoosh(0.4), T_CARD - 0.15, 0.6)
+    add(sparkle(), T_CARD, 1.0)
+    add(sweep(400, 1600, 0.5, 0.12), T_CARD)
+    for k in range(5):
+        add(tone(1800 + k * 300, 0.1, 0.1, 14), T_EURO + k * 0.07)
+    add(pop(), T_EURO, 0.8)
+    add(pop(), T_JEANS, 0.7)
+    add(ding(), T_FREE, 0.6)
+    add(KS.lowpass(A.noise(int(0.45 * SR)), 3000) * np.exp(-tt(0.45) * 6) * 0.3, 36.5)
     add(A.whoosh(0.35), T_LIKE - 0.25, 0.7)
     # --- Like
     add(pop(), T_LIKE + 0.15, 0.8)
@@ -1397,57 +1154,60 @@ def audio(work):
     add(A.whoosh(0.4), T_YARD - 0.3, 0.8)
     # --- Schulhof
     add(bell2(), T_YARD + 0.1, 1.0)
-    steps(40.1, 41.4, 0.22, 0.4)
-    add(A.whoosh(0.25), T_GRAB - 0.2, 0.6)
-    add(KS.thud(), T_GRAB, 0.4)
-    add(A.whoosh(0.25), 45.6, 0.6)
-    steps(47.2, 47.9, 0.3, 0.5)
-    add(KS.heartbeat(2, 70, 0.5), 46.0)
-    add(A.tick(), T_TAP, 1.0)
-    add(A.boom(38, 1.6), T_TAP + 0.02, 0.9)
-    add(KS.drone(0.8, 40), T_TAP + 0.05, 0.4)
-    add(sweep(400, 120, 0.8, 0.12), T_SIT0)
-    add(KS.thud(), T_SIT1, 0.6)
-    for k in range(int((T_LAPSE1 - T_LAPSE0) / 0.12)):
-        add(A.tick(), T_LAPSE0 + k * 0.12, 0.3)
-    add(sweep(300, 1200, T_LAPSE1 - T_LAPSE0, 0.08), T_LAPSE0)
-    for k in range(4):
-        add(bell2(0.25), T_LAPSE0 + 0.3 + k * (T_LAPSE1 - T_LAPSE0 - 0.5) / 4, 0.5)
-    steps(54.6, 55.4, 0.2, 0.4)
-    add(pop(), T_BALLBACK, 0.6)
-    add(pop(), T_BROT, 0.6)
-    add(ding(), T_BROT + 0.1, 0.4)
+    steps(T_RUN0, T_RUN1, 0.17, 0.55)
+    add(KS.heartbeat(2, 80, 0.5), 42.6)
+    steps(T_STEP0, T_STEP1, 0.3, 0.5)
+    add(A.whoosh(0.2), T_BALL, 0.4)
+    add(A.whoosh(0.3), T_CHECK - 0.25, 0.8)
+    add(A.punch(), T_CHECK, 1.0)
+    add(A.boom(36, 1.6), T_CHECK, 0.9)
+    add(KS.thud(), T_LIE, 0.7)
+    add(KS.drone(0.8, 40), T_CHECK + 0.05, 0.3)
+    add(KS.lowpass(A.noise(int(0.12 * SR)), 5000) * np.exp(-tt(0.12) * 30) * 0.6, T_FLASH)
+    add(tone(2400, 0.1, 0.15, 20), T_FLASH + 0.02)
+    steps(T_B2_IN, T_B2_IN + 0.8, 0.27, 0.4)
+    add(pop(), T_PHONE, 0.6)
+    add(A.whoosh(0.25), T_PHONE, 0.3)
+    add(KS.drone(1.0, 55), T_VATER, 0.35)
+    for k in range(2):
+        add(tone(440, 0.8, 0.12, 1.5), T_VATER + 0.4 + k * 1.0)
     add(A.whoosh(0.35), T_GYM - 0.25, 0.7)
     # --- Turnhalle
     add(whistle(0.6), T_GYM + 0.3, 1.0)
-    add(whistle(0.3), 61.5, 0.8)
-    add(A.whoosh(0.3), T_THROW0, 0.4)
-    add(A.whoosh(0.5), T_THROW - 0.05, 1.0)
-    add(sweep(1800, 600, T_HIT - T_THROW, 0.2), T_THROW)
-    add(A.punch(), T_HIT, 1.0)
-    add(A.boom(30, 1.8), T_HIT, 1.0)
-    add(crumble(), T_HIT + 0.05, 0.9)
-    add(KS.drone(1.0, 42), T_HIT + 0.1, 0.4)
-    add(KS.thud(), T_HIT + 0.4, 0.4)
+    add(A.whoosh(0.3), 61.9, 0.4)
+    add(KS.thud(), T_GLOVE, 0.4)
+    add(A.whoosh(0.4), T_WIND, 0.5)
+    add(sweep(300, 900, T_PUNCH - T_WIND, 0.08), T_WIND)
+    add(A.punch(), T_PUNCH, 1.0)
+    add(A.boom(34, 1.4), T_PUNCH, 0.8)
+    add(KS.thud(), T_PUNCH + 0.02, 0.6)
+    add(tone(90, 0.6, 0.2, 5), 65.3)
+    add(crumble(0.35) * 0.6, T_CRACK)
+    add(tone(2200, 0.5, 0.15, 6), T_CRACK)
+    add(sweep(900, 250, 0.9, 0.18), T_CRACK + 0.05)
+    for k, f in enumerate((392, 370, 349, 330)):
+        add(wah(f, 0.3), T_8W + 0.2 + k * 0.3, 0.9)
     add(A.whoosh(0.35), T_HALL - 0.25, 0.7)
     # --- Flur + Abspann
-    add(sweep(260, 420, 0.5, 0.08), 67.0)
-    steps(T_MOM_IN, 68.2, 0.27, 0.4)
+    add(sweep(260, 420, 0.5, 0.08), 70.6)
+    steps(T_MOM_IN, 71.9, 0.27, 0.4)
     add(A.whoosh(0.25), T_RUHIG - 0.3, 0.4)
-    add(A.whoosh(0.2), T_ZU, 0.5)
-    add(KS.drone(0.8, 55), T_ZU, 0.3)
-    add(A.whoosh(0.3), T_TURN, 0.5)
-    add(pop(), T_EGGS, 0.9)
-    add(ding(), T_EGGS + 0.05, 0.5)
-    for t0 in (79.36, 80.8):
+    add(pop(), T_PIZZA, 0.6)
+    for k in range(9):
+        add(KS.thud(), T_ALLE + 0.07 + k * 0.07, 0.25)
+    add(ding(), T_ALLE + 0.1, 0.5)
+    steps(T_OUT0, T_OUT1, 0.3, 0.45)
+    add(A.whoosh(0.3), T_NEU, 0.6)
+    add(sparkle(), T_NEU, 0.9)
+    for t0 in (T_END + 0.05, 83.35):
         add(pop(), t0, 0.9)
         add(A.whoosh(0.35), t0, 0.4)
     # --- Musik
     mus = A.music(TOTAL)
     xx = np.arange(n) / SR
     g = np.full(n, 0.42)
-    for a, b, gg in ((D.T_KH0, D.T_KH, 0.22), (T_TAP - 0.6, T_TAP + 0.8, 0.12), (T_THROW0, T_HIT + 0.6, 0.18),
-                     (21.8, 22.7, 0.25)):
+    for a, b, gg in ((D.T_KH0, D.T_KH, 0.22), (T_CHECK - 0.4, T_CHECK + 0.8, 0.15), (T_WIND, T_PUNCH + 0.6, 0.18),
+                     (T_VATER, T_GYM, 0.25), (T_CRACK, T_CRACK + 1.0, 0.2)):
         g = np.where((xx >= a) & (xx < b), gg, g)
     g *= np.minimum(1, (TOTAL - xx) / 1.2)
     out = np.tanh((sfx * 0.85 + mus * g) * 0.95) * 0.85
@@ -1470,11 +1230,13 @@ SHOTS = [
     (T_GYM, "gym", sc_gym),
     (T_HALL, "hall", sc_hall),
 ]
-RED_WORDS = {"bodyguard", "fast.", "kabayel.", "schmeling.", "zwölf", "eier.", "toast.", "zuerst.", "bus.",
-             "auf.", "like", "passiert,", "ball", "papa", "nichts.", "bauch.", "sitzen.", "stunde.", "pausenbrot",
-             "völkerball.", "fenster", "ruhig.", "vierzehn", "speicher", "braucht."}
-FIX = {"Glücksrat": "Glücksrad", "Ilya": "Ilia", "Caballel.": "Kabayel.", "Mutter.": "Mutter:",
-       "lacht.": "lacht:", "sagt,": "sagt:"}
+RED_WORDS = {"bodyguard", "fast.", "zwölf", "eier.", "trymacs.", "pizzabote.", "kampfgewicht.", "wlan", "weg.",
+             "telekom", "persönlich.", "bus.", "fahrkarte.", "pokémon-karte", "40.000", "twitch-streamer.", "euro.", "jeanshose.",
+             "gratis.", "like", "passiert,", "bodycheck.", "foto.", "papa", "vater", "boxen.", "schlag.",
+             "hand", "zocken.", "ruhig.", "pizza.", "alle.", "keiner.", "frisur.", "speicher", "braucht."}
+FIX = {"Glücksrat": "Glücksrad", "Habib?": "Khabib?", "Trimax": "Trymacs", "Trimax.": "Trymacs.",
+       "Trimax,": "Trymacs,", "rufe": "ruf", "Ist": "Isst", "Mutter.": "Mutter:", "lacht.": "lacht:",
+       "sagt,": "sagt:", "Handy.": "Handy:"}
 
 
 def load_words():
@@ -1482,7 +1244,7 @@ def load_words():
     merged = []
     for w in raw:
         w = dict(w)
-        if merged and (w["w"].startswith("N97") or (merged[-1]["w"] == "Völker" and w["w"].startswith("ball"))):
+        if merged and (w["w"].startswith("-") or w["w"].startswith(".000")):
             merged[-1]["w"] += w["w"]
             merged[-1]["e"] = w["e"]
             continue
@@ -1492,8 +1254,10 @@ def load_words():
         s = FIX.get(w["w"], w["w"])
         if s == "7":
             s = "Sieben"
-        if s == "14":
-            s = "vierzehn"
+        if s == "2":
+            s = "Zwei"
+        if s == "8":
+            s = "Acht"
         out.append({"w": s, "t0": w["s"], "t1": w["e"], "red": s.lower() in RED_WORDS or
                     s.lower().rstrip(".,!?:") + "." in RED_WORDS})
     return out
