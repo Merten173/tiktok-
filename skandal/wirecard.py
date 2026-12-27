@@ -20,6 +20,9 @@ FPS = 30
 SUB = 54
 BPM = 120
 BEAT = 60.0 / BPM
+PULSE_P = 1.2     # Sekunden pro Puls (Hintergrund + Text)
+PULSE_A = 0.45    # Stärke des Pulses
+BEAT_ZOOM = 0.0   # zusätzliches Mitpumpen des Bildes pro Puls
 
 # (Beats, Art, Daten)
 #  art: text | num | photo | dark
@@ -126,11 +129,12 @@ def frame(work, T):
     dur = DURS[i]
     lt = T - t0
     k = lt / dur
-    bp = (lt / 1.2) % 1.0
-    pulse = 0.55 + 0.45 * math.exp(-bp * 5)
+    bp = (T / PULSE_P) % 1.0 if PULSE_P < 1.0 else (lt / PULSE_P) % 1.0
+    pulse = (1 - PULSE_A) + PULSE_A * math.exp(-bp * 5)
+    bz = 1.0 + BEAT_ZOOM * math.exp(-bp * 7)
     seed = int(T * FPS)
     punch = 1.0 + 0.16 * (1 - ease_out(lt / 0.22))  # Reinzoomen beim Schnitt
-    drift = 1.0 + 0.035 * k
+    drift = (1.0 + 0.035 * k) * bz
     jit = 0.0
     if lt < 0.12:
         jit = 1.0
@@ -149,7 +153,7 @@ def frame(work, T):
         if kind == "photo":
             box = (1080, 1000)
             ph = photo(work, D["img"], box, D.get("focus", (0.5, 0.4)))
-            zz = 1.0 + 0.07 * k
+            zz = (1.0 + 0.07 * k) * bz
             pim = Image.fromarray(np.clip(ph, 0, 255).astype(np.uint8)).resize(
                 (int(box[0] * zz), int(box[1] * zz)), Image.BILINEAR)
             ox = int((pim.width - box[0]) / 2); oy = int((pim.height - box[1]) / 2)
