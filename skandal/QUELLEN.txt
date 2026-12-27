@@ -8,3 +8,9 @@ Staatsanwaltschaft fordert 13 Jahre (Dezember 2026).
 
 El Chapo (elchapo.py): Fotos vom Nutzer geliefert (Polizeifoto, Auslieferung 2017, MCC New York, Fluchttunnel,
 Dollarschein, Flagge Mexiko, Karte bpb/mr-kartographie CC BY-NC-ND 4.0).
+
+FTX (ftx_elevenlabs.txt): Fotos vom Nutzer geliefert (Kurs-Crash, Bitcoin, SBF/Ellison, SBF-Portrait, FTX-Logo,
+SBF am Trading-Platz, FTX-Arena). Zusätzlich Wikimedia Commons: "Sam Bankman-Fried at MDC Brooklyn (cropped).jpg",
+"MIT Bitcoin Expo 2022 - Sam Bankman.png", "Sam Bankman-Fried (cropped).png" (Lizenz/Urheber auf der Commons-Seite prüfen).
+Fakten: FTX-Pleite 11.11.2022 (CoinDesk-Bericht 2.11.), Festnahme Bahamas 12.12.2022, Schuldspruch 7 Punkte 2.11.2023,
+Urteil 25 Jahre 28.3.2024.
