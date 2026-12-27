@@ -354,7 +354,7 @@ def s_rain(t, u, T):
              amp=0.8)
     W["flag"].rotation_euler = (0, 0, 0.6 * math.sin(t * 6))
     kk = sm(u / T)
-    cam(lerpv((9, -16, 5.5), (7.5, -14, 4.8), kk), (0, -1, 2.6), 26)
+    cam(lerpv((7.9, -14.5, 5.0), (6.9, -13.1, 4.6), kk), (0, -1, 2.6), 26)
 
 
 def s_bus_mia(t, u, T):
