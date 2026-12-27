@@ -1172,7 +1172,9 @@ def audio(work):
         return (np.sin(2 * np.pi * 880 * x) + 0.6 * np.sin(2 * np.pi * 1100 * x)) * am * 0.12
 
     def slam():
-        return A.punch() * 0.8 + KS.thud() * 0.6
+        p_, t_ = A.punch(), KS.thud()
+        m = max(len(p_), len(t_))
+        return np.pad(p_, (0, m - len(p_))) * 0.8 + np.pad(t_, (0, m - len(t_))) * 0.6
 
     # --- Roulette: Ticks beim Durchlaufen der Plätze
     last = 0
