@@ -209,7 +209,7 @@ def plata(lt, hl=None):
     d.ellipse([cx1 - r, cy - r, cx1 + r, cy + r], fill=(200, 200, 210, a1), outline=INK + (255,), width=10)
     if k > 0.5:
         _ct(d, cx1, cy - 80, "$", 150, INK + (a1,))
-    bh = 380 * k
+    bh = 100 + 280 * k
     d.rounded_rectangle([cx2 - 70, cy - bh / 2 + 80, cx2 + 70, cy + bh / 2], radius=10, fill=(200, 150, 60, a2),
                         outline=INK + (255,), width=8)
     d.pieslice([cx2 - 70, cy - bh / 2 - 40, cx2 + 70, cy - bh / 2 + 200], 180, 360, fill=(150, 90, 60, a2),
