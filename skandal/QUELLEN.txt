@@ -28,3 +28,7 @@ Fakten:
   Forbes-Liste sieben Jahre: https://themobmuseum.org/?p=23209
   Nilpferde (4 Tiere, heute ca. 180–215): https://www.livescience.com/animals/land-mammals/pablo-escobars-cocaine-hippos-top-200-twice-as-many-as-we-thought
   Allgemein, Avianca 203, La Catedral, Tod 2.12.1993: https://en.wikipedia.org/wiki/Pablo_Escobar
+
+OneCoin (onecoin.py)
+- fbi.jpg, ruja.jpg, ruja2.jpg: Wikimedia Commons, „Ruja Ignatova FBI.jpg“ – FBI-Fahndungsplakat (Werk der US-Bundesregierung, gemeinfrei); ruja/ruja2 sind Ausschnitte daraus.
+- Fakten: FBI Ten Most Wanted (Ruja Ignatova, seit 2022; Belohnung bis 5 Mio. $ laut US-Außenministerium), Urteil gegen Mitgründer Sebastian Greenwood (20 Jahre, 2023), Festnahme Konstantin Ignatov (Los Angeles, 2019), BBC „The Missing Cryptoqueen“.
