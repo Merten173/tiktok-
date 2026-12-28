@@ -144,7 +144,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
     s = dict(skin=SKIN["light"], hair="buzz", hair_col=(34, 26, 22), beard="full", beard_col=(34, 26, 22),
              outfit="jumpsuit", cloth=(232, 112, 34), number="", build=1.0, ears="normal", hat=None,
              brow_col=None, tattoo=None, eye_col=(70, 46, 30), jaw=1.0, face_w=1.0, nose="normal",
-             shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240))
+             shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240), pants=(50, 60, 90))
     s.update(spec)
     c = Cv(px_h, crop_u, ss)
     skin = s["skin"]
@@ -159,6 +159,11 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.put(legs, s["cloth"], sdir=(-1, 0), sdist=4)
         c.line([(cx - 14 * b, 172), (cx - 8 * b, 170)], 0.8, dk(s["cloth"], 0.7))
         c.line([(cx + 9 * b, 168), (cx + 15 * b, 171)], 0.8, dk(s["cloth"], 0.7))
+    elif s["outfit"] in ("casual", "shirt", "dress"):
+        legs = c.mask([("poly", [(cx - 23 * b, 138), (cx - 1, 138), (cx - 3, 200), (cx - 21 * b, 200)]),
+                       ("poly", [(cx + 1, 138), (cx + 23 * b, 138), (cx + 21 * b, 200), (cx + 3, 200)])], 0.6)
+        c.put(legs, s["pants"], sdir=(-1, 0), sdist=4)
+        c.line([(cx - 12 * b, 172), (cx - 7 * b, 170)], 0.7, dk(s["pants"], 0.7))
     else:
         legs = c.mask([("poly", [(cx - 21 * b, 150), (cx - 3, 150), (cx - 5, 198), (cx - 19 * b, 198)]),
                        ("poly", [(cx + 3, 150), (cx + 21 * b, 150), (cx + 19 * b, 198), (cx + 5, 198)])], 0.6)
@@ -233,6 +238,26 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
             c.put(pt, (238, 236, 228), shade=0, lw=1)
             if font:
                 c.text((cx + 14, 116.6), s["number"], 7.6, (20, 20, 24), font)
+    elif s["outfit"] in ("casual", "shirt", "dress"):
+        tp = torso_pts if s["outfit"] != "dress" else torso_pts[:4] + [(cx + 31 * b, 160), (cx - 31 * b, 160)]
+        tm = c.mask([("poly", tp)], 1.2)
+        c.put(tm, s["cloth"], sdir=(-1, -0.3), sdist=5)
+        col2 = dk(s["cloth"], 0.75)
+        neck = c.mask([("ell", cx, 76, 10, 6)], 0.3)
+        c.put(neck, skin, shade=0.75, sdir=(0, -1), sdist=3, lw=1)
+        if s["outfit"] == "shirt":
+            coll = c.mask([("poly", [(cx - 11, 74), (cx, 84), (cx - 5, 89), (cx - 13, 80)]),
+                           ("poly", [(cx + 11, 74), (cx, 84), (cx + 5, 89), (cx + 13, 80)])], 0.2)
+            c.put(coll, (250, 250, 250), shade=0, lw=1)
+            for yy in (96, 108, 120, 132):
+                c.ell(cx, yy, 1.1, 1.1, col2)
+            bt = c.mask([("poly", [(cx - 9, 80), (cx, 84), (cx - 9, 88)]), ("poly", [(cx + 9, 80), (cx, 84), (cx + 9, 88)])])
+            c.put(bt, (20, 20, 24), shade=0, lw=1)
+            c.line([(cx, 86), (cx, 140)], 0.6, col2)
+        c.line([(cx - 25 * b, 128), (cx - 18 * b, 132)], 0.7, col2)
+        c.line([(cx + 18 * b, 130), (cx + 25 * b, 126)], 0.7, col2)
+        if s["outfit"] == "casual" and s["number"]:
+            c.ell(cx, 104, 9, 9, dk(s["cloth"], 0.8))
     else:
         tm = c.mask([("poly", torso_pts)], 1.2)
         c.put(tm, skin, sdir=(-1, -0.3), sdist=5)
@@ -254,6 +279,10 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
 
     # ---------------- Kopf
     fw = 27 * s["face_w"]
+    if s["hair"] == "long":
+        lh = c.mask([("ell", 70, 40, fw + 7, 33), ("rr", 70 - fw - 7, 40, 70 + fw + 7, 92, 10)], 1.0)
+        c.put(lh, s["hair_col"], shade=0.75, sdir=(-1, -1), sdist=4)
+        c.texture(lh, [dk(s["hair_col"], 0.6), mix(s["hair_col"], (255, 255, 255), 0.2)], 260, 9, 0.5, seed + 21, angle=(80, 100))
     jaw = s["jaw"]
     hy = 40.0
     ear_y = hy + 6
@@ -305,6 +334,14 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.fill(tm, (246, 242, 232))
         for i in range(-2, 3):
             c.line([(cx + i * 2.4, my - 1.8), (cx + i * 2.4, my + 1)], 0.35, (150, 140, 130))
+    elif expr in ("happy", "shout"):
+        mm = c.mask([("ell", cx, my + 0.5, 7.5, 4.6 if expr == "happy" else 5.8), ("sub", [("rr", cx - 9, my - 9, cx + 9, my - 0.2 if expr == "happy" else my - 5, 1)])])
+        c.put(mm, (90, 24, 28), shade=0, lw=1)
+        c.fill(ImageChops.multiply(mm, c.mask([("rr", cx - 8, my - 1, cx + 8, my + 1.4, 0)])), (246, 242, 232))
+        c.fill(ImageChops.multiply(mm, c.mask([("ell", cx, my + 5.5, 4.5, 2.4)])), (220, 90, 100))
+    elif expr in ("shock", "ko"):
+        mm = c.mask([("ell", cx, my + 1, 3.4, 3.8 if expr == "shock" else 1.8)])
+        c.put(mm, (90, 24, 28), shade=0, lw=1)
     elif expr == "smirk":
         lm = c.mask([("ell", cx, my + 1.4, 5.5, 2.0)])
         c.fill(lm, dk(skin, 0.78))
@@ -333,6 +370,10 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
     ey = hy + 4
     for sx in (-1, 1):
         ex = cx + sx * 10.5
+        if expr == "ko":
+            c.line([(ex - 4, ey - 3.5), (ex + 4, ey + 3.5)], 1.6)
+            c.line([(ex - 4, ey + 3.5), (ex + 4, ey - 3.5)], 1.6)
+            continue
         c.ell(ex, ey + 4, 6.2, 1.6, dk(skin, 0.86))  # Augenring
         c.ell(ex, ey, 5.6, 4.4, (250, 248, 242), outline=OUT, ow=0.9)
         ic = s["eye_col"]
@@ -342,7 +383,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.ell(ex + sx * -0.6, ey + 0.4, 1.4, 1.5, (18, 14, 14) if not glow else (255, 230, 160))
         c.ell(ex + sx * -0.6 + 1.0, ey - 0.8, 0.8, 0.8, (255, 255, 255))
         # Oberlid
-        lid = 25 if expr != "angry" else 0
+        lid = 25 if expr not in ("angry", "shout") else 0
         c.arc(ex, ey + 0.2, 5.8, 4.6, 190 + lid * (sx < 0), 350 - lid * (sx > 0), 1.4)
         if expr == "angry":
             lm = c.mask([("poly", [(ex - 6.5, ey - 5.5), (ex + 6.5, ey - 5.5),
@@ -353,8 +394,10 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
     bc = s["brow_col"] or s["hair_col"]
     for sx in (-1, 1):
         x_in, x_out = cx + sx * 4, cx + sx * 17
-        if expr == "angry":
+        if expr in ("angry", "shout"):
             yi, yo = ey - 4.5, ey - 10
+        elif expr in ("shock", "happy", "ko"):
+            yi, yo = ey - 11, ey - 10
         else:
             yi, yo = ey - 8, ey - 8.5
         bm2 = c.mask([("poly", [(x_in, yi), (x_out, yo - 1), (x_out + sx * 1, yo + 1.6), (x_in, yi + 3.4)])], 0.4)
