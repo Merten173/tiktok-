@@ -333,11 +333,11 @@ def needle_img():
         im = Image.new("RGBA", (200, 260), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         px, py = 100, 60
-        d.polygon([(px - 30, py), (px + 30, py), (px + 6, py + 112), (px, py + 128), (px - 6, py + 112)],
+        d.polygon([(px - 30, py), (px + 30, py), (px + 6, py + 158), (px, py + 176), (px - 6, py + 158)],
                   fill=(20, 16, 14), outline=None)
-        d.polygon([(px - 24, py), (px + 24, py), (px + 4, py + 106), (px, py + 118), (px - 4, py + 106)],
+        d.polygon([(px - 24, py), (px + 24, py), (px + 4, py + 152), (px, py + 166), (px - 4, py + 152)],
                   fill=(225, 30, 36))
-        d.polygon([(px - 24, py), (px - 4, py), (px - 2, py + 106), (px - 4, py + 106)], fill=(255, 110, 100))
+        d.polygon([(px - 24, py), (px - 4, py), (px - 2, py + 152), (px - 4, py + 152)], fill=(255, 110, 100))
         d.ellipse([px - 42, py - 42, px + 42, py + 42], fill=(20, 16, 14))
         d.ellipse([px - 36, py - 36, px + 36, py + 36], fill=(236, 186, 64))
         d.ellipse([px - 26, py - 30, px + 18, py + 10], fill=(255, 230, 150))

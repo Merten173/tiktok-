@@ -95,7 +95,7 @@ def cell_img(spec, name, num, fnt_anton, seed=0, glow=0.0):
     im.alpha_composite(fig, (fx, fy))
     # Namensschild an Ketten
     pw, ph = 380, 96
-    px, py = CW // 2 - pw // 2, CY0 - 160
+    px, py = CW // 2 - pw // 2, CY0 - 122
     for cxp in (px + 50, px + pw - 50):
         for k in range(5):
             dr.ellipse([cxp - 7, py - 80 + k * 16, cxp + 7, py - 66 + k * 16], outline=(110, 114, 124), width=3)
