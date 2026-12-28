@@ -139,11 +139,12 @@ FONT = None
 
 
 # ------------------------------------------------------------------ Figur
-def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None, ss=SS):
+def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None, ss=SS, arms=None):
+    arms = arms or {}
     s = dict(skin=SKIN["light"], hair="buzz", hair_col=(34, 26, 22), beard="full", beard_col=(34, 26, 22),
              outfit="jumpsuit", cloth=(232, 112, 34), number="", build=1.0, ears="normal", hat=None,
              brow_col=None, tattoo=None, eye_col=(70, 46, 30), jaw=1.0, face_w=1.0, nose="normal",
-             shorts=(200, 30, 30))
+             shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240))
     s.update(spec)
     c = Cv(px_h, crop_u, ss)
     skin = s["skin"]
@@ -163,28 +164,50 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
                        ("poly", [(cx + 3, 150), (cx + 21 * b, 150), (cx + 19 * b, 198), (cx + 5, 198)])], 0.6)
         c.put(legs, skin, sdir=(-1, 0), sdist=4)
     boots = c.mask([("rr", cx - 24 * b, 196, cx - 1, 211, 4), ("rr", cx + 1, 196, cx + 24 * b, 211, 4)])
-    c.put(boots, (34, 32, 38), shade=0.6, hl=(120, 120, 130))
+    if s["outfit"] == "fight":
+        c.put(boots, skin, shade=0.8, sdir=(0, -1), sdist=3)
+    else:
+        c.put(boots, (34, 32, 38), shade=0.6, hl=(120, 120, 130))
 
-    # ---------------- Arme (hinter Torso)
+    # ---------------- Arme: Oberarm hinter dem Torso, Unterarm + Hand davor
     arm_w = 15 * b
+    acol = s["cloth"] if s["outfit"] in ("jumpsuit", "casual", "shirt") else skin
+    poses = {-1: arms.get("L", (8, -4)), 1: arms.get("R", (8, -4))}
+    joints = {}
     for sx in (-1, 1):
+        a, e = poses[sx]
         sh = (cx + sx * 31 * b, 86)
-        el = (cx + sx * 36 * b, 118)
-        ha = (cx + sx * 35 * b, 146)
-        col = s["cloth"] if s["outfit"] == "jumpsuit" else skin
-        am = c.mask([("line", [sh, el, ha], arm_w)], 0.3)
-        c.put(am, col, sdir=(-sx, 0), sdist=4.5)
-        if s["outfit"] == "jumpsuit":
-            c.line([(el[0] - 6, el[1] - 1), (el[0] + 5, el[1] + 2)], 0.8, dk(col, 0.7))
-            cuff = c.mask([("rr", ha[0] - arm_w / 2 - 0.5, ha[1] - 9, ha[0] + arm_w / 2 + 0.5, ha[1] - 4, 2)])
-            c.put(cuff, dk(col, 0.88), shade=0)
-        hand = c.mask([("ell", ha[0], ha[1] + 2, 7.5 * b, 8.5)], 0.3)
-        c.put(hand, skin, sdir=(-sx, -1), sdist=2.5)
-        c.line([(ha[0] - 3, ha[1] + 5), (ha[0] - 3, ha[1] + 8)], 0.6, dk(skin, 0.6))
-        c.line([(ha[0] + 1, ha[1] + 6), (ha[0] + 1, ha[1] + 9)], 0.6, dk(skin, 0.6))
-        if s["tattoo"] and s["outfit"] != "jumpsuit":
-            tm = c.mask([("line", [(sh[0] + sx * 1, sh[1] + 6), el], arm_w * 0.6)], 0.3)
+        ar, er = math.radians(a), math.radians(a + e)
+        el = (sh[0] + sx * math.sin(ar) * 32, sh[1] + math.cos(ar) * 32)
+        ha = (el[0] + sx * math.sin(er) * 29, el[1] + math.cos(er) * 29)
+        joints[sx] = (sh, el, ha, er)
+        am = c.mask([("line", [sh, el], arm_w)], 0.3)
+        c.put(am, acol, sdir=(-sx, 0), sdist=4.5)
+        if s["tattoo"] and acol == skin:
+            tm = c.mask([("line", [(sh[0], sh[1] + 6), el], arm_w * 0.6)], 0.3)
             c.texture(tm, [s["tattoo"]], 60, 3.0, 0.7, seed + sx, angle=(0, 360))
+
+    def forearms():
+        for sx in (-1, 1):
+            sh, el, ha, er = joints[sx]
+            fm = c.mask([("line", [el, ha], arm_w * 0.95)], 0.3)
+            c.put(fm, acol, sdir=(-sx, 0), sdist=4.5)
+            if s["outfit"] == "jumpsuit":
+                c.line([(el[0] - 5, el[1] - 1), (el[0] + 5, el[1] + 2)], 0.8, dk(acol, 0.7))
+            if s["tattoo"] and acol == skin:
+                tm = c.mask([("line", [el, ha], arm_w * 0.55)], 0.3)
+                c.texture(tm, [s["tattoo"]], 50, 3.0, 0.7, seed + sx + 5, angle=(0, 360))
+            hx, hy_ = ha[0] + sx * math.sin(er) * 4, ha[1] + math.cos(er) * 4
+            if s["gloves"]:
+                dx, dy = sx * math.sin(er), math.cos(er)
+                band = c.mask([("line", [(ha[0] - dx * 3, ha[1] - dy * 3), (ha[0] + dx * 1, ha[1] + dy * 1)], arm_w * 1.1)], 0.2)
+                c.put(band, s["glove_band"], shade=0.85, sdir=(-sx, 0), sdist=2)
+                gx, gy = ha[0] + dx * 9, ha[1] + dy * 9
+                g = c.mask([("ell", gx, gy, 12.5 * b, 12.5), ("ell", gx - sx * 6 * b, gy + dy * 2, 6.5, 6.5)], 0.4)
+                c.put(g, s["gloves"], sdir=(-sx, -1), sdist=4, hl=(255, 255, 255))
+            else:
+                hand = c.mask([("ell", hx, hy_, 7.5 * b, 8.5)], 0.3)
+                c.put(hand, skin, sdir=(-sx, -1), sdist=2.5)
 
     # ---------------- Torso
     torso_pts = [(cx - 33 * b, 84), (cx - 22 * b, 76), (cx + 22 * b, 76), (cx + 33 * b, 84),
@@ -226,6 +249,8 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         sm = c.mask([("rr", cx - 28 * b, 138, cx + 28 * b, 160, 3)], 0.3)
         c.put(sm, s["shorts"], sdir=(-1, 0), sdist=4)
         c.put(c.mask([("rr", cx - 28 * b, 138, cx + 28 * b, 144, 2)]), (240, 240, 240), shade=0, lw=1)
+
+    forearms()
 
     # ---------------- Kopf
     fw = 27 * s["face_w"]
