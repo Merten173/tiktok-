@@ -534,11 +534,12 @@ def _street_tex():
 
 def sc_halle(T):
     k = ease_io(seg(T, T_HALLE, T_MATTE))
-    cam = Cam.orbit((0, -800, 2200), lerp(2300, 1700, k), lerp(0.3, -0.2, k), 0.05, 1150)
+    cam = Cam.orbit((0, -800, 2200), lerp(2300, 1700, k), lerp(0.12, -0.12, k), 0.05, 1150)
     sc = new_scene(cam, (cam.to_cam((0, -800, 2200))[2], 5.0, 6.0))
     sc.planes.append(lambda b: E.plane(b, cam, static("street", lambda: E.pyramid(tx(_street_tex()))),
-                                       (-3500, -2600, 3600), (1, 0, 0), (0, 1, 0), dof=sc.dof))
-    floor_quad(sc, cam, static("pave", lambda: tx(_pave())), -6000, 6000, 0, 3600)
+                                       (-8000, -2600, 3600), (2.3, 0, 0), (0, 1, 0), dof=sc.dof))
+    pv = static("pave_pyr", lambda: E.pyramid(tx(_pave())))
+    sc.planes.append(lambda b: E.plane(b, cam, pv, (-8000, 0, -2000), (32, 0, 0), (0, 0, 32), dof=sc.dof))
     prop(sc, static("ortsschild", lambda: tx(_ortsschild())), (160, 760), (-900, 0, 2500), scale=1.2, yaw=0.0,
          follow=0.4, shadow=0.3, sw=200)
     # Familie mit kleinem Ilia
@@ -772,8 +773,9 @@ def sc_du(T):
     pa = guard(-1, T, 5)
     pa["gaze"] = (-0.4, 0)
     pb = guard(1, T, 6)
-    buf = sc_octa(T, TOPU, HOLLO, cam, pa, pb, xa=600, xb=-250, za=ZO + 350, zb=ZO - 250)
-    return grade(buf, T)
+    lights = [(x, z, c, s * 0.4) for (x, z, c, s) in OCT_LIGHTS]
+    buf = sc_octa(T, TOPU, HOLLO, cam, pa, pb, xa=600, xb=-250, za=ZO + 350, zb=ZO - 250, lights=lights)
+    return grade(buf, T, bloom=0.25)
 
 
 def sc_abu(T):
@@ -968,7 +970,7 @@ def overlays(img, T):
         stamp(img, T, T_LEG, T_NIEKO - 0.05, "LEGENDE", cy=900, fill=YEL, bg=(30, 30, 36), w=560, size=130, rot=4)
         stamp(img, T, T_NIEKO, T_ABU, "NIE K.O.", cy=900, fill=(255, 255, 255), bg=RED, w=560, size=150, rot=-4)
         if 52.7 <= T < T_NIEKO:
-            counter(img, T, 52.8, 53.6, 0, 30, 540, 1150, size=150, fmt="{:.0f}+ KÄMPFE", col=YEL)
+            counter(img, T, 52.8, 53.6, 0, 30, 540, 1150, size=170, fmt="{:.0f}+", col=YEL, label="KÄMPFE")
     if name == "abu" and T >= T_SAGT:
         stamp(img, T, T_SAGT + 0.9, T_R1, "„ICH BIN DER ERSTE“", cy=640, fill=(255, 255, 255), bg=RED, w=900,
               size=96, rot=-3)
