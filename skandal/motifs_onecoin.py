@@ -89,8 +89,8 @@ def pyramid(lt):
         for i in range(n):
             x = 540 + (i - (n - 1) / 2) * 175
             col = GOLD if r == 0 else (150 - r * 12, 20, 20)
-            d.ellipse([x - 38, y - 70 * k, x + 38, y + 6 - 70 * k + 70 * k - 70 * (1 - k)], fill=col + (255,),
-                      outline=INK + (255,), width=5)
+            off = (1 - k) * 60
+            d.ellipse([x - 38, y - 64 + off, x + 38, y + 6 + off], fill=col + (255,), outline=INK + (255,), width=5)
             d.pieslice([x - 62, y + 10, x + 62, y + 130], 180, 360, fill=col + (255,), outline=INK + (255,), width=5)
     for j in range(6):
         ph = (lt * 0.9 + j / 6) % 1
