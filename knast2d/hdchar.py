@@ -144,7 +144,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
     s = dict(skin=SKIN["light"], hair="buzz", hair_col=(34, 26, 22), beard="full", beard_col=(34, 26, 22),
              outfit="jumpsuit", cloth=(232, 112, 34), number="", build=1.0, ears="normal", hat=None,
              brow_col=None, tattoo=None, eye_col=(70, 46, 30), jaw=1.0, face_w=1.0, nose="normal",
-             shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240), pants=(50, 60, 90))
+             shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240), pants=(50, 60, 90), female=False)
     s.update(spec)
     c = Cv(px_h, crop_u, ss)
     skin = s["skin"]
@@ -176,7 +176,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
 
     # ---------------- Arme: Oberarm hinter dem Torso, Unterarm + Hand davor
     arm_w = 15 * b
-    acol = s["cloth"] if s["outfit"] in ("jumpsuit", "casual", "shirt") else skin
+    acol = s["cloth"] if s["outfit"] in ("jumpsuit", "casual", "shirt", "dress") else skin
     poses = {-1: arms.get("L", (8, -4)), 1: arms.get("R", (8, -4))}
     joints = {}
     for sx in (-1, 1):
@@ -213,6 +213,15 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
             else:
                 hand = c.mask([("ell", hx, hy_, 7.5 * b, 8.5)], 0.3)
                 c.put(hand, skin, sdir=(-sx, -1), sdist=2.5)
+
+    # ---------------- lange Haare hinten (hinter Torso und Kopf)
+    if s["hair"] == "long":
+        fw0 = 27 * s["face_w"]
+        lh = c.mask([("ell", cx, 38, fw0 + 6, 31), ("rr", cx - fw0 - 7, 36, cx - fw0 + 12, 98, 9),
+                     ("rr", cx + fw0 - 12, 36, cx + fw0 + 7, 98, 9)], 1.4)
+        c.put(lh, s["hair_col"], shade=0.75, sdir=(-1, -1), sdist=4)
+        c.texture(lh, [dk(s["hair_col"], 0.6), mix(s["hair_col"], (255, 255, 255), 0.2)], 300, 10, 0.5, seed + 21,
+                  angle=(84, 96))
 
     # ---------------- Torso
     torso_pts = [(cx - 33 * b, 84), (cx - 22 * b, 76), (cx + 22 * b, 76), (cx + 33 * b, 84),
@@ -279,10 +288,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
 
     # ---------------- Kopf
     fw = 27 * s["face_w"]
-    if s["hair"] == "long":
-        lh = c.mask([("ell", 70, 40, fw + 7, 33), ("rr", 70 - fw - 7, 40, 70 + fw + 7, 92, 10)], 1.0)
-        c.put(lh, s["hair_col"], shade=0.75, sdir=(-1, -1), sdist=4)
-        c.texture(lh, [dk(s["hair_col"], 0.6), mix(s["hair_col"], (255, 255, 255), 0.2)], 260, 9, 0.5, seed + 21, angle=(80, 100))
+
     jaw = s["jaw"]
     hy = 40.0
     ear_y = hy + 6
@@ -324,7 +330,11 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
             c.texture(bm, [dk(bcol, 0.65), mix(bcol, (255, 255, 255), 0.18)], 420, 2.6, 0.45, seed + 3, angle=(70, 110))
             # weicher Rand oben (Wangenstoppeln)
     st = c.mask([("ell", cx - 15, hy + 14, 8, 6), ("ell", cx + 15, hy + 14, 8, 6)])
-    c.texture(ImageChops.multiply(st, head), [dk(skin, 0.7)], 90, 0, 0.35, seed + 9, dots=True)
+    if s["female"]:
+        bl = c.mask([("ell", cx - 16, hy + 13, 5.5, 3.2), ("ell", cx + 16, hy + 13, 5.5, 3.2)], 1.2)
+        c.fill(bl, mix(skin, (235, 110, 120), 0.35))
+    else:
+        c.texture(ImageChops.multiply(st, head), [dk(skin, 0.7)], 90, 0, 0.35, seed + 9, dots=True)
     # Mund
     my = hy + 23.5
     if expr == "angry":
@@ -339,6 +349,9 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.put(mm, (90, 24, 28), shade=0, lw=1)
         c.fill(ImageChops.multiply(mm, c.mask([("rr", cx - 8, my - 1, cx + 8, my + 1.4, 0)])), (246, 242, 232))
         c.fill(ImageChops.multiply(mm, c.mask([("ell", cx, my + 5.5, 4.5, 2.4)])), (220, 90, 100))
+        if s["female"]:
+            c.line([(cx - 8, my - 0.4), (cx - 3, my - 1.6), (cx, my - 0.9), (cx + 3, my - 1.6), (cx + 8, my - 0.4)], 1.3, (200, 70, 90))
+            c.arc(cx, my + 0.5, 7.9, 5.0, 15, 165, 1.3, (200, 70, 90))
     elif expr in ("shock", "ko"):
         mm = c.mask([("ell", cx, my + 1, 3.4, 3.8 if expr == "shock" else 1.8)])
         c.put(mm, (90, 24, 28), shade=0, lw=1)
@@ -358,7 +371,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.texture(mu, [dk(bcol, 0.6)], 80, 2.0, 0.4, seed + 4, angle=(60, 120))
     # Nase
     ny = hy + 16
-    nw = 5.0 if s["nose"] == "normal" else 6.5
+    nw = (5.0 if s["nose"] == "normal" else 6.5) * (0.8 if s["female"] else 1.0)
     nm = c.mask([("poly", [(cx - 1.5, hy + 3), (cx + 1.5, hy + 3), (cx + nw, ny), (cx + nw * 0.6, ny + 2.6),
                            (cx - nw * 0.6, ny + 2.6), (cx - nw, ny)])], 0.9)
     c.fill(ImageChops.subtract(nm, ImageChops.offset(nm, int(-2 * c.k), 0)), dk(skin, 0.8))
@@ -385,6 +398,11 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         # Oberlid
         lid = 25 if expr not in ("angry", "shout") else 0
         c.arc(ex, ey + 0.2, 5.8, 4.6, 190 + lid * (sx < 0), 350 - lid * (sx > 0), 1.4)
+        if s["female"]:
+            for j in range(3):
+                a0 = math.radians(200 + j * 12) if sx < 0 else math.radians(340 - j * 12)
+                px0, py0 = ex + math.cos(a0) * 5.8, ey + math.sin(a0) * 4.6
+                c.line([(px0, py0), (px0 + math.cos(a0) * 2.2, py0 + math.sin(a0) * 2.2 - 0.6)], 0.7)
         if expr == "angry":
             lm = c.mask([("poly", [(ex - 6.5, ey - 5.5), (ex + 6.5, ey - 5.5),
                                    (ex + 6.5, ey - 0.5 - sx * 2.6), (ex - 6.5, ey - 0.5 + sx * 2.6)])])
@@ -400,7 +418,12 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
             yi, yo = ey - 11, ey - 10
         else:
             yi, yo = ey - 8, ey - 8.5
-        bm2 = c.mask([("poly", [(x_in, yi), (x_out, yo - 1), (x_out + sx * 1, yo + 1.6), (x_in, yi + 3.4)])], 0.4)
+        th = 1.6 if s["female"] else 3.4
+        if s["female"]:
+            xm = (x_in + x_out) / 2
+            bm2 = c.mask([("line", [(x_in, yi + 1.5), (xm, yi - 1.2), (x_out, yo + 1.2)], th)], 0.2)
+        else:
+            bm2 = c.mask([("poly", [(x_in, yi), (x_out, yo - 1), (x_out + sx * 1, yo + 1.6), (x_in, yi + th)])], 0.4)
         c.put(bm2, bc, outline=False, shade=0)
         c.texture(bm2, [dk(bc, 0.6)], 40, 1.6, 0.35, seed + 7 + sx, angle=(-20, 20))
     if expr == "angry":
@@ -430,6 +453,13 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
         c.texture(ImageChops.multiply(side, head), [mix(hc, skin, 0.4)], 120, 0, 0.3, seed + 14, dots=True)
     elif s["hair"] == "bald":
         c.ell(cx - 9, hy - 20, 7, 3.5, mix(skin, (255, 255, 255), 0.35))
+    elif s["hair"] == "long":
+        hm = c.mask([("ell", cx, hy - 5, fw + 1.5, 28.5), ("sub", [("poly", [(cx - fw - 3, hy + 40), (cx + fw + 3, hy + 40),
+                                                                             (cx + fw + 3, hy + 2), (cx + fw - 3, hy - 4),
+                                                                             (cx + 4, hy - 15), (cx - 8, hy - 11),
+                                                                             (cx - fw + 2, hy - 2), (cx - fw - 3, hy + 4)])])], 1.0)
+        c.put(hm, hc, outline=True, shade=0.75, sdir=(-1, -1), sdist=3, lw=int(c.lw * 0.7))
+        c.texture(hm, [dk(hc, 0.6), mix(hc, (255, 255, 255), 0.15)], 140, 9, 0.4, seed + 22, angle=(105, 125))
     elif s["hair"] == "short":
         hm = c.mask([("ell", cx, hy - 5, fw + 1.5, 28.5), ("sub", [("poly", [(cx - fw - 3, hy + 40), (cx + fw + 3, hy + 40),
                                                                              (cx + fw + 3, hy - 3), (cx + fw - 4, hy - 8),

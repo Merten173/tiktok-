@@ -56,7 +56,7 @@ BRO = dict(skin=H.SKIN["olive"], hair="buzz", hair_col=(30, 24, 22), beard="shor
 DAD = dict(skin=H.SKIN["olive"], hair="short", hair_col=(40, 32, 28), beard="short", beard_col=(46, 36, 30),
            outfit="casual", cloth=(50, 70, 110), pants=(40, 40, 50))
 MOM = dict(skin=H.SKIN["light"], hair="long", hair_col=(54, 36, 28), beard=None, outfit="dress",
-           cloth=(190, 40, 60), pants=(40, 40, 50), face_w=0.94, jaw=0.9)
+           cloth=(190, 40, 60), pants=(40, 40, 50), face_w=0.9, jaw=0.82, female=True, eye_col=(70, 50, 34))
 BABY = dict(skin=H.SKIN["olive"], hair="short", hair_col=(40, 30, 26), beard=None, outfit="casual",
             cloth=(250, 250, 250), pants=(250, 250, 250), build=0.8)
 VOLK = dict(skin=H.SKIN["pale"], hair="buzz", hair_col=(96, 64, 42), beard="short", beard_col=(120, 76, 46),
@@ -328,9 +328,42 @@ def roulette_pos(T):
     return TARGET * (1 - (1 - u) ** 3), TARGET * 3 * (1 - u) ** 2 / T_STOP
 
 
+def needle_img():
+    def mk():
+        im = Image.new("RGBA", (200, 260), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        px, py = 100, 60
+        d.polygon([(px - 30, py), (px + 30, py), (px + 6, py + 112), (px, py + 128), (px - 6, py + 112)],
+                  fill=(20, 16, 14), outline=None)
+        d.polygon([(px - 24, py), (px + 24, py), (px + 4, py + 106), (px, py + 118), (px - 4, py + 106)],
+                  fill=(225, 30, 36))
+        d.polygon([(px - 24, py), (px - 4, py), (px - 2, py + 106), (px - 4, py + 106)], fill=(255, 110, 100))
+        d.ellipse([px - 42, py - 42, px + 42, py + 42], fill=(20, 16, 14))
+        d.ellipse([px - 36, py - 36, px + 36, py + 36], fill=(236, 186, 64))
+        d.ellipse([px - 26, py - 30, px + 18, py + 10], fill=(255, 230, 150))
+        d.ellipse([px - 12, py - 12, px + 12, py + 12], fill=(150, 100, 30))
+        return im
+    return cache("needle", mk)
+
+
+def needle(img, T):
+    pos, vel = roulette_pos(T)
+    frac = (pos + 0.5) % 1
+    amp = min(1.0, vel / 1.5)
+    ang = -26 * math.exp(-frac * 5) * amp
+    if T >= T_STOP:
+        k = T - T_STOP
+        ang = -10 * math.exp(-k * 6) * math.cos(k * 30)
+    n = needle_img().rotate(ang, resample=Image.BICUBIC, center=(100, 60))
+    glow = Image.new("RGBA", (W, HH), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([540 - 110, 190, 540 + 110, 360], fill=(255, 60, 40, 60))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30)))
+    img.alpha_composite(n, (540 - 100, 262 - 60))
+
+
 def title(img):
     d = ImageDraw.Draw(img)
-    for txt, y, col, sz in (("UFC", 105, (255, 255, 255), 100), ("KNAST-ROULETTE", 205, (235, 40, 40), 100)):
+    for txt, y, col, sz in (("UFC", 22, (255, 255, 255), 86), ("KNAST-ROULETTE", 98, (235, 40, 40), 90)):
         f = fnt(sz)
         w = d.textlength(txt, font=f)
         d.text((540 - w / 2, y), txt, font=f, fill=col, stroke_width=8, stroke_fill=(10, 10, 14))
@@ -361,6 +394,7 @@ def sc_knast(T):
         red = Image.new("RGBA", (W, HH), (255, 20, 20, int(40 * p)))
         img.alpha_composite(red)
     title(img)
+    needle(img, T)
     # Schild fällt / Stempel
     if T >= IT.T_NAME + 0.25:
         k = ease_out(seg(T, IT.T_NAME + 0.25, IT.T_NAME + 0.4), 2)
