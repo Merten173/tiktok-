@@ -1,11 +1,11 @@
-[whispers] Ein Tropfen Blut.
+[whispers] Ein kleiner Piks in den Finger.
 [dramatic] Neun Milliarden Dollar.
 [shouting] Und ALLES... war gelogen.
 
 Bleib bis zum Ende. Denn was dann passiert, glaubt dir keiner.
 
 [excited] Elizabeth Holmes. Neunzehn Jahre alt. Sie bricht ihr Studium in Stanford ab und gründet eine Firma: Theranos.
-Ihr Versprechen: Ein kleiner Piks in den Finger. Und eine Maschine macht daraus hunderte Bluttests.
+Ihr Versprechen: Eine kleine Maschine. Und sie macht hunderte Labortests auf einmal.
 Sie trägt nur schwarze Rollkragenpullover. Spricht mit tiefer Stimme. Die Welt nennt sie die nächste Steve Jobs.
 Ehemalige Minister sitzen in ihrem Aufsichtsrat.
 [excited] Zweitausendvierzehn. Theranos ist NEUN Milliarden Dollar wert. Holmes ist die jüngste Selfmade-Milliardärin der Welt.
@@ -13,7 +13,7 @@ Wenn du schon ahnst, dass hier was nicht stimmt, lass ein Like da.
 
 [dramatic] Und jetzt... bist DU dran.
 Du bist Tyler. Dein Traumjob bei Theranos.
-Doch im Labor merkst du: Die Maschine funktioniert nicht. Viele Tests laufen heimlich über ganz normale Geräte.
+Doch im Labor merkst du: Die Testmaschine funktioniert nicht. Viele Tests laufen heimlich über ganz normale Geräte.
 Und die Ergebnisse? Oft falsch.
 Du warnst die Chefin. Nichts passiert.
 Du gehst zu deinem Opa. Er sitzt im Aufsichtsrat. Er glaubt dir nicht.

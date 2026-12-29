@@ -83,14 +83,15 @@ def phone_frame(screen, tilt=0.0, scale=1.0):
 def app_icon(kind, s=78):
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    bg = {"blut": (220, 30, 50), "boerse": (20, 150, 80), "news": (30, 30, 36), "mail": (40, 110, 230),
+    bg = {"blut": (40, 150, 210), "boerse": (20, 150, 80), "news": (30, 30, 36), "mail": (40, 110, 230),
           "bank": (110, 60, 200), "alarm": (230, 120, 20)}[kind]
     d.rounded_rectangle([0, 0, s - 1, s - 1], radius=s // 4, fill=bg)
     c = (255, 255, 255)
     k = s / 78
     if kind == "blut":
-        d.polygon([(39 * k, 12 * k), (58 * k, 44 * k), (20 * k, 44 * k)], fill=c)
-        d.ellipse([20 * k, 32 * k, 58 * k, 66 * k], fill=c)
+        d.rounded_rectangle([30 * k, 10 * k, 48 * k, 66 * k], radius=int(9 * k), outline=c, width=int(5 * k))
+        d.rectangle([33 * k, 40 * k, 45 * k, 60 * k], fill=c)
+        d.line([(24 * k, 12 * k), (54 * k, 12 * k)], fill=c, width=int(5 * k))
     elif kind == "boerse":
         d.line([(14 * k, 58 * k), (32 * k, 40 * k), (44 * k, 50 * k), (64 * k, 22 * k)], fill=c, width=int(7 * k))
     elif kind == "news":
@@ -270,15 +271,13 @@ if __name__ == "__main__":
     frames = []
     # 1) Sperrbildschirm-Hook
     bg = backdrop(0.0)
-    cards = [notif("blut", "Bluttest", "Ein Tropfen Blut.", "Hunderte Tests aus einem Piks in den Finger."),
+    cards = [notif("blut", "Labortest", "Ein kleiner Piks.", "Hunderte Tests mit einer einzigen Maschine."),
              notif("boerse", "Börse", "9.000.000.000 $", "Start-up ist jetzt neun Milliarden Dollar wert.",
                    when="vor 2 Min."),
              notif("alarm", "Eilmeldung", "ALLES GELOGEN?", "Interne Mitarbeiter packen aus.", hot=True,
                    when="vor 1 Min.")]
     scr = lock_screen(cards)
     place(bg, phone_frame(scr, tilt=-3, scale=0.98), 540, 980)
-    bd = blood_drop(150)
-    bg.alpha_composite(bd, (840, 150))
     frames.append(bg)
     # 2) Nachrichten-App mit Figur + Zähler
     bg = backdrop(1.0, (20, 90, 60))
