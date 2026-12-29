@@ -948,7 +948,8 @@ def audio(work):
     add(A.boom(36, 1.8), T_NULL9, 0.6)
     add(A.bell(), T_RECHT, 0.5)
     for t in (T_FUNK + 0.3, T_FUNK + 0.8, T_FUNK + 1.3):
-        add(ping() * 0.5 + pop_snd(), t, 0.4)
+        add(ping() * 0.5, t, 0.4)
+        add(pop_snd(), t, 0.4)
     out *= np.minimum(1, (TOTAL - np.arange(n) / SR) / 1.2)
     out = np.tanh(out * 1.2) * 0.85
     data = (np.stack([out, out], 1) * 32767).astype(np.int16)
