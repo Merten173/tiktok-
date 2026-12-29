@@ -86,7 +86,7 @@ def cell_img(spec, name, num, fnt_anton, seed=0, glow=0.0):
     dr = ImageDraw.Draw(im)
     dr.ellipse([CW // 2 - 150, CY1 - 90, CW // 2 + 150, CY1 - 20], outline=(255, 90, 80, 255), width=4)
     # Figur
-    fig = H.fighter(spec, 900, font=fnt_anton, seed=seed, glow=glow)
+    fig = H.fighter(spec, int(900 * spec.get("height", 1.0)), font=fnt_anton, seed=seed, glow=glow)
     sh = Image.new("RGBA", (CW, HH), (0, 0, 0, 0))
     ImageDraw.Draw(sh).ellipse([CW // 2 - 120, CY1 - 72, CW // 2 + 120, CY1 - 38], fill=(0, 0, 0, 150))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))

@@ -80,6 +80,12 @@ class Cv:
         if outline:
             self.fill(dilate(m, lw or self.lw), OUT)
         self.fill(m, col)
+        st = getattr(self, "stripes", None)
+        if st and col == self.stripe_base:
+            if getattr(self, "_stm", None) is None:
+                ys = (np.arange(self.h) / self.k) % 11 < 5
+                self._stm = Image.fromarray(np.repeat((ys * 255).astype(np.uint8)[:, None], self.w, 1), "L")
+            self.fill(ImageChops.multiply(m, self._stm), st)
         if shade:
             dx, dy = int(sdir[0] * sdist * self.k), int(sdir[1] * sdist * self.k)
             sh = ImageChops.subtract(m, ImageChops.offset(m, -dx, -dy))
@@ -147,6 +153,7 @@ def fighter(spec, px_h, expr="neutral", glow=0.0, font=None, seed=1, crop_u=None
              shorts=(200, 30, 30), gloves=None, glove_band=(240, 240, 240), pants=(50, 60, 90), female=False)
     s.update(spec)
     c = Cv(px_h, crop_u, ss)
+    c.stripes, c.stripe_base = s.get("stripes"), tuple(s["cloth"])
     skin = s["skin"]
     sk_sh = dk(skin, 0.8)
     b = s["build"]
