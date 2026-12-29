@@ -121,10 +121,10 @@ def wrap(d, text, f, maxw):
 
 def notif(kind, app, title, body, when="jetzt", w=SW - 60, hot=False):
     """Mitteilungs-Karte im Milchglas-Look."""
-    fb, ft, fs = font("mont", 32), font("mont", 38), font("mont", 26)
+    fb, ft, fs = font("mont", 37), font("mont", 44), font("mont", 27)
     tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     lines = wrap(tmp, body, fb, w - 170)
-    h = 150 + 42 * len(lines)
+    h = 156 + 48 * len(lines)
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 0, w - 1, h - 1], radius=40, fill=(255, 245, 245, 230) if hot else (245, 245, 250, 215))
@@ -133,9 +133,9 @@ def notif(kind, app, title, body, when="jetzt", w=SW - 60, hot=False):
     im.alpha_composite(app_icon(kind), (28, 30))
     d.text((128, 30), app.upper(), font=fs, fill=(110, 110, 120))
     d.text((w - 30 - d.textlength(when, font=fs), 30), when, font=fs, fill=(110, 110, 120))
-    d.text((128, 64), title, font=ft, fill=(230, 30, 40) if hot else (20, 20, 24))
+    d.text((128, 62), title, font=ft, fill=(230, 30, 40) if hot else (20, 20, 24))
     for i, ln in enumerate(lines):
-        d.text((128, 116 + i * 42), ln, font=fb, fill=(40, 40, 48))
+        d.text((128, 120 + i * 48), ln, font=fb, fill=(40, 40, 48))
     return im
 
 
