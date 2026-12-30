@@ -43,9 +43,12 @@ YEL, RED = (255, 214, 50), (210, 30, 40)
 
 # ------------------------------------------------------------------ Zellen-Inhalt (von oben nach unten)
 _bx = {n: sp for n, sp in P.roulette_boxers()}
+# Chimaev schlanker als im Gym-Video (build 1.32 wirkte zu dick)
+KZ = G.F.mma(**dict(G.KZ_BASE, build=1.1, mouth="flat"), bottom_col=(20, 20, 24), band_col=(200, 30, 30),
+             name="kz_slim")
 REEL = [("TYSON", _bx["TYSON"]), ("JON JONES", G.JJ), ("USYK", R.KC.USYK), ("NGANNOU", G.NG),
         ("McGREGOR", dict(G.F.MC["mma"], name="mc_mma")), ("KHABIB", G.KH_MMA), ("ISLAM", G.IM_MMA),
-        ("CHIMAEV", G.KZ_MMA), ("OPA HEINZ", R.KC.OPA)]
+        ("CHIMAEV", KZ), ("OPA HEINZ", R.KC.OPA)]
 NC = len(REEL)
 I_KHAB, I_ISL, I_KZ = 5, 6, 7
 
@@ -59,7 +62,48 @@ SPIN_FLOORS = NC + I_KHAB           # so viele Etagen laufen bis zum ersten Stop
 # look3d-Modul auf diesen Ablauf umstellen
 R.REEL, R.NC = REEL, NC
 R.I_OPA, R.I_COU, R.I_KH = I_KHAB, I_ISL, I_KZ
-R.KH = G.KZ_MMA
+R.KH = KZ
+
+
+def wolf_logo(px):
+    """Wolfskopf (weiß mit schwarzer Kontur) für Chimaevs Kampfhose, px breit."""
+    ss = 4
+    n = max(8, int(px * ss))
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = [(-0.85, -0.95), (-0.4, -0.4), (0.4, -0.4), (0.85, -0.95), (0.78, -0.05), (0.58, 0.32), (0.22, 0.55),
+           (0.0, 0.95), (-0.22, 0.55), (-0.58, 0.32), (-0.78, -0.05)]
+    q = [(n / 2 + x * n * 0.46, n / 2 + y * n * 0.46) for x, y in pts]
+    d.polygon(q, fill=(232, 232, 236), outline=(10, 10, 12), width=max(2, n // 18))
+    for sx in (-1, 1):                                    # Ohren innen
+        d.polygon([(n / 2 + sx * n * 0.36, n / 2 - n * 0.36), (n / 2 + sx * n * 0.22, n / 2 - n * 0.2),
+                   (n / 2 + sx * n * 0.33, n / 2 - n * 0.12)], fill=(150, 150, 158))
+        d.line([(n / 2 + sx * n * 0.08, n / 2 + n * 0.02), (n / 2 + sx * n * 0.26, n / 2 - n * 0.06)],
+               fill=(200, 20, 30), width=max(2, n // 14))   # böse Augen
+    d.polygon([(n / 2 - n * 0.08, n / 2 + n * 0.32), (n / 2 + n * 0.08, n / 2 + n * 0.32), (n / 2, n / 2 + n * 0.42)],
+              fill=(10, 10, 12))
+    return im.resize((max(2, int(px)), max(2, int(px))), Image.LANCZOS)
+
+
+_sprite0 = R.KC.sprite
+
+
+def _sprite_wolf(sp, pose, h, tint=None):
+    """Wie KC.sprite, aber Chimaevs Hose bekommt das Wolfssymbol."""
+    v = _sprite0(sp, pose, h, tint)
+    if sp.get("name") != "kz_slim":
+        return v
+    im, (fx_, fy_), hands = v
+    k = h / P.TOP
+    im = im.copy()
+    logo = wolf_logo(21 * k)
+    im.alpha_composite(logo, (int(fx_ - logo.width / 2), int(fy_ - 32 * k - logo.height / 2)))
+    return im, (fx_, fy_), hands
+
+
+R.KC.sprite = _sprite_wolf
+BG.KC.sprite = _sprite_wolf
+R.LT_CELL = dict(dir=(-1, -0.5), rim=(255, 236, 200))      # Licht schräg von vorn: Gesichter heller
 R.SIGN = ("CHIMAEV", "KHAMZAT „BORZ“")
 for k in ("T_SPIN0", "T_OPA", "T_COU0", "T_COU", "T_KH0", "T_KH", "T_DOOR0", "T_DOOR1", "T_WALK0", "T_WALK1",
           "T_SIGN"):
@@ -114,7 +158,8 @@ def cam_at(T):
     if T < T_DOOR1:
         return Cam((sway, y, 0), 0, 0, FOC * (1 + punch))
     k = ease_io(seg(T, T_DOOR1, T_WALK1 + 0.3))
-    return Cam((sway * (1 - k), lerp(y, y - 140, k), lerp(0, -420, k)), 0, 0, FOC * (1 + punch))
+    # Kamera bleibt auf z=0 (die Tiefensortierung von look3d rechnet mit Welt-z); rauszoomen über die Brennweite
+    return Cam((sway * (1 - k), lerp(y, y + 110, k), 0), 0, 0, FOC * lerp(1.0, 0.8, k) * (1 + punch))
 
 
 def lights(T, t):
@@ -228,7 +273,7 @@ def name_drop(img, T):
     lay = lay.resize((int(W * s), int(330 * s)), Image.BILINEAR)
     a = np.asarray(lay).copy()
     a[..., 3] = (a[..., 3] * k).astype(np.uint8)
-    img.alpha_composite(Image.fromarray(a), (int(W / 2 - lay.width / 2), int(1500 - lay.height / 2)))
+    img.alpha_composite(Image.fromarray(a), (int(W / 2 - lay.width / 2), int(1580 - lay.height / 2)))
 
 
 def parodie(img):
