@@ -43,8 +43,8 @@ YEL, RED = (255, 214, 50), (210, 30, 40)
 
 # ------------------------------------------------------------------ Zellen-Inhalt (von oben nach unten)
 _bx = {n: sp for n, sp in P.roulette_boxers()}
-# Chimaev schlanker als im Gym-Video (build 1.32 wirkte zu dick)
-KZ = G.F.mma(**dict(G.KZ_BASE, build=1.1, mouth="flat"), bottom_col=(20, 20, 24), band_col=(200, 30, 30),
+# Chimaev schlank (build 1.32 und 1.1 wirkten zu dick)
+KZ = G.F.mma(**dict(G.KZ_BASE, build=0.95, mouth="flat"), bottom_col=(20, 20, 24), band_col=(200, 30, 30),
              name="kz_slim")
 REEL = [("TYSON", _bx["TYSON"]), ("JON JONES", G.JJ), ("USYK", R.KC.USYK), ("NGANNOU", G.NG),
         ("McGREGOR", dict(G.F.MC["mma"], name="mc_mma")), ("KHABIB", G.KH_MMA), ("ISLAM", G.IM_MMA),
@@ -96,12 +96,24 @@ def _sprite_wolf(sp, pose, h, tint=None):
     im, (fx_, fy_), hands = v
     k = h / P.TOP
     im = im.copy()
-    logo = wolf_logo(21 * k)
-    im.alpha_composite(logo, (int(fx_ - logo.width / 2), int(fy_ - 32 * k - logo.height / 2)))
+    logo = wolf_logo(13 * k)
+    im.alpha_composite(logo, (int(fx_ - 9.5 * k * KZ["build"] - logo.width / 2), int(fy_ - 27 * k - logo.height / 2)))
     return im, (fx_, fy_), hands
 
 
 R.KC.sprite = _sprite_wolf
+
+_idle0 = BG.idle
+
+
+def _idle(T, seed, **kw):
+    """Beim Rauskommen nicht die Arme vor dem Bauch (wirkte dick), sondern locker an der Seite."""
+    if kw.get("la") == (40, -120) and kw.get("ra") == (40, -120):
+        kw["la"], kw["ra"] = (14, -14), (14, -14)
+    return _idle0(T, seed, **kw)
+
+
+BG.idle = _idle
 BG.KC.sprite = _sprite_wolf
 R.LT_CELL = dict(dir=(-1, -0.5), rim=(255, 236, 200))      # Licht schräg von vorn: Gesichter heller
 R.SIGN = ("CHIMAEV", "KHAMZAT „BORZ“")
