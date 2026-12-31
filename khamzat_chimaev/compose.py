@@ -810,6 +810,7 @@ def audio(work):
     add(ding(), T_SCHREIB, 0.6)
     add(A.stamp_hit(), T_SCHICK, 0.6)
     add(A.boom(40, 1.4), T_ENDNAME, 0.7)
+    np.save(os.path.join(work, "sfx_only.npy"), sfx.astype(np.float32))   # für die Kurzfassung (short.py)
     mus = A.music(TOTAL)
     x = np.arange(n) / SR
     g = np.full(n, 0.42)
