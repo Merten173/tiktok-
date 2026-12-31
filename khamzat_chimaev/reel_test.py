@@ -57,6 +57,7 @@ T_SPIN0 = 0.35
 T_OPA, T_COU0, T_COU, T_KH0, T_KH = 5.6, 6.7, 7.05, 7.9, 9.0
 T_DOOR0, T_DOOR1, T_WALK0, T_WALK1, T_SIGN = 9.45, 9.95, 9.85, 10.95, 10.6
 TOTAL = 12.6
+ST1, ST2 = 0.3, 0.25                # Stempel NEIN!/FAST! so lange nach dem Stopp
 SPIN_FLOORS = NC + I_KHAB           # so viele Etagen laufen bis zum ersten Stopp durch
 
 # look3d-Modul auf diesen Ablauf umstellen
@@ -155,6 +156,15 @@ def reel_pos(T):
 R.reel_pos = reel_pos
 
 
+def set_times(**kw):
+    """Zeiten (T_OPA, T_COU, ...) hier und im look3d-Modul setzen (für das fertige Video)."""
+    for k, v in kw.items():
+        globals()[k] = v
+        setattr(R, k, v)
+    R.T_LAND = globals()["T_KH"]
+    R.ST_OPA, R.ST_COU = ST1, ST2
+
+
 def cell_mid_y(p):
     return R.floor_y(p) - (CH + HDR) / 2 + 20
 
@@ -204,8 +214,8 @@ def render(T):
             R.draw_cell(sc, cam, T, None, t, col, 0.2, 0.0)
         R.walkway(sc, cam, t)
     # 3D-Stempel NEIN!/FAST! vor der Zelle
-    for floor_, t0, t1, word, fill, fg, rot in ((SPIN_FLOORS, T_OPA + 0.3, T_COU0) + R.STAMP1,
-                                               (SPIN_FLOORS + 1, T_COU + 0.25, T_KH0) + R.STAMP2):
+    for floor_, t0, t1, word, fill, fg, rot in ((SPIN_FLOORS, T_OPA + ST1, T_COU0) + R.STAMP1,
+                                               (SPIN_FLOORS + 1, T_COU + ST2, T_KH0) + R.STAMP2):
         if t0 <= T < t1 + 0.25:
             s = lerp(2.4, 1.0, ease_out(seg(T, t0, t0 + 0.14), 2)) * 0.62
             op = 1 - seg(T, t1, t1 + 0.25)
