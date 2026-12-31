@@ -69,6 +69,8 @@ def _wrap(mod):
 for _m in list(sys.modules.values()):
     if getattr(_m, "sprite", None) is not None and hasattr(_m, "_SPR") and _m is not RT.R.KC:
         _wrap(_m)
+if TP3.BG.KC.sprite.__name__ != "spr":          # Oktagon-Szenen nutzen ein eigenes Sprite-Modul
+    _wrap(TP3.BG.KC)
 
 # ------------------------------------------------------------------ Figuren (Parodie)
 TP3.TOPU = KZ

@@ -506,6 +506,14 @@ def draw(s, pose, px_height, tint=None):
         if f"weed_{side}" in p["props"]:
             pen.rrect(F[0] - 4.5, F[1] + 1, F[0] + 4.5, F[1] + 11, 2, (230, 235, 240))
             pen.ell(F[0], F[1] + 4.5, 3.2, 2.6, (70, 140, 40), outline=False)
+        if f"phone_{side}" in p["props"]:
+            pen.rrect(F[0] - 3.2, F[1] - 8, F[0] + 3.2, F[1] + 3, 1.2, (30, 30, 36))
+            pen.rrect(F[0] - 2.2, F[1] - 7, F[0] + 2.2, F[1] + 1.6, 0.6, (120, 190, 255), outline=False)
+        if f"doener_{side}" in p["props"]:
+            pen.poly([(F[0] - 6.5, F[1] - 9), (F[0] + 6.5, F[1] - 9), (F[0], F[1] + 9)], (245, 240, 225))
+            pen.ell(F[0], F[1] - 9, 6.5, 2.6, (150, 90, 50), outline=False)
+            pen.ell(F[0] - 2.5, F[1] - 10, 2.2, 1.4, (90, 170, 60), outline=False)
+            pen.ell(F[0] + 2.8, F[1] - 10.2, 1.6, 1.2, (210, 50, 40), outline=False)
         if f"beltup_{side}" in p["props"]:
             pass
     if "beltup" in p["props"]:
