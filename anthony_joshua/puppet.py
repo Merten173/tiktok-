@@ -372,6 +372,11 @@ def draw(s, pose, px_height, tint=None):
         white = (235, 30, 20) if eyes == "red" else (252, 252, 252)
         pen.ell(ex, ey, 4.4, 4.9, white, lw=max(2, int(0.9 * pen.k)))
         pc = (60, 0, 0) if eyes == "red" else (25, 25, 35)
+        grey = (eyes == "grey_l" and sx < 0) or (eyes == "grey_r" and sx > 0)   # ein trübes, graues Auge
+        if grey:
+            pen.ell(ex + gx * 1.6, ey - 0.6 + gy * 1.6, 2.6, 2.8, (168, 172, 180), outline=False)
+            pen.ell(ex + gx * 1.6, ey - 0.6 + gy * 1.6, 1.3, 1.4, (205, 208, 214), outline=False)
+            continue
         pen.ell(ex + gx * 1.6, ey - 0.6 + gy * 1.6, 2.0, 2.2, pc, outline=False)
         pen.ell(ex + gx * 1.6 + 0.6, ey + 0.5 + gy * 1.6, 0.7, 0.7, (255, 255, 255), outline=False)
     if "glasses" in s["extras"]:
